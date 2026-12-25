@@ -58,6 +58,12 @@ The board shows progress through the four order checks. A red cross marks the fi
 - **Challenge** on an eligible timed win creates a fresh attempt against the original result. **Replay** reviews inspections and tests. **Practice from here** lets you change a decision without changing anyone’s score.
 - **Incident report** explains causes and the repair sequence. Save the Markdown report for a debrief. Share the PNG scorecard when you want to keep the solution private.
 
+## Share a scorecard
+
+Open **Incident report** on the results screen. Select **Scorecard**. Save the image. It leaves out the repair sequence and private invitation. If the city image is unavailable, the game draws a dispatch ticket from the same result.
+
+On the HTTPS site you can select **Add a playable QR code**. The code on a guided run opens the same decision. A regular incident or a custom puzzle opens a fresh case. These links do not join a crew or add someone to an existing leaderboard. For a timed competition, share the board link instead.
+
 ## Send a decision to a teammate
 
 In a completed shared game, select **Replay**. Move the slider to the inspection or repair you want to discuss. Select **Share replay**. The link starts on that event. The recipient can review the full history, so use a challenge link instead if they still need to solve the case.

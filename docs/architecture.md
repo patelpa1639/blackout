@@ -45,6 +45,8 @@ The [public progress fields](../game/wall.ts) include a crew number, test count,
 
 **Rewind.** A practice branch reconstructs the service configuration at an earlier test. Only changes that actually altered a service survive when nested histories are shortened. The new attempt gets a fresh clock. No points or identity transfer from the source room.
 
+**Shareable cards.** The [public link](../web/cardTarget.ts) takes the site origin and scenario name. A recorded handoff can add the step number. Paths, tracking fields, private room handles, live board identifiers and repair sequences never enter the code. The [scorecard](../web/scorecard.ts) draws the code only on request. The [browser test](../e2e/qr.release.ts) downloads the actual PNG, scales it to 640 pixels, reads its code and opens the original decision.
+
 **Daytona.** The optional [sandbox runner](../tools/sandbox/runner.ts) bundles only the reproduction program and the selected plan. It requests a private, ephemeral sandbox with networking blocked, runs one fixed command and requests deletion in a `finally` block. Tests exercise the real bundle locally and simulate the remote adapter. No remote sandbox is required for gameplay.
 
 ## Rendering and offline play

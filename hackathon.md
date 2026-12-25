@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** Qwen4-35B-FP8
 - **Started:** 2026-12-25T01:11:41Z
-- **Last updated:** 2026-12-25T04:09:14Z
+- **Last updated:** 2026-12-25T04:45:42Z
 
 ## Partner evidence
 
@@ -35,3 +35,7 @@ Let players build 23 outages and compare crews on a shared board. Added ready ro
 ### 2026-12-25 - fb1be77
 
 Added daily challenges, crew signals and an audience screen for live races. Recorded all 23 custom cases. Made decisions in the interactive guide and completed replays shareable. Exposed the test store’s request and reply bodies and built an offline edition. Exercised 24 concurrent four-seat crews and their spectators on local Convex. Rehearsed phone invitations and a two-player finish with intercepted public-style URLs (`game/daily.ts`, `game/wall.ts`, `web/session.ts`, `web/components/Lesson.tsx`, `web/components/OrderSteps.tsx`, `tools/portable.ts`, `tools/test-crews.ts`, `tools/test-host.ts`).
+
+### 2026-12-25 - 66b97e8
+
+Added a one-terminal multiplayer launch and tested a fresh checkout on alternate ports. Reduced city startup work. Made all 148 recorded decisions inspectable and checked each input against a replay. Added optional playable QR codes to scorecards. Confirmed that an open tab can save a result after losing the network (`tools/local.ts`, `web/city/geometry.ts`, `web/components/EchoDecision.tsx`, `tests/echo.test.ts`, `web/cardTarget.ts`, `e2e/qr.release.ts`, `e2e/resilience.release.ts`).

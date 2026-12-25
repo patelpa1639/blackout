@@ -37,6 +37,7 @@ Open the **Local** address printed by Vite. On the default port, open [the game]
 - **Break the city** lets one person choose the faults. Send the challenge to other crews. Every team gets a fresh copy. **Daily outage** gives everyone the same mystery for one UTC day.
 - **Open live race board** puts the race on a shared screen. Watch each crew’s order move through Store, Stock, Charge and Dispatch. The screen shows the eight latest active crews and the eight fastest deliveries.
 - **Race Echo** gives you a 20-second head start against a recorded model run. Echo can make mistakes. Its times stay off the human leaderboard.
+- **Scorecard** saves a PNG of the result. On the hosted site, add a QR code so friends can play the same case or try your guided handoff. The code leaves your private room out.
 - **Replay** lets you revisit an earlier test. **Share replay** opens the selected event for a viewer. **Practice from here** starts a separate attempt and leaves the original score intact.
 
 ![B-417 reached the docks. The city lights are back on.](docs/images/delivery.jpg)
