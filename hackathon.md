@@ -2,7 +2,7 @@
 
 - **Project:** Blackout
 - **Event:** Build Break
-- **What it does:** Up to four players repair a fictional city by tracing a failed store order and proving it can reach dispatch.
+- **What it does:** One player or up to 64 voters try to beat a recorded AI on a frozen $12.99 order. Pick a fix, read a clue and choose again. The store runs both fixes and prints both receipts.
 - **Live app:** not deployed
 - **Repo:** none
 - **Frontend:** Convex static hosting
@@ -13,14 +13,14 @@
 - **Auth:** none
 - **AI models:** Qwen4-35B-FP8
 - **Started:** 2026-12-25T01:11:41Z
-- **Last updated:** 2026-12-25T06:40:21Z
+- **Last updated:** 2026-12-25T19:20:58Z
 
 ## Partner evidence
 
-- **Convex:** live rooms, shared training, scheduled races, service checks, rate limits and static hosting (`convex/convex.config.ts`, `convex/schema.ts`, `convex/guide.ts`, `convex/shifts.ts`, `convex/probes.ts`, `convex/boards.ts`, `convex/http.ts`)
-- **Daytona:** optional build tooling for a disposable reproduction sandbox, tested locally with a simulated remote adapter (`tools/reproduce.ts`, `tools/sandbox/runner.ts`, `tests/sandbox.test.ts`)
-- **Mastra:** recording workflow for the Echo opponent and interactive guide (`tools/record.ts`, `game/observation.ts`, `game/echo/north.json`, `game/playback.ts`)
-- **Sentry:** captures test-store exceptions and request breadcrumbs through an in-memory SDK transport (`lab/sentry.ts`, `lab/check.ts`, `game/evidence.ts`, `web/components/Proof.tsx`)
+- **Convex:** live ballots, timed reveals, crew races, trials, rate limits and static hosting (`convex/votes.ts`, `convex/voteTests.ts`, `convex/convex.config.ts`, `convex/schema.ts`, `convex/guide.ts`, `convex/shifts.ts`, `convex/probes.ts`, `convex/boards.ts`, `convex/http.ts`)
+- **Daytona:** optional build tooling for a disposable reproduction sandbox, tested locally with a simulated remote adapter (`tools/reproduce.ts`, `tools/sandbox/runner.ts`, `tools/sandbox/order.ts`, `tests/sandbox.test.ts`)
+- **Mastra:** recording workflows for the nine decisions and the 29 longer incidents (`tools/record-calls.ts`, `game/callTape.json`, `tools/record.ts`, `game/observation.ts`, `game/echo/north.json`, `game/playback.ts`)
+- **Sentry:** captures test-store exceptions and request breadcrumbs through an in-memory SDK transport (`lab/sentry.ts`, `lab/calls.ts`, `web/calls/Evidence.tsx`, `lab/check.ts`, `game/evidence.ts`, `web/components/Proof.tsx`)
 
 ## Log
 
@@ -59,3 +59,39 @@ Made a short gameplay video playable. It stops at Echo’s failed repair. A view
 ### 2026-12-25 - e051d73
 
 Reduced the two 720p clips from 4.87 MB to 2.50 MB. Added a progress bar for connections where the server sends the video in chunks. Verified that a player can lose the connection at 75%, retry and switch to the game during the next download (`public/film/fault.mp4`, `public/film/answer.mp4`, `vite.config.ts`, `web/clip.ts`, `e2e/clip.spec.ts`).
+
+### 2026-12-25 - 9d0fb2d
+
+Built the payment, stock and dispatch decisions. The store tests both fixes on separate copies. Mastra recorded one first pick and two possible final picks at each stop. Kept Echo’s mistake when the first payment had closed unpaid (`lab/manifest.ts`, `lab/calls.ts`, `game/calls.ts`, `tools/record-calls.ts`, `game/echoCalls.ts`).
+
+### 2026-12-25 - 69d5eb2
+
+Added private phone ballots and a shared screen. Convex accepts one pick per seat per question. Only paired votes can count as a switch. Tested three 64-seat rooms at once with scripted clients. Timed votes also finish without the host (`convex/votes.ts`, `convex/voteTests.ts`, `web/calls/VoteRoom.tsx`, `tools/test-votes.ts`).
+
+### 2026-12-25 - c9adf0d
+
+Added a discussion mode, rematch, challenge card and debrief. Let anyone rerun six outcomes by name without supplying votes or a room code. Compared 48 outcomes across all eight orders. Rejected reused event IDs (`lab/order.ts`, `game/recap.ts`, `web/calls/Verify.tsx`, `tools/sandbox/order.ts`).
+
+### 2026-12-25 - 88e3db4
+
+Followed order B-417 out to sea in a replay of the actual choices. Added a one-device rehearsal with a live presenter and one voter. A small screen switches to the role that needs to act (`web/calls/Delivery.tsx`, `web/calls/Rehearsal.tsx`, `e2e/rehearsal.spec.ts`).
+
+### 2026-12-25 - bc4a60c
+
+Replaced the first menu with a decision. Let players change the clue and compare their fix under both conditions. Added a third checkout experiment that repeats the original payment ID (`web/components/Opening.tsx`, `web/calls/Experiment.tsx`, `lab/calls.ts`, `e2e/calls.spec.ts`).
+
+### 2026-12-25 - 5c1f109
+
+Shot the two receipts, a 64-seat simulated vote and the delivery. Cut a six-second intro that hands the question to the player and an 81-second narrated walkthrough. Added direct media playback with seeking (`web/components/Film.tsx`, `public/film/blackout.mp4`, `hosting/film.ts`, `e2e/film.release.ts`).
+
+### 2026-12-25 - 2691908
+
+Compared two orders with the same symptoms and opposite clues. The previous room contributes only final counts to the comparison. Individual ballots reset on the rematch (`web/calls/Comparison.tsx`, `convex/votes.ts`, `e2e/votes.spec.ts`).
+
+### 2026-12-25 - 81804a5
+
+Kept the intro playable offline. Fixed short landscape layouts and preserved the invitation after a failed download. Checked startup failure and recovery in three browser engines (`hosting/offline-worker.ts`, `e2e/startup.spec.ts`, `e2e/startup.release.ts`).
+
+### 2026-12-25 - 6c0b662
+
+Wrote a five-minute host exercise. Added worked receipts and reproducible checks. Verified the two standalone files offline and decoded the vote link in the local hosting rehearsal (`docs/host.md`, `docs/play.md`, `docs/run.md`, `e2e/game.portable.ts`, `tools/test-host.ts`).
