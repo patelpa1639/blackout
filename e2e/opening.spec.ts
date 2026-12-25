@@ -82,3 +82,80 @@ test("online voting and the full menu stay one click away", async ({
   await expect(button(page, "Choose incident")).toBeVisible();
   await expect(button(page, "Play together")).toBeVisible();
 });
+
+test("touches at the same spot across a vote and its clue only count once", async ({
+  page,
+}) => {
+  await page.goto("./#start/beacon");
+  // Some touch browsers send two distinct clicks with detail=1, even when
+  // rendering the clue replaces the button originally beneath the finger.
+  await page
+    .getByRole("button", { name: "Charge again", exact: true })
+    .evaluate(async (start) => {
+      const tap = (el: Element) =>
+        el.dispatchEvent(
+          new MouseEvent("click", {
+            bubbles: true,
+            cancelable: true,
+            detail: 1,
+            clientX: 174,
+            clientY: 499,
+          }),
+        );
+      tap(start);
+      const until = performance.now() + 3000;
+      while (
+        !document.querySelector(".call-choice.prior") &&
+        performance.now() < until
+      )
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+      const button = document.querySelector(".call-choice.prior");
+      if (!button) throw Error("Missing final vote");
+      tap(button);
+    });
+  await expect(page.locator(".call-clue")).toBeVisible();
+  await page.keyboard.press("a");
+  await expect(page.locator(".call-ticket.safe")).toContainText("$12.99");
+});
+
+test("a rematch is not the first half of a double tap on an answer", async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    sessionStorage.setItem(
+      "blackout:v2:calls",
+      JSON.stringify({
+        seed: 0,
+        turn: 2,
+        phase: "complete",
+        picks: [0, 0, 1, 1, 1, 1],
+      }),
+    ),
+  );
+  await page.goto("./#call");
+  await page
+    .getByRole("button", { name: "Play the flip side" })
+    .evaluate(async (start) => {
+      const tap = (el: Element) =>
+        el.dispatchEvent(
+          new MouseEvent("click", {
+            bubbles: true,
+            cancelable: true,
+            detail: 1,
+            clientX: 319,
+            clientY: 518,
+          }),
+        );
+      tap(start);
+      const until = performance.now() + 3000;
+      while (
+        !document.querySelector(".call-choice") &&
+        performance.now() < until
+      )
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+      const button = document.querySelector(".call-choice");
+      if (!button) throw Error("Missing first vote");
+      tap(button);
+    });
+  await expect(page.locator(".call-clue")).toContainText("No charge posted.");
+});

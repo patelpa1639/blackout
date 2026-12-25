@@ -38,7 +38,7 @@ export function Opening({ seed, online }: { seed: number; online: boolean }) {
               key={n}
               aria-keyshortcuts={letter[n]}
               onClick={(e) => {
-                if (!repeatedTap(e)) openCall(seed, n);
+                if (!repeatedTap(e, "answer")) openCall(seed, n);
               }}
             >
               <kbd aria-hidden="true">{letter[n]}</kbd>

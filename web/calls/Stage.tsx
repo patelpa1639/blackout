@@ -245,20 +245,21 @@ export function Stage({
       onClickCapture={(e) => {
         // Some touch browsers report two clicks with detail=1 even when
         // the new clue moves a different button under the same fingertip.
-        if (!e.detail || !(e.target instanceof Element)) return;
+        if (!(e.target instanceof Element)) return;
         const target = e.target.closest("button");
         if (!target) return;
         // A tap in WebKit does not focus the trigger by default. The shared
         // dialog restores whichever element held focus before it opened.
         if (target.getAttribute("aria-haspopup") === "dialog")
           target.focus({ preventScroll: true });
-        const repeat = repeatedTap(e);
-        if (
-          target.matches(
-            ".call-choice,.lobby-start .primary,.vote-status .primary,.room-next",
-          ) &&
-          repeat
-        ) {
+        const action = target.matches(".call-choice")
+          ? "answer"
+          : target.matches(
+                ".lobby-start .primary,.vote-status .primary,.room-next",
+              )
+            ? "host"
+            : null;
+        if (repeatedTap(e, action)) {
           e.preventDefault();
           e.stopPropagation();
           return;
