@@ -12,7 +12,7 @@ In Blackout, each building runs part of a fictional store. Inspect a service, ma
 
 1. Open **Guided demo**. A recorded AI operator called Echo investigates the empty catalog. The demonstration takes about 27 seconds. With reduced motion, use **Next step**.
 2. Select **Order trace**. Compare the successful HTTP reply with the inventory count. Open a building to read its report.
-3. Select **Take over here** before Echo finishes. Try a different repair. Compare your decisions with Echo’s on the results screen.
+3. Select **Take over here** before Echo finishes. Try a different repair. Open **Compare repairs** on the results screen. Choose any Echo repair to see it on the map.
 
 For a harder start, choose **Race Echo** and **Play Echo’s mistake**. You arrive in North just after Echo lost 30 seconds. Can you finish in fewer than four repairs? Select **Recorded Echo** to see which reports it had opened before the mistake.
 
@@ -44,6 +44,7 @@ Open the **Local** address printed by Vite. On the default port, open [the game]
 - **Race Echo** gives you a 20-second head start against a recorded model run. Echo can make mistakes. Its times stay off the human leaderboard.
 - **Scorecard** saves a PNG of the result. On the hosted site, add a QR code so friends can play the same case or try your guided handoff. The code leaves your private room out.
 - **Replay** lets you revisit an earlier test. **Share replay** opens the selected event for a viewer. **Practice from here** starts a separate attempt and leaves the original score intact.
+- **Report** explains each missed repair. Select **Retry from test** to go back to the moment before a mistake. The decision log gives you the same option for later mistakes.
 
 ![B-417 reached the docks. The city lights are back on.](docs/images/delivery.jpg)
 

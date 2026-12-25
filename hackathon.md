@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** Qwen4-35B-FP8
 - **Started:** 2026-12-25T01:11:41Z
-- **Last updated:** 2026-12-25T05:35:57Z
+- **Last updated:** 2026-12-25T05:53:11Z
 
 ## Partner evidence
 
@@ -43,3 +43,7 @@ Added a one-terminal multiplayer launch and tested a fresh checkout on alternate
 ### 2026-12-25 - 3467677
 
 Made Echo’s mistake playable from the menu and all 29 recordings available offline. Let a crew take over any unfinished step together. Verified 148 shared starts and 442 test orders. Added a shared countdown for up to eight crews with an automatic start if the organizer leaves. In a local race with 32 simulated players and eight spectators, the server checked 48 orders and rejected all 40 duplicate actions (`web/components/RecordedRuns.tsx`, `convex/guide.ts`, `tools/test-handoffs.ts`, `convex/shifts.ts`, `web/components/GroupStart.tsx`, `tools/test-lineup.ts`, `tools/test-crews.ts`).
+
+### 2026-12-25 - 7013dae
+
+Explained unsuccessful repairs using the service state before each attempt. Added retries directly from incident reports. Linked comparisons to the exact recorded decisions and checked the mapping from all 148 guide stops. Kept map labels clear of the controls on the first frame after a phone rotates. Verified an unattended group race with seven deliveries and one timeout on local Convex (`game/repairReview.ts`, `web/components/Report.tsx`, `tests/repair-review.test.ts`, `e2e/review.spec.ts`, `web/city/City.tsx`, `e2e/viewport.spec.ts`).

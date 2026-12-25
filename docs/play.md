@@ -31,7 +31,7 @@ On the web, use **Share this step** in the guide to pause it and copy the link. 
 2. Select **Open crew room**. The ready room shows the guide step and the test number. An inspection advances the guide step. Only a repair adds another test.
 3. Share **Join crew** with a teammate. Use **Watch only** for a viewer. Wait for your teammate to join. Select **Start together**.
 4. Split the work. In North at step 3, one player can switch the inventory source. A teammate can refresh the cache. Then restart the workers.
-5. Select **Compare repairs**. Everyone can compare the same attempt with Echo’s remaining moves. Select **Back to guide** to revisit the original step.
+5. Select **Compare repairs**. Everyone can compare the same attempt with Echo’s remaining moves. Select an Echo repair to see it in a new tab. Select **Back to guide** to revisit the original step.
 
 Practice has no timer. It uses a separate room and does not change anyone’s best time or leaderboard position.
 
@@ -84,6 +84,14 @@ The board shows progress through the four order checks. A red cross marks the fi
 - **Daily outage** picks one shared mystery at midnight UTC. Each entry creates a separate city and crew number. The board shows the eight fastest successful crews. A tied time goes to the earlier crew number.
 - **Challenge** on an eligible timed win creates a fresh attempt against the original result. **Replay** reviews inspections and tests. **Practice from here** lets you change a decision without changing anyone’s score.
 - **Incident report** explains causes and the repair sequence. Save the Markdown report for a debrief. Share the PNG scorecard when you want to keep the solution private.
+
+## Retry a missed repair
+
+At the end of a run, select **Report**. If a repair failed to clear a fault, **Next time** shows a retry button. Its number is the test immediately before the mistake. The **Decision log** has a separate retry button for each later miss.
+
+For example, in Afterimage, choose **Refresh cache** first. The cache copies zero again. Fix Database and refresh Cache to finish. Select **Report**, then **Retry from test 1**. Repair Database before Cache this time. Open **Compare repairs** to see which action you saved. **Previous results** takes you back to the first run. Your original score stays on record.
+
+The comparison also explains unnecessary repairs. In the North guide, Echo switches routes even though the store entrance already works. Select **Switch route** in Echo’s column. The guide opens at that decision. Open **Recorded Echo** to read the evidence the model had when it chose the repair.
 
 ## Share a scorecard
 
