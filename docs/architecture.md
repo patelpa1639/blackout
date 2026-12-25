@@ -63,6 +63,10 @@ The [public progress fields](../game/wall.ts) include a crew number, test count,
 
 The [optional service worker](../hosting/offline-worker.ts) caches a versioned list of public assets. It excludes rooms, trials and subscription traffic. The [standalone edition](../tools/portable.ts) embeds its assets, omits deployment configuration and blocks outgoing connections. Both run the same store locally. Neither can submit an offline score.
 
-The [playable clip](../echo.html) has its own page. The [player](../web/clip.ts) loads each captioned recording on request. The solution is a separate file. Entering the game uses the same North bookmark as a shared guide. This does not copy tracking fields or start a new room. The [offline build](../tools/portable-clip.ts) embeds both videos and starts the game in the same document. The videos use original game footage. The narration, music and effects were created with Sound.
+The [playable clip](../echo.html) has its own page. The [player](../web/clip.ts) loads each captioned recording on request. Watching the mistake transfers 0.87 MB of video. The 1.63 MB solution is a separate download. Entering the game uses the same North bookmark as a shared guide. This does not copy tracking fields or start a new room.
+
+Convex can send data in chunks without a total length. The [build](../vite.config.ts) puts the two file sizes in the clip page so the progress bar can count incoming bytes. The player opens a local copy in the browser for seeking. A stalled or interrupted download can be retried. The link to take over the order stays available throughout.
+
+The [offline build](../tools/portable-clip.ts) embeds both videos and starts the game in the same document. The videos use original game footage. The narration, music and effects were created with Sound.
 
 [Run and verify](run.md) · [Play](play.md) · [Back to Blackout](../README.md)
