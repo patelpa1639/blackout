@@ -129,6 +129,7 @@ export function Reveal({
   room,
   nextLabel,
   roomTitle,
+  replay,
 }: {
   row: Decision;
   next?: () => void;
@@ -137,6 +138,7 @@ export function Reveal({
   room?: ReactNode;
   nextLabel?: string;
   roomTitle?: string;
+  replay?: ReactNode;
 }) {
   const [inspect, setInspect] = useState(false);
   const { test, first, final } = row;
@@ -170,6 +172,7 @@ export function Reveal({
             success={success}
             echo
           />
+          {replay}
         </div>
         <p className="echo-quote">
           <Bot />{" "}

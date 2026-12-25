@@ -521,7 +521,7 @@ span.vote-room-code {
   height: 100%;
   background: currentColor;
 }
-.vote-bars > p {
+.vote-bars > .vote-shifts {
   font-size: 13px;
   margin-top: 12px;
   color: #b7cee3;
@@ -922,11 +922,11 @@ span.vote-room-code {
     margin-top: 7px;
   }
   .vote-bars .group-title,
-  .vote-bars > p {
+  .vote-bars > .vote-shifts {
     font-size: 12px;
     margin: 0 0 7px;
   }
-  .vote-bars > p {
+  .vote-bars > .vote-shifts {
     margin: 8px 0 0;
   }
   .upcoming {
@@ -1192,7 +1192,7 @@ span.vote-room-code {
   .vote-bar + .vote-bar {
     margin-top: 4px;
   }
-  .vote-bars > p {
+  .vote-bars > .vote-shifts {
     font-size: 11px;
     margin-top: 5px;
   }
@@ -1360,11 +1360,19 @@ span.vote-room-code {
     grid-row: 1;
     margin: 0;
   }
-  .call-live .vote-bars p {
-    grid-column: 2;
+  .call-live .vote-bars > .vote-shifts {
+    grid-column: 1/-1;
     grid-row: 1;
-    text-align: right;
     margin: 0;
+  }
+  .call-live .vote-bars .group-title ~ .vote-shifts {
+    grid-column: 2;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+  .call-live .vote-shifts .vote-open {
+    min-height: 28px;
+    margin-block: -5px;
   }
   .call-live .vote-bar {
     grid-column: 1/-1;
@@ -1374,7 +1382,19 @@ span.vote-room-code {
     margin-top: 7px;
   }
 }
-@media (min-height: 501px) and (max-height: 580px) and (max-width: 800px) {
+@media (min-height: 501px) and (max-height: 640px) and (max-width: 450px) {
+  .call-live .group-title ~ .vote-shifts :is(.vote-open-word, .vote-improved) {
+    display: none;
+  }
+  .call-live .vote-bars .group-title ~ .vote-shifts {
+    gap: 8px;
+  }
+  .call-live .vote-bars .group-title {
+    gap: 5px;
+    white-space: nowrap;
+  }
+}
+@media (min-height: 501px) and (max-height: 589px) and (max-width: 800px) {
   .call-live .call-ticket footer,
   .call-live .replay-note {
     display: none;
@@ -1633,7 +1653,7 @@ span.vote-room-code {
   .projector .vote-split {
     height: 16px;
   }
-  .projector .vote-bars > p {
+  .projector .vote-bars > .vote-shifts {
     font-size: clamp(14px, 1.13vw, 20px);
   }
 }

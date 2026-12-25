@@ -294,6 +294,14 @@ test("Make the call supports keyboard play through the order and its two receipt
   await page.keyboard.press("a");
   await expect(page.locator(".call-reveal h1")).toBeFocused();
   await audit(page, "Receipt comparison");
+  const replayVote = page.getByRole("button", {
+    name: /64 scripted voters Replay votes/i,
+  });
+  await replayVote.press("Enter");
+  await page.locator(".vote-notes > summary").press("Enter");
+  await audit(page, "Switches in a scripted room");
+  await page.keyboard.press("Escape");
+  await expect(replayVote).toBeFocused();
   const whatIf = page.getByRole("button", { name: "What if?" });
   await whatIf.press("Enter");
   await expect(page.locator(".experiment-case")).toHaveCount(2);

@@ -14,13 +14,52 @@ import {
 } from "../game/audience";
 import { turns, type Choice, type Turn } from "../game/calls";
 import { echoCalls } from "../game/echoCalls";
+import { recordedVotes } from "../game/voteReplay";
 import { testBoth } from "../lab/calls";
 
 const mode = process.argv[2] ?? "class";
-assert(["class", "auto", "late", "groups", "discuss"].includes(mode));
+assert(["class", "auto", "late", "groups", "discuss", "replay"].includes(mode));
 const automatic = mode === "auto";
 const delayed = mode === "late";
-const guided = mode === "discuss";
+const replay = mode === "replay";
+const guided = replay || mode === "discuss";
+
+// Repeat the 64 scripted seats in the demo. The last seat played in
+// a browser. The other 63 used a fixed split, then responded to the public
+// clue. This exercises real ballots without providing the clients a seed.
+function replayPick(seat: number, turn: Turn, clue: Board["clue"]): Choice {
+  const i = (seat * 25 + 11 * turn) % 63;
+  if (!clue)
+    return seat === 63 ? (turn === 0 ? 1 : 0) : i < [34, 41, 30][turn] ? 1 : 0;
+  const correct: Choice = [
+    /^One \$12\.99/,
+    /12,402/,
+    /^All 8 connections are idle/,
+  ][turn].test(clue.detail)
+    ? 0
+    : 1;
+  if (seat !== 63 && (i % 5 === 0 || i === 3)) return correct === 0 ? 1 : 0;
+  return correct;
+}
+function checkReplay(board: Board) {
+  if (!replay) return;
+  for (const { test, totals } of board.history) {
+    assert.deepEqual(totals, recordedVotes(test.turn, test.success));
+    log(
+      "Recorded room matches",
+      test.turn,
+      test.success,
+      "A",
+      totals.firstA,
+      "to",
+      totals.finalA,
+      "A to B",
+      totals.aToB,
+      "B to A",
+      totals.bToA,
+    );
+  }
+}
 const port = process.argv[3] ?? "3210";
 assert(port === "3210" || port === "3410");
 const url = "http://127.0.0.1:" + port;
@@ -237,10 +276,11 @@ async function rehearse(label: string) {
       );
       await Promise.all(
         active.map(async (g) => {
-          const pick: Choice =
-            (g.n + turn + (phase === "first" ? 0 : g.n % 3 === 0 ? 0 : 1)) %
-              2 ===
-            0
+          const pick: Choice = replay
+            ? replayPick(g.n, turn, board.clue)
+            : (g.n + turn + (phase === "first" ? 0 : g.n % 3 === 0 ? 0 : 1)) %
+                  2 ===
+                0
               ? 0
               : 1;
           const args = { ...g.who, revision: board.revision, pick };
@@ -361,6 +401,7 @@ async function rehearse(label: string) {
     const done = await read("complete", 2);
     assert.equal(events.size, 3);
     assert.equal(done.history.length, 3);
+    checkReplay(done);
     assert(!("previous" in done));
     const fixture = done.history.reduce(
       (code, { test }, i) =>
@@ -445,6 +486,7 @@ async function rehearse(label: string) {
         await advance(reveal);
       }
       const again = await read("complete", 2);
+      checkReplay(again);
       assert.deepEqual(
         again.previous,
         done.history.map(({ test, totals }) => ({

@@ -18,6 +18,7 @@ import type { Decision } from "../../game/recap";
 import { Question, Stage, type Controls } from "./Stage";
 import { Reveal, Score } from "./Results";
 import { useSoloCall } from "./useSoloCall";
+import { VoteReplay } from "./VoteReplay";
 import { WhatIf } from "./Experiment";
 
 function Finish({
@@ -134,6 +135,9 @@ export function Solo({
         <Reveal
           row={row}
           next={proceed}
+          replay={
+            <VoteReplay test={row.test} vote={row} motion={controls.motion} />
+          }
           actions={<WhatIf seed={seed} row={row} />}
         />
       ) : (

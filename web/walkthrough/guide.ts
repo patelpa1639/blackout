@@ -42,6 +42,7 @@ function present(t: tips.Tip) {
 }
 function observe(doc: Document) {
   let tested = false,
+    replayed = false,
     played = false;
   const has = (s: string) => Boolean(doc.querySelector(s));
   function read(): tips.Tip | undefined {
@@ -51,6 +52,10 @@ function observe(doc: Document) {
     const turn = Number(stage.dataset.stop);
     if (!isTurn(turn)) return;
     const phase = stage.dataset.phase;
+    if (has(".vote-replay")) {
+      replayed = true;
+      return tips.switches;
+    }
     if (has(".return-experiment")) {
       tested = true;
       if (
@@ -95,6 +100,7 @@ function observe(doc: Document) {
     }
     if (phase === "first") {
       tested = false;
+      replayed = false;
       played = false;
       return tips.question(turn);
     }
@@ -109,7 +115,7 @@ function observe(doc: Document) {
     if (phase === "reveal" && has(".call-ticket.safe")) {
       const answer = has(".call-ticket.safe[aria-label='Test A']") ? 0 : 1;
       const miss = has(".call-headline.missed");
-      return tips.receipt(turn, answer, miss, tested);
+      return tips.receipt(turn, answer, miss, tested, replayed);
     }
   }
   function update() {

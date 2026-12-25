@@ -244,6 +244,15 @@ test("a host can return to the same tab and a late voter can cast only the final
   await next(host);
   await phase(late, "reveal");
   await expect(late.locator(".vote-bars")).toContainText("No paired votes");
+  await button(late, "Replay votes").click();
+  const partial = late.getByRole("dialog");
+  await expect(partial).toContainText(
+    "1 voted only at first. 1 voted only at the end.",
+  );
+  await expect(partial.locator(".vote-match")).toHaveCount(0);
+  await expect(partial).not.toContainText("scripted");
+  await expect(partial).not.toContainText("in duplicate payments");
+  await button(late, "Back to the room").click();
   await expect(late.locator(".calls-line").first()).toContainText("Final");
   await expect(first.locator(".calls-line").first()).toContainText("Missed");
   await end(host);
@@ -351,7 +360,20 @@ test("Discuss keeps ballots sealed until the host opens the second vote", async 
     await phase(visitor, "reveal");
     await expect(visitor.locator(".upcoming")).toHaveText("Waiting for host");
     await expect(visitor.locator(".vote-bars")).toContainText("1 switched");
+    if (n === 0) {
+      await button(host, "Replay votes").click();
+      await expect(host.getByRole("dialog")).toContainText("Your room");
+      await expect(host.locator(".vote-match")).toHaveCount(0);
+      await expect(host.getByRole("dialog")).not.toContainText("scripted");
+      await button(host, "Back to the room").click();
+      await button(visitor, "Replay votes").click();
+      await expect(visitor.locator(".vote-match")).toContainText(
+        "Included in the room totals.",
+      );
+      await expect(visitor.getByRole("dialog")).toContainText("1 switched.");
+    }
     await next(host);
+    await expect(visitor.locator(".vote-replay")).toHaveCount(0);
   }
   await phase(visitor, "complete");
   const spectator = await context.newPage();

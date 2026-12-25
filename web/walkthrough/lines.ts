@@ -111,6 +111,7 @@ export function receipt(
   answer: Choice,
   miss: boolean,
   tried: boolean,
+  replayed: boolean,
 ): Tip {
   const headline = summaries[turn][answer];
   const result = miss
@@ -132,7 +133,7 @@ export function receipt(
         (miss
           ? "Your final pick missed. The store keeps the working fix."
           : "Your final pick earned a point."),
-      action: tried ? next : "Open What if?",
+      action: !tried ? "Open What if?" : !replayed ? "Replay votes" : next,
       say: tried
         ? "The same screen can hide two different problems."
         : "Blackout runs both fixes on copies of this order. We can see what the other choice would have cost.",
@@ -152,6 +153,14 @@ export const experiment: Tip = {
   action: "Try Charge again. Then go back to your order.",
   say: "When nothing was charged, a new payment works. When the shopper already paid, it charges them twice.",
 };
+export const switches: Tip = {
+  label: "64 scripted voters",
+  headline: "Follow the switches.",
+  why: "Each light is a vote. Moving lights show a change. The replay uses a real room test. It leaves your choice out of the counts.",
+  action: "Try First. Select Play.",
+  say: "Some voters switched to the working fix. Others switched away. A final total hides both moves.",
+};
+
 export const evidence: Tip = {
   label: "Behind the result",
   headline: "Check the evidence.",

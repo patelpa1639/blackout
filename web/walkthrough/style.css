@@ -437,8 +437,17 @@ dialog h3 {
     padding: 3px 6px;
     justify-content: flex-end;
   }
+  /* Make space for the cue. Keep the page title available to screen
+     readers when a game dialog makes the embedded heading inert. */
   body:not(.clean) header .brand {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+    white-space: nowrap;
+    padding: 0;
+    margin: 0;
   }
   #reset {
     font-size: 0;

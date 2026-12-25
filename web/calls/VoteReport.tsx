@@ -59,19 +59,28 @@ export function roomHeadline({ test, totals }: Review) {
 export function VoteBars({
   row,
   personal = false,
+  replay,
 }: {
   row: Review;
   personal?: boolean;
+  replay?: ReactNode;
 }) {
   const d = distribution(row.totals, row.test.success);
   const text =
-    d.paired === 0
-      ? "No paired votes."
-      : d.changed === 0
-        ? d.paired === 1
-          ? "One voter stayed."
-          : "All " + d.paired + " stayed."
-        : d.changed + " switched · " + d.improved + " improved";
+    d.paired === 0 ? (
+      "No paired votes."
+    ) : d.changed === 0 ? (
+      d.paired === 1 ? (
+        "One voter stayed."
+      ) : (
+        "All " + d.paired + " stayed."
+      )
+    ) : (
+      <>
+        {d.changed} switched
+        <span className="vote-improved"> · {d.improved} improved</span>
+      </>
+    );
   return (
     <section className="vote-bars" aria-label="Group results">
       {personal && (
@@ -85,7 +94,10 @@ export function VoteBars({
       )}
       <VoteBar label="First" votes={d.first} correct={row.test.success} />
       <VoteBar label="Final" votes={d.final} correct={row.test.success} />
-      <p>{text}</p>
+      <div className="vote-shifts">
+        <span>{text}</span>
+        {replay}
+      </div>
     </section>
   );
 }

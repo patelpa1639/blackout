@@ -284,6 +284,12 @@ test("Make the call and the opposite shipment work entirely in the offline file"
       await page.keyboard.press("a");
       await expect(page.locator(".call-ticket")).toHaveCount(2);
       if (i === 0) {
+        await page.locator(".vote-open").click();
+        await expect(page.getByRole("dialog")).toContainText(
+          "64 scripted voters",
+        );
+        await expect(page.locator(".vote-match")).toContainText("You matched");
+        await press(page, "Back to your order");
         await press(page, "Inspect tests");
         await expect(page.locator(".test-event")).toContainText("Sentry");
         await press(page, "Echo");

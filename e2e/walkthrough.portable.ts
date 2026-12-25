@@ -56,6 +56,14 @@ test("the guide follows both real orders while offline, including the alternativ
   await press("Reuse the original payment ID");
   await expect(page.locator("#tip")).toHaveText("One ID, no extra charge.");
   await press("Back to your order");
+  await expect(cue).toHaveText("Replay votes");
+  await game.locator(".vote-open").click();
+  await expect(page.locator("#tip")).toHaveText("Follow the switches.");
+  await expect(game.locator(".vote-impact")).toContainText("$272.79");
+  await press("First");
+  await expect(game.getByRole("slider")).toHaveValue("0");
+  await press("Final");
+  await press("Back to your order");
   await expect(cue).toHaveText("Next · Market");
   await press("Inspect tests");
   await expect(page.locator("#tip")).toHaveText("Check the evidence.");

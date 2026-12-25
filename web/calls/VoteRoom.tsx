@@ -29,6 +29,7 @@ import { Question, Stage, type Controls } from "./Stage";
 import type { Decision, Recap } from "../../game/recap";
 import { SaveResult } from "./Recap";
 import { Reveal, Score } from "./Results";
+import { VoteReplay } from "./VoteReplay";
 import { GroupScore, roomHeadline, VoteBars } from "./VoteReport";
 import {
   Setup,
@@ -533,7 +534,20 @@ function Session({
         row={records[turn]}
         live
         roomTitle={presenter ? roomHeadline(row) : undefined}
-        room={<VoteBars row={row} personal={!presenter} />}
+        room={
+          <VoteBars
+            row={row}
+            personal={!presenter}
+            replay={
+              <VoteReplay
+                motion={controls.motion}
+                room={row.totals}
+                test={row.test}
+                vote={presenter ? undefined : records[turn]}
+              />
+            }
+          />
+        }
         actions={<StopTimer game={game} board={board} />}
       />
     );
