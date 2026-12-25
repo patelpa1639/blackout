@@ -1,3 +1,4 @@
+import { pairedLabel } from "./pairedView";
 import { useState, type ReactNode } from "react";
 import { ArrowRight, Bot, Check, ChevronRight, Users } from "lucide-react";
 import { calls, ticket, type Choice, type Pair } from "../../game/calls";
@@ -111,7 +112,7 @@ export function GroupScore({
         ? "Room beats Echo."
         : "Echo wins.";
   return (
-    <main className="call-score group-score">
+    <main aria-label={pairedLabel("Order")} className="call-score group-score">
       <div className="score-copy">
         <div className="docket">
           <span>Order {ticket}</span>

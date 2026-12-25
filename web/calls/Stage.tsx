@@ -1,3 +1,4 @@
+import { pairedLabel } from "./pairedView";
 import {
   useEffect,
   useLayoutEffect,
@@ -178,6 +179,8 @@ export function Stage({
   }
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
+    // The rehearsal controller moves focus to the screen with the next turn.
+    if (window.frameElement?.hasAttribute("data-pair")) return;
     if (!document.querySelector("dialog[open]"))
       root.current
         ?.querySelector<HTMLElement>("[data-call-title]")
@@ -260,6 +263,7 @@ export function Stage({
       }}
     >
       <City
+        label={pairedLabel("City map")}
         home
         signals={signals}
         designing={false}
@@ -278,7 +282,7 @@ export function Stage({
             : { district: item.district, label: item.place }
         }
       />
-      <header className="call-header">
+      <header aria-label={pairedLabel("Controls")} className="call-header">
         <button
           className="call-home"
           onClick={exit}
@@ -288,7 +292,10 @@ export function Stage({
           <ArrowLeft />
           <Wordmark />
         </button>
-        <nav aria-label="Order progress" className="call-path">
+        <nav
+          aria-label={pairedLabel("Order progress") ?? "Order progress"}
+          className="call-path"
+        >
           {turns.map((i) => {
             const Icon = landmarks[i];
             const done =
@@ -374,6 +381,7 @@ export function Question({
   below,
   privatePick = null,
   prompt,
+  hint,
   discuss = false,
 }: {
   turn: Turn;
@@ -385,12 +393,16 @@ export function Question({
   below?: ReactNode;
   privatePick?: Choice | null;
   prompt?: string;
+  hint?: string;
   discuss?: boolean;
 }) {
   const item = calls[turn];
   const final = !!clue;
   return (
-    <main className={"call-question" + (final ? " final" : "")}>
+    <main
+      aria-label={pairedLabel("Order")}
+      className={"call-question" + (final ? " final" : "")}
+    >
       <div className="question-copy">
         <Docket turn={turn} />
         <h1 className="call-headline" data-call-title tabIndex={-1}>
@@ -420,17 +432,18 @@ export function Question({
               (final ? "Make your final call" : "Make your first call")}
           </strong>
           <span>
-            {discuss
-              ? "No timer"
-              : prompt
-                ? final
-                  ? "Only this one scores"
-                  : "Vote on your device"
-                : final
-                  ? first === null
-                    ? "Choose a fix"
-                    : "Stay or switch"
-                  : "You’ll get one clue"}
+            {hint ??
+              (discuss
+                ? "No timer"
+                : prompt
+                  ? final
+                    ? "Only this one scores"
+                    : "Vote on your device"
+                  : final
+                    ? first === null
+                      ? "Choose a fix"
+                      : "Stay or switch"
+                    : "You’ll get one clue")}
           </span>
         </div>
         {choices.map((n) => {

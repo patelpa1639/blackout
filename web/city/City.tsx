@@ -29,6 +29,7 @@ import { roofs } from "./poster.json";
 import { icons } from "../icons";
 export type Display = "auto" | "high" | "low" | "flat";
 type Props = {
+  label?: string;
   home: boolean;
   signals: Signals;
   designing: boolean;
@@ -428,7 +429,7 @@ export function City(props: Props) {
     <div
       ref={root}
       role="region"
-      aria-label="Port Meridian city map"
+      aria-label={props.label ?? "Port Meridian city map"}
       className={"city" + (ready ? " ready" : "") + (fallback ? " flat" : "")}
       data-engine={ready ? "webgl" : fallback ? "flat" : "loading"}
     >

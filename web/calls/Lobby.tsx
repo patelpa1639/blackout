@@ -1,3 +1,4 @@
+import { pairedLabel } from "./pairedView";
 import { useState, type ReactNode } from "react";
 import {
   ArrowRight,
@@ -6,6 +7,7 @@ import {
   ClipboardCopy,
   ExternalLink,
   LoaderCircle,
+  MonitorSmartphone,
   MessagesSquare,
   Radio,
   RefreshCw,
@@ -44,7 +46,7 @@ export function WaitingPage({
 }) {
   return (
     <Stage turn={0} phase="lobby" live controls={controls}>
-      <main className="vote-single">
+      <main aria-label={pairedLabel("Order")} className="vote-single">
         <section>
           <div className="docket">
             <span>Make the call</span>
@@ -74,36 +76,70 @@ export function WaitingPage({
 export function Setup({
   controls,
   host,
+  rehearsal = false,
 }: {
   controls: Controls;
   host: boolean;
+  rehearsal?: boolean;
 }) {
   const [seconds, setPace] = useState<Pace>(30);
   const [input, setInput] = useState("");
   const [mistake, setMistake] = useState(false);
   const network = useOnline();
   const facilitated = seconds === discussion;
-  const recent = useLastHost(host);
+  const recent = useLastHost(host && !rehearsal);
   const { creating, error, create } = useCreateRoom();
   const code = formatCode(input);
   return (
     <Stage turn={0} phase="lobby" live controls={controls}>
-      <main className="vote-single">
+      <main aria-label={pairedLabel("Order")} className="vote-single">
         <section>
           <div className="docket">
             <span>Make the call</span>
             <i />
-            Up to {audienceLimit} voters
+            {rehearsal ? "One live seat" : "Up to " + audienceLimit + " voters"}
           </div>
           <h1 className="call-headline" data-call-title tabIndex={-1}>
-            {host ? "Host a vote." : "Join a vote."}
+            {rehearsal
+              ? "Try both roles."
+              : host
+                ? "Host a vote."
+                : "Join a vote."}
           </h1>
           <p className="call-report">
-            {host
-              ? "Put the city on a shared screen. Everyone picks a fix on their phone. Reveal one clue, vote again and test both fixes."
-              : "Enter the six characters on the host’s screen. You can vote without a name or account."}
+            {rehearsal
+              ? "Run a vote on one device. You control the host screen and cast one real ballot on the voting screen. Take your time."
+              : host
+                ? "Put the city on a shared screen. Everyone picks a fix on their phone. Reveal one clue, vote again and test both fixes."
+                : "Enter the six characters on the host’s screen. You can vote without a name or account."}
           </p>
-          {host ? (
+          {rehearsal ? (
+            <>
+              <div className="room-actions">
+                <button
+                  className="primary"
+                  disabled={creating || !network}
+                  onClick={() => void create(discussion, true)}
+                >
+                  <MonitorSmartphone />
+                  {creating ? "Opening room…" : "Start rehearsal"}
+                  <ArrowRight />
+                </button>
+                <button
+                  className="soft"
+                  disabled={creating}
+                  onClick={() => openVote("host")}
+                >
+                  Host a vote
+                </button>
+              </div>
+              {error && (
+                <p className="vote-warning" role="alert">
+                  {error}
+                </p>
+              )}
+            </>
+          ) : host ? (
             <>
               <fieldset className="vote-pace" disabled={creating}>
                 <legend>Voting pace</legend>
@@ -140,6 +176,17 @@ export function Setup({
                   onClick={() => openVote("vote")}
                 >
                   Join with a code
+                </button>
+                <button
+                  className="rehearse-shortcut"
+                  aria-label="Rehearse both roles"
+                  disabled={creating || !network}
+                  onClick={() => void create(discussion, true)}
+                  title="Try a host screen and a voter on this device without a timer"
+                >
+                  <MonitorSmartphone />
+                  Rehearse both roles
+                  <small>One device · No timer</small>
                 </button>
               </div>
               {recent && (
@@ -333,6 +380,7 @@ export function InviteModal({
 export function Lobby({
   host,
   code,
+  paired,
   rematch,
   joined,
   seconds,
@@ -343,6 +391,7 @@ export function Lobby({
 }: {
   host: boolean;
   code: string;
+  paired?: boolean;
   rematch: boolean;
   joined: number;
   seconds: Pace;
@@ -354,7 +403,7 @@ export function Lobby({
   const facilitated = seconds === discussion;
   const paceText = facilitated ? "Host paced" : seconds + "s per vote";
   return host ? (
-    <main className="vote-lobby">
+    <main aria-label={pairedLabel("Order")} className="vote-lobby">
       <section className="vote-lobby-copy">
         <div className="docket">
           <span>{rematch ? "Rematch" : "Host screen"}</span>
@@ -369,7 +418,23 @@ export function Lobby({
           <VoteCode code={code} />
         </div>
       </section>
-      <VotingInvite code={code} watching={joined >= audienceLimit} />
+      {paired ? (
+        <section
+          className="voting-invite local rehearsal-steps"
+          aria-label="How to rehearse"
+        >
+          <div>
+            <h2>One live seat</h2>
+            <p>
+              Start on the host screen. Vote as the player. Come back here to
+              reveal the clue.
+            </p>
+            <p>You control both screens. There’s no timer in rehearsal.</p>
+          </div>
+        </section>
+      ) : (
+        <VotingInvite code={code} watching={joined >= audienceLimit} />
+      )}
       <div className="lobby-start">
         <div role="status">
           <Users />
@@ -385,14 +450,16 @@ export function Lobby({
           <ArrowRight />
         </button>
         <p>
-          {joined
-            ? "The projector shows totals only after both votes."
-            : "Waiting for a voter. You can join in another tab."}
+          {paired && !joined
+            ? "Connecting your voting screen…"
+            : joined
+              ? "The projector shows totals only after both votes."
+              : "Waiting for a voter. You can join in another tab."}
         </p>
       </div>
     </main>
   ) : (
-    <main className="vote-single">
+    <main aria-label={pairedLabel("Order")} className="vote-single">
       <section>
         <div className="docket">
           <span>Room {code}</span>

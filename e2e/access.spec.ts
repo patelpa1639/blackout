@@ -411,3 +411,32 @@ test("host and voter can run the room without a pointer or announcement of other
   await expect(voter.locator(".call-headline")).toHaveText("Room closed.");
   await audit(voter, "Ended room");
 });
+
+test("both rehearsal screens have keyboard controls and readable labels", async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    localStorage.setItem("blackout:v2:display", "flat"),
+  );
+  await page.goto("./#rehearse");
+  await page.getByRole("button", { name: "Start rehearsal" }).press("Enter");
+  const h = page.frameLocator('[title="Host screen"]'),
+    v = page.frameLocator('[title="Voter screen"]');
+  const start = h.getByRole("button", { name: "Start voting" });
+  await expect(start).toBeEnabled();
+  await audit(page, "Rehearsal lobby");
+  await start.press("Enter");
+  await expect(v.locator("button.call-choice").first()).toBeEnabled();
+  await audit(page, "Rehearsal vote");
+  await v.locator("button.call-choice").first().press("Enter");
+  await expect(h.locator(".vote-status button")).toBeEnabled();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await audit(page, "Rehearsal phone");
+  await page
+    .getByRole("button", { name: "End rehearsal", exact: true })
+    .press("Enter");
+  await page
+    .getByRole("button", { name: "Close and clear rehearsal" })
+    .press("Enter");
+  await expect(page).toHaveURL(/#host$/);
+});

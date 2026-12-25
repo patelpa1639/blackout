@@ -76,8 +76,21 @@ export function useCreateRoom() {
     },
     [],
   );
-  async function create(seconds: Pace) {
+  async function create(seconds: Pace, rehearsal = false) {
     if (creating) return;
+    if (rehearsal) {
+      try {
+        // The two same-origin clients share this tab, never URL credentials.
+        const check = "blackout:v2:check-room";
+        sessionStorage.setItem(check, "1");
+        sessionStorage.removeItem(check);
+      } catch {
+        setError(
+          "Rehearsal needs tab storage. You can still play a solo order.",
+        );
+        return;
+      }
+    }
     const key = (token.current ??= crypto.randomUUID());
     const request = ++attempt.current;
     pending(true);
@@ -95,8 +108,9 @@ export function useCreateRoom() {
       const { code } = await liveClient().mutation(f.create, { seconds, key });
       if (attempt.current !== request) return;
       write("vote-owner-" + code, key, true);
-      write(lastHost, code, true);
-      openVote("host", code);
+      if (rehearsal) write("rehearsal-" + code, "yes", true);
+      else write(lastHost, code, true);
+      openVote(rehearsal ? "rehearse" : "host", code);
     } catch (e) {
       if (attempt.current === request) {
         setError(
@@ -115,7 +129,7 @@ export function useCreateRoom() {
 }
 
 type Join = { role: Role; offset: number };
-export function useVoteRoom(code: string, host: boolean) {
+export function useVoteRoom(code: string, host: boolean, rehearsal = false) {
   const [key] = useState(() => keyFor(code, host));
   const [identity, identify] = useState<Join | null>(null);
   const [board, show] = useState<AudienceView | null>(null);
@@ -192,7 +206,7 @@ export function useVoteRoom(code: string, host: boolean) {
                 return;
               }
               arrived("watch");
-              if (host) {
+              if (host && !rehearsal) {
                 if (data.phase !== "complete") write(lastHost, code, true);
                 else if (read(lastHost, true) === code)
                   write(lastHost, "", true);
@@ -254,7 +268,7 @@ export function useVoteRoom(code: string, host: boolean) {
       unsubscribe();
       stops.forEach((stop) => stop());
     };
-  }, [code, host, key, retry]);
+  }, [code, host, key, retry, rehearsal]);
   useEffect(() => {
     active.current++;
     notify("");

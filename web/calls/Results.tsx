@@ -1,3 +1,4 @@
+import { pairedLabel } from "./pairedView";
 import { useState, type ReactNode } from "react";
 import {
   ArrowRight,
@@ -142,7 +143,7 @@ export function Reveal({
   const to = nextTurn(turn);
   const missed = final !== null && final !== success;
   return (
-    <main className="call-reveal">
+    <main aria-label={pairedLabel("Order")} className="call-reveal">
       <div className="call-verdict">
         <Docket turn={turn} tag="Both fixes tested" />
         <h1
@@ -228,7 +229,7 @@ export function Score({
         ? "You beat Echo."
         : "Echo wins.";
   return (
-    <main className="call-score">
+    <main aria-label={pairedLabel("Order")} className="call-score">
       <div className="score-copy">
         <div className="docket">
           <span>Order {ticket}</span>

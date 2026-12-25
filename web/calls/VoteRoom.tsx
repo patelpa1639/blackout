@@ -23,6 +23,8 @@ import { cue } from "../audio";
 import { Modal } from "../components/Common";
 import { useVoteRoom } from "./useVoteRoom";
 import type { VoteRoute } from "./routing";
+import { pairedView } from "./pairedView";
+import { Rehearsal } from "./Rehearsal";
 import { Question, Stage, type Controls } from "./Stage";
 import type { Decision, Recap } from "../../game/recap";
 import { SaveResult } from "./Recap";
@@ -83,7 +85,15 @@ function Countdown({
     </span>
   );
 }
-function WaitingVote({ game, board }: { game: Room; board: AudienceView }) {
+function WaitingVote({
+  game,
+  board,
+  waitingForPick,
+}: {
+  game: Room;
+  board: AudienceView;
+  waitingForPick: boolean;
+}) {
   const { controls, identity, vote, count } = game;
   const { phase, deadline, stalled } = board;
   const chosen = vote && isOpen(phase) ? vote[phase] : null;
@@ -160,7 +170,12 @@ function WaitingVote({ game, board }: { game: Room; board: AudienceView }) {
       {controls.host && (
         <button
           className="primary"
-          disabled={!controls.ready || controls.busy || (working && !stalled)}
+          disabled={
+            waitingForPick ||
+            !controls.ready ||
+            controls.busy ||
+            (working && !stalled)
+          }
           onClick={() => void controls.advance()}
         >
           {working && !stalled ? (
@@ -216,22 +231,26 @@ function EndOptions({
   quit,
   end,
   flip,
+  showHost,
 }: {
   recap: Recap;
   host: boolean;
   quit: () => void;
   end: () => void;
   flip: () => void;
+  showHost?: () => void;
 }) {
   if (!host)
     return (
       <>
-        <button className="primary" onClick={() => openCall()}>
-          Try a solo order <ArrowRight />
+        <button className="primary" onClick={showHost ?? (() => openCall())}>
+          {showHost ? "Host results" : "Try a solo order"} <ArrowRight />
         </button>
         <div>
           <SaveResult data={recap}>Save results</SaveResult>
-          <button onClick={quit}>Back to menu</button>
+          <button onClick={quit}>
+            {showHost ? "End rehearsal" : "Back to menu"}
+          </button>
         </div>
       </>
     );
@@ -259,8 +278,9 @@ function Session({
   controls: Controls;
 }) {
   const code = route.code;
+  const pair = pairedView(code);
   const requestedHost = route.screen === "host";
-  const game = useVoteRoom(code, requestedHost);
+  const game = useVoteRoom(code, requestedHost, !!pair);
   const {
     board,
     controls: ops,
@@ -340,46 +360,50 @@ function Session({
     phase === "complete" || (count?.joined ?? 0) >= audienceLimit;
   const active = phase === "first" || phase === "reading" ? "first" : "final";
   const chosen = vote?.[active] ?? null;
-  const ask = () => show("leave");
-  const exit = host ? ask : controls.exit;
+  const ask = pair?.exit ?? (() => show("leave"));
+  const exit = pair?.exit ?? (host ? ask : controls.exit);
   const stagePhase =
     phase === "reading" ? "first" : phase === "testing" ? "final" : phase;
   const unlock = () => void ops.advance();
+  const waitingForPick = !!pair && host && isOpen(phase) && !count?.voted;
   const manual =
     host &&
     ops.ready &&
     !ops.busy &&
     ((phase === "lobby" && !!count?.joined) ||
-      isOpen(phase) ||
+      (isOpen(phase) && !waitingForPick) ||
       phase === "discuss" ||
       phase === "reveal" ||
       board.stalled);
-  const tools = host ? (
-    <button
-      className="vote-room-code"
-      title="Show voting link"
-      aria-label={"Show voting link for room " + code}
-      aria-haspopup="dialog"
-      onClick={() => show("invite")}
-    >
-      <Copy />
-      {code}
-    </button>
-  ) : (
-    <span className="vote-room-code">
-      <Radio />
-      {code}
-    </span>
-  );
+  const tools =
+    host && !pair ? (
+      <button
+        className="vote-room-code"
+        title="Show voting link"
+        aria-label={"Show voting link for room " + code}
+        aria-haspopup="dialog"
+        onClick={() => show("invite")}
+      >
+        <Copy />
+        {code}
+      </button>
+    ) : (
+      <span className="vote-room-code">
+        <Radio />
+        {code}
+      </span>
+    );
   const feedback = (
     <>
-      {host && (isOpen(phase) || isWorking(phase) || phase === "discuss") && (
-        <JoinDuringPlay
-          code={code}
-          watching={watching}
-          open={() => show("invite")}
-        />
-      )}
+      {host &&
+        !pair &&
+        (isOpen(phase) || isWorking(phase) || phase === "discuss") && (
+          <JoinDuringPlay
+            code={code}
+            watching={watching}
+            open={() => show("invite")}
+          />
+        )}
       {(!ops.ready || notice) && (
         <div className="vote-notice" role="status">
           {!ops.ready ? (
@@ -462,6 +486,7 @@ function Session({
       <Lobby
         host={host}
         code={code}
+        paired={!!pair}
         rematch={board.revision > 0}
         joined={count?.joined ?? 0}
         seconds={board.seconds}
@@ -480,7 +505,8 @@ function Session({
             : { scope: "self", rows: records }
         }
         host={host}
-        quit={controls.exit}
+        quit={pair?.exit ?? controls.exit}
+        showHost={pair?.host}
         end={ask}
         flip={() => show("flip")}
       />
@@ -522,13 +548,24 @@ function Session({
         }
         pick={actionable ? ops.choose : undefined}
         pending={!ops.ready || ops.busy}
-        below={<WaitingVote game={game} board={board} />}
+        hint={waitingForPick ? "Use the voter screen" : undefined}
+        below={
+          <WaitingVote
+            game={game}
+            board={board}
+            waitingForPick={waitingForPick}
+          />
+        }
       />
     );
   }
   return (
     <Stage
-      controls={{ ...controls, exit }}
+      controls={{
+        ...controls,
+        exit,
+        display: pair && !host ? "flat" : controls.display,
+      }}
       phase={stagePhase}
       turn={turn}
       live
@@ -559,7 +596,15 @@ export function VoteRoom({
       />
     );
   if (!route.code)
-    return <Setup controls={controls} host={route.screen === "host"} />;
+    return (
+      <Setup
+        controls={controls}
+        host={route.screen === "host"}
+        rehearsal={route.screen === "rehearse"}
+      />
+    );
+  if (route.screen === "rehearse")
+    return <Rehearsal key={route.code} controls={controls} code={route.code} />;
   return (
     <Session
       key={route.screen + route.code}
