@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { movies, serveFilm } from "../hosting/film";
+import { movies, savedFilm, serveFilm } from "../hosting/film";
 
 const origin = "https://example.test";
 const storageUrl = "https://storage.test/asset";
@@ -17,6 +17,41 @@ const missing: typeof fetch = async () => {
   throw Error("not available");
 };
 const metadata = { "Content-Length": String(payload.length) };
+
+test("saved playback serves the exact byte range without fetching the full demo", async () => {
+  const make = () =>
+    new Response(payload, {
+      headers: { ETag: etag, "Content-Type": "video/mp4" },
+    });
+  for (const [range, status, body, header] of [
+    ["bytes=0-1", 206, "01", "bytes 0-1/10"],
+    ["bytes=-3", 206, "789", "bytes 7-9/10"],
+    ["bytes=8-", 206, "89", "bytes 8-9/10"],
+    ["bytes=9-14", 206, "9", "bytes 9-9/10"],
+    ["bytes=10-", 416, "", "bytes */10"],
+    ["bytes=9-4", 200, payload, null],
+    ["items=1-2", 200, payload, null],
+  ] as const) {
+    const response = await savedFilm(
+      request({ Range: range, "If-Range": etag }),
+      make(),
+    );
+    assert.equal(response.status, status);
+    assert.equal(response.headers.get("Content-Range"), header);
+    assert.equal(response.headers.get("Content-Length"), String(body.length));
+    assert.equal(response.headers.get("Content-Type"), "video/mp4");
+    assert.equal(await response.text(), body);
+  }
+  const unchanged = make();
+  assert.equal(await savedFilm(request(), unchanged), unchanged);
+  assert.equal(
+    await savedFilm(
+      request({ Range: "bytes=0-1", "If-Range": "old" }),
+      unchanged,
+    ),
+    unchanged,
+  );
+});
 
 test("a media player can probe, seek and resume a changed upload", async () => {
   const sent: string[] = [];

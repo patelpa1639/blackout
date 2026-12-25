@@ -1,4 +1,5 @@
 /// <reference lib="webworker" />
+import { savedFilm } from "./film";
 
 // The build supplies a closed list of local, public files and a release key.
 // User data, proof endpoints and the Convex API are never cached here.
@@ -10,6 +11,7 @@ const prefix = "blackout:solo:" + root + ":";
 const cacheKey = prefix + BLACKOUT_BUILD;
 const files = new Set(BLACKOUT_FILES.map((file) => new URL(file, root).href));
 const index = new URL("index.html", root).href;
+const intro = new URL("film/pay.mp4", root).href;
 
 worker.addEventListener("install", (event) => {
   // No skipWaiting. An existing game can still need the previous release's
@@ -66,5 +68,10 @@ worker.addEventListener("fetch", (event) => {
     return;
   }
   if (!files.has(url.href) || url.href === index) return;
-  event.respondWith(saved(url.href).then((cached) => cached ?? fetch(request)));
+  event.respondWith(
+    saved(url.href).then((cached) => {
+      if (!cached) return fetch(request);
+      return url.href === intro ? savedFilm(request, cached) : cached;
+    }),
+  );
 });

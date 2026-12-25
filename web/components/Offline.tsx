@@ -119,8 +119,8 @@ export function Offline() {
         </b>
         <p className="fine">
           {ready
-            ? "Open Blackout here without a connection. Multiplayer still needs the network."
-            : "Save the game and its sounds on this device. Only solo runs work offline."}
+            ? "Play solo here without a connection. Live rooms and the full demo need the network."
+            : "Save solo play, sounds and the six-second intro on this device."}
         </p>
       </div>
       <button

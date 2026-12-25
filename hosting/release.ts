@@ -26,11 +26,11 @@ export async function finishRelease(dir: string) {
   // Cache only public files from known asset families. Never glob the repo.
   const files = (await readdir(dir, { recursive: true }))
     .map((name) => name.replaceAll("\\", "/"))
-    // The playable clip is a separate entry point. It has its own standalone
-    // file, so the game cache never needs its player, cover or videos.
+    // Save the short opening and its still. The full walkthrough and the
+    // separate takeover player remain outside the opt-in game cache.
     .filter((name) => !name.startsWith("code/echo-"))
     .filter((name) =>
-      /^(?:index\.html|notices\.txt|blackout\.webmanifest|mark\.svg|icon-\d+\.png|island[-a-z]*\.webp|code\/[a-zA-Z0-9_-]+\.(?:js|css)|assets\/[a-zA-Z0-9_-]+\.woff2|sound\/[a-z]+\.mp3)$/.test(
+      /^(?:index\.html|notices\.txt|blackout\.webmanifest|mark\.svg|icon-\d+\.png|film\/pay\.(?:mp4|jpg)|island[-a-z]*\.webp|code\/[a-zA-Z0-9_-]+\.(?:js|css)|assets\/[a-zA-Z0-9_-]+\.woff2|sound\/[a-z]+\.mp3)$/.test(
         name,
       ),
     )

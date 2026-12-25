@@ -45,10 +45,10 @@ test("save, cold-start offline, win against Echo, reload and remove only the gam
   for (const name of closeups) expect(saved.paths).toContain("/" + name);
   expect(saved.paths.some((x) => x.includes("/code/sentry-"))).toBe(true);
   expect(
-    saved.paths.filter((path) =>
-      /^\/(?:echo\.html|film\/|code\/echo-)/.test(path),
-    ),
-  ).toEqual([]);
+    saved.paths
+      .filter((path) => /^\/(?:echo\.html|film\/|code\/echo-)/.test(path))
+      .sort(),
+  ).toEqual(["/film/pay.jpg", "/film/pay.mp4"]);
   expect(
     saved.paths.some(
       (x) =>
@@ -67,6 +67,30 @@ test("save, cold-start offline, win against Echo, reload and remove only the gam
   await context.setOffline(true);
   try {
     await cold.goto(base + "?return=1");
+    const sample = await cold.evaluate(async () => {
+      const r = await fetch("./film/pay.mp4", {
+        headers: { Range: "bytes=4-7" },
+      });
+      return [r.status, await r.text()];
+    });
+    expect(sample).toEqual([206, "ftyp"]);
+    await button(cold, "Play intro, 6 seconds").click();
+    await expect(cold.locator(".cinema-switch")).toHaveCount(0);
+    const clip = cold.locator(".cinema-frame video");
+    const supported = await clip.evaluate((v: HTMLVideoElement) => {
+      v.muted = true;
+      return v.canPlayType('video/mp4; codecs="avc1.640028, mp4a.40.2"');
+    });
+    if (supported) {
+      await expect
+        .poll(() => clip.evaluate((v: HTMLVideoElement) => v.duration))
+        .toBeCloseTo(191 / 30, 2);
+      await clip.evaluate((v: HTMLVideoElement) => {
+        v.currentTime = v.duration - 0.25;
+      });
+      await expect(cold.locator(".cinema-info")).toContainText("Your turn");
+    }
+    await button(cold, "Back to Blackout").click();
     await button(cold, "All modes").click();
     await expect(cold.locator(".facts")).toContainText("Offline solo");
     await cold.locator('[data-engine="webgl"],[data-engine="flat"]').waitFor();

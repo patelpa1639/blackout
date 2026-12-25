@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { asset, portable } from "../assets";
 import { focusFilm } from "../audio";
+import { useOnline } from "../connectivity";
 import { openCall, openVote, showFilm, exitFilm } from "../session";
 import { Wordmark } from "./Common";
 import { OpeningChoices } from "./Opening";
@@ -55,6 +56,7 @@ export function Film({
   shortcuts: boolean;
 }) {
   const full = mode === "demo";
+  const connected = useOnline();
   const [state, setState] = useState<State>("ready");
   const [part, select] = useState(0);
   const movie = useRef<HTMLVideoElement>(null);
@@ -296,7 +298,7 @@ export function Film({
                 ))}
             </div>
           </details>
-          {!portable && (
+          {!portable && (full || connected) && (
             <button className="cinema-switch" onClick={() => showFilm(!full)}>
               <Clapperboard />
               {full ? "Try the intro" : "Full demo with answers"}{" "}

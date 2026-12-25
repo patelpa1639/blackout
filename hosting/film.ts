@@ -26,6 +26,38 @@ function slice(value: string, size: number): Slice | "ignore" | "empty" {
 }
 
 const unavailable = () => new Response("Film unavailable", { status: 502 });
+
+// The offline pack contains one short MP4. Native players still ask its
+// service worker for byte ranges, including the initial two-byte probe.
+export async function savedFilm(request: Request, cached: Response) {
+  const range = request.headers.get("Range");
+  const match = request.headers.get("If-Range");
+  if (
+    !range ||
+    cached.status !== 200 ||
+    (match && cached.headers.get("ETag") !== match)
+  )
+    return cached;
+  const file = await cached.blob();
+  const part = slice(range, file.size);
+  const headers = new Headers(cached.headers);
+  headers.delete("Content-Encoding");
+  headers.set("Accept-Ranges", "bytes");
+  if (part === "empty") {
+    headers.set("Content-Range", "bytes */" + file.size);
+    headers.set("Content-Length", "0");
+    return new Response(null, { status: 416, headers });
+  }
+  if (part === "ignore") {
+    headers.set("Content-Length", String(file.size));
+    return new Response(file, { headers });
+  }
+  const { start, end } = part;
+  headers.set("Content-Range", "bytes " + start + "-" + end + "/" + file.size);
+  headers.set("Content-Length", String(end - start + 1));
+  return new Response(file.slice(start, end + 1), { status: 206, headers });
+}
+
 function sizeOf(response: Response) {
   const size = Number(response.headers.get("content-length"));
   return Number.isSafeInteger(size) && size > 0 ? size : null;
