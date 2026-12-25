@@ -1,7 +1,7 @@
 import { useOnline } from "./connectivity";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -74,14 +74,13 @@ import {
   Modal,
 } from "./components/Common";
 import { Proof } from "./components/Proof";
+import Report from "./components/Report";
 import { CompareRepairs, CompareRace, RivalRadio } from "./components/Review";
 import type { Race } from "../game/recording";
 import { Voice } from "./components/Voice";
 import { read, write } from "./storage";
 import { setSound, cue } from "./audio";
 import { icons } from "./icons";
-
-const Report = lazy(() => import("./components/Report"));
 
 type Dialog =
   | "help"
@@ -816,20 +815,12 @@ function App() {
             <CompareRace state={s} race={race} close={close} />
           )}
           {dialog === "report" && s && ended && (
-            <Suspense
-              fallback={
-                <Modal title="Opening report…" onClose={close}>
-                  <LoaderCircle className="spin" />
-                </Modal>
-              }
-            >
-              <Report
-                state={s}
-                race={race}
-                close={close}
-                proof={() => open("proof")}
-              />
-            </Suspense>
+            <Report
+              state={s}
+              race={race}
+              close={close}
+              proof={() => open("proof")}
+            />
           )}
           {dialog === "proof" && s && report && (
             <Proof s={s} index={currentTurn} close={close} />

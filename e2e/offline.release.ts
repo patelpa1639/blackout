@@ -40,7 +40,7 @@ test("save, cold-start offline, win against Echo, reload and remove only the gam
   expect(saved.paths).toContain("/index.html");
   expect(saved.paths).toContain("/sound/harbor.mp3");
   expect(saved.paths).toContain("/island-phone.webp");
-  expect(saved.paths.some((x) => x.includes("/code/check-"))).toBe(true);
+  expect(saved.paths.some((x) => x.includes("/code/sentry-"))).toBe(true);
   expect(
     saved.paths.some((x) => x.includes("trial") || x.endsWith(".br")),
   ).toBe(false);

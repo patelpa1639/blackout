@@ -34,6 +34,9 @@ import {
 } from "../game/blackouts";
 import { challenge, echo, type Race } from "../game/recording";
 import { read, write, recordBest, sessionKey } from "./storage";
+// Once the landing page is interactive, starting a solo incident must not
+// need another connection or an installed offline copy.
+import { check } from "../lab/check";
 
 type RoomId = Id<"shifts">;
 type Source = "room" | "solo";
@@ -272,7 +275,6 @@ function follow(
 }
 async function resolveSolo(s: Shift, e: number) {
   if (e !== epoch) return;
-  const { check } = await import("../lab/check");
   const report = await check(s.incident, pendingActions(s));
   if (e !== epoch) return;
   updateSolo(settle(s, s.turns.length, report, "local", Date.now()));
