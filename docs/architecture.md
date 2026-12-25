@@ -27,6 +27,12 @@ The customer stops on the first failed check. A test records only attempted requ
 
 [The schema](../convex/schema.ts) keeps shifts, members, feeds and boards separate. Indexes support lookups by room and UTC day. Scheduled functions remove game records after 30 days. The [rate limiter and static host](../convex/convex.config.ts) are registered Convex components.
 
+## A shared screen without the answers
+
+The [race board](../web/components/RaceWall.tsx) uses a separate Convex subscription. The audience gets the top eight results and at most eight active crews. A composite index on board, phase and crew number supplies the nine newest records in each active phase. Merging the lists lets the server detect more than eight active crews without loading every room. Ordinary players subscribe to the smaller standings query.
+
+The [public progress fields](../game/wall.ts) include a crew number, test count, completed checks, penalties and timing. A failed catalog check counts as a stop even if the status is 200. The display uses the time supplied by the server. It hides the countdown while disconnected. Inspection records, links to individual rooms, participant keys and service choices stay out of this feed.
+
 ## Evidence and replay
 
 **Sentry.** [The drill client](../lab/sentry.ts) creates a fresh SDK client and scope for each failed order. It captures the synthetic exception, release and a breadcrumb for each attempted request. A breadcrumb is a short record of what happened before the error. The final step can be an error even with a successful status code. A custom in-memory transport captures the event without sending it to an external Sentry project. [Grouping](../game/evidence.ts) uses the service and error type and stops at the selected point in the replay.

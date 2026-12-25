@@ -38,6 +38,7 @@ npx playwright install chromium firefox webkit
 npm run test:backend
 npm run stage
 CI=1 npm run test:staged
+CI=1 npm run test:host
 CI=1 npm run test:portable
 ```
 
@@ -46,13 +47,14 @@ CI=1 npm run test:portable
 - `test:backend` sends simultaneous room actions, verifies seats and compares server responses with the fixture in the checkout. Restart the local watcher if it missed a change outside the Convex folder.
 - `stage` verifies both local destinations before building and uploading to the local static hosting component. It compares the delivered JavaScript and CSS with the build, both compressed and plain. Open [the staged game](http://127.0.0.1:3211/) or [the demo](http://127.0.0.1:3211/#demo).
 - `test:staged` covers real rooms, reloads, scoreboards, the guide, accessibility, layout, offline caching and client recovery.
+- `test:host` rehearses an HTTPS release locally. Chromium loads a temporary build with public-style addresses. The test intercepts requests and routes gameplay to local Convex. It decodes the actual screen pixels for challenge, seat and viewer QR codes. It checks the full path from a projected invitation to a two-player finish.
 - `test:portable` creates the single HTML file. It opens a renamed copy offline in all three engines. The tests check typed repairs, saved state, reports, named outages and attempted network connections.
 
 ### Real-time multiplayer checks
 
 | Command | Exercise |
 | --- | --- |
-| `npm run test:crews -- 24` | 24 four-seat crews, each with a spectator, against one local board. Two responders submit the same repair. Only one can win the turn. A separate client checks the final rankings. |
+| `npm run test:crews -- 24` | 24 four-seat crews, each with a spectator, against one local board. Two responders submit the same repair. Only one can win the turn. A separate client checks the latest eight active crews and the final rankings. |
 | `CI=1 npm run test:relay -- 1` | Four players and a spectator rotate through reloads across three browser engines. The number is the approximate practice duration in minutes. Run after local staging. |
 | `CI=1 npm run test:soak -- 6` | A temporary release build tests a real five-minute timeout and verifies recovery after a socket disconnect. Longer durations exercise repeated interruptions. |
 

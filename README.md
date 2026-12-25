@@ -41,6 +41,7 @@ Open [the game](http://127.0.0.1:5173/), [the guided repair](http://127.0.0.1:51
 
 - **Play together** reserves up to four seats. Open the invitation in another tab. The host starts the clock. Select **Watch only** to give an observer a separate link.
 - **Break the city** lets one person choose the faults. Send the challenge to other crews. Every team gets a fresh copy. **Daily outage** gives everyone the same mystery for one UTC day.
+- **Open live race board** puts the race on a shared screen. Watch each crew’s order move through Store, Stock, Charge and Dispatch. The screen shows the eight latest active crews and the eight fastest deliveries.
 - **Race Echo** gives you a 20-second head start against a recorded model run. Echo can make mistakes. Its times stay off the human leaderboard.
 - **Replay** lets you revisit an earlier test. **Practice from here** starts a separate attempt and leaves the original score intact.
 

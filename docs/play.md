@@ -31,6 +31,14 @@ For an alternate demonstration, append `#demo/north?step=2` to the game address.
 
 A refresh in the same browser tab normally restores the seat. Keep that tab and its room address. A disconnected tab cannot submit a repair. The other players can continue. A full room admits additional visitors as spectators.
 
+## Host a race
+
+1. Select **Break the city**. Pick the faults and select **Create challenge**. For the shared daily case, open **Daily outage** and select **Standings**.
+2. Select **Open live race board**. Put that tab on a shared display. On a public deployment, one person per crew can scan the code. For a local demonstration, choose **Play challenge**.
+3. Each crew can start alone or use **Play together** to invite teammates. Crews can wait in their own ready rooms. Each clock starts with that crew’s first completed test.
+
+The board shows progress through the four order checks. A red cross marks the first failed check. The clock pauses during tests. A penalty adds time to the result and reduces time left. A crew enters the rankings only after dispatch confirms its order. **Copy board link** shares the audience view. **Copy challenge link** shares the playable case.
+
 ## Train or compete
 
 - **Choose incident** offers six campaign incidents in timed, practice or Echo mode.
