@@ -4,6 +4,33 @@ const button = (page: Page, name: string) =>
   page.getByRole("button", { name, exact: true });
 const press = (page: Page, name: string) => button(page, name).click();
 
+test("the comparison button stays under the pointer after the last repair", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("./#demo/north?step=2");
+  await press(page, "Take over here");
+  for (const node of ["database", "cache", "workers"]) {
+    await page.locator("[data-node=" + node + "]").click();
+    await page.locator(".repair").click();
+    await expect(page.locator(".reading")).toHaveCount(0);
+  }
+  const compare = button(page, "Compare repairs");
+  await expect(compare).toBeVisible();
+  // The last repair can leave a pointer on the bottom pixel of this button.
+  // Moving the button on hover made Chrome enter and leave it every frame.
+  await page.mouse.move(1, 1);
+  const box = () =>
+    compare.evaluate((el) => el.getBoundingClientRect().toJSON());
+  const initial = await box();
+  await compare.hover();
+  expect(await box()).toEqual(initial);
+  await page.mouse.down();
+  expect(await box()).toEqual(initial);
+  await page.mouse.up();
+  await expect(page.locator(".comparisons")).toContainText("Switch route");
+});
+
 test("the guide supports inspection, an offline handoff and returning to the same decision", async ({
   page,
   context,
