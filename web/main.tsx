@@ -1,7 +1,7 @@
 import { useOnline } from "./connectivity";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -81,6 +81,8 @@ import { read, write } from "./storage";
 import { setSound, cue } from "./audio";
 import { icons } from "./icons";
 
+const Report = lazy(() => import("./components/Report"));
+
 type Dialog =
   | "help"
   | "settings"
@@ -92,6 +94,7 @@ type Dialog =
   | "challenge"
   | "share"
   | "proof"
+  | "report"
   | "compare"
   | "board"
   | "services"
@@ -602,6 +605,7 @@ function App() {
                   previous={previous}
                   onBoard={s.contest ? () => open("board") : undefined}
                   compare={() => open("compare")}
+                  report={() => open("report")}
                   proof={() => open("proof")}
                   replay={() => setReplay(0)}
                   canShare={!!id}
@@ -810,6 +814,22 @@ function App() {
           )}
           {dialog === "compare" && s && race && (
             <CompareRace state={s} race={race} close={close} />
+          )}
+          {dialog === "report" && s && ended && (
+            <Suspense
+              fallback={
+                <Modal title="Opening report…" onClose={close}>
+                  <LoaderCircle className="spin" />
+                </Modal>
+              }
+            >
+              <Report
+                state={s}
+                race={race}
+                close={close}
+                proof={() => open("proof")}
+              />
+            </Suspense>
           )}
           {dialog === "proof" && s && report && (
             <Proof s={s} index={currentTurn} close={close} />

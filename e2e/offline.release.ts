@@ -68,6 +68,10 @@ test("save, cold-start offline, win against Echo, reload and remove only the gam
     await expect(cold.locator(".win")).toBeVisible();
     await expect(cold.locator(".rival-result")).toContainText("Echo");
     await expect(button(cold, "Invite crew")).toHaveCount(0);
+    await button(cold, "Incident report").click();
+    await button(cold, "Scorecard").click();
+    await expect(cold.locator(".scorecard img")).toBeVisible();
+    await button(cold, "Close dialog").click();
     await button(cold, "Replay").click();
     await button(cold, "Order trace").click();
     await expect(cold.getByText("Sentry · StockMismatch")).toBeVisible();

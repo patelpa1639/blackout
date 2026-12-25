@@ -1,0 +1,195 @@
+.breakdown,
+.export-row {
+  display: flex;
+  gap: 10px;
+}
+.breakdown {
+  padding: 18px 0 22px;
+}
+.breakdown > div {
+  flex: 1;
+  color: var(--muted);
+  font: 12px var(--mono);
+  padding: 0 0 0 14px;
+  border-left: 1px solid var(--line);
+}
+.breakdown > div:first-child {
+  padding-left: 0;
+  border: 0;
+}
+.breakdown b {
+  display: block;
+  font:
+    700 25px/1.2 "Inter Variable",
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: white;
+  letter-spacing: -0.035em;
+  margin-top: 6px;
+}
+.breakdown > div:last-child b {
+  color: var(--sun);
+}
+.findings h3,
+.findings h4 {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.findings h3 {
+  font-size: 16px;
+  letter-spacing: -0.018em;
+}
+.lesson,
+.causes li,
+.test-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.lesson {
+  padding: 14px 16px;
+  background: linear-gradient(105deg, #342818, #1a2026);
+  border: 1px solid #d6a15352;
+  border-radius: 9px;
+  color: var(--sun);
+  margin: 0 0 20px;
+}
+.lesson svg,
+.causes li > svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  width: 19px;
+  height: 19px;
+}
+.findings .lesson p {
+  margin: 3px 0 0;
+  color: #ece1ce;
+}
+.causes {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 6px;
+}
+.causes li {
+  padding: 13px 0;
+}
+.causes li + li {
+  border-top: 1px solid var(--line);
+}
+.causes li > svg {
+  color: var(--muted);
+}
+.causes li > div {
+  flex: 1;
+}
+.causes h4 {
+  display: flex;
+  gap: 6px;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.causes h4 span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 11px var(--mono);
+}
+.causes h4 svg {
+  width: 13px;
+  height: 13px;
+}
+.findings .causes p,
+.findings .test-line p {
+  font-size: 13px;
+  margin: 3px 0 0;
+}
+.test-log {
+  border-block: 1px solid var(--line);
+  margin-bottom: 18px;
+}
+.test-log summary {
+  padding: 14px 0;
+  cursor: pointer;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 650;
+}
+.test-line {
+  padding: 5px 0 14px;
+}
+.test-line > span {
+  font: 14px var(--mono);
+}
+.test-line h4 {
+  font-size: 14px;
+}
+.test-line small {
+  font: 11px var(--mono);
+  overflow-wrap: anywhere;
+}
+.export-row > * {
+  flex: 1;
+}
+.export-row svg,
+.scorecard svg {
+  width: 18px;
+  height: 18px;
+}
+.findings p.fine,
+.scorecard p.fine {
+  font-size: 12px;
+  line-height: 1.55;
+  margin: 12px 0 0;
+}
+.scorecard img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 9px;
+  margin: 18px 0;
+}
+.scorecard p[role="status"] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 112px;
+}
+@media (max-width: 490px) {
+  .breakdown {
+    gap: 5px;
+  }
+  .breakdown > div {
+    font-size: 10px;
+    padding-left: 9px;
+  }
+  .breakdown b {
+    font-size: 21px;
+  }
+  .lesson {
+    padding: 12px;
+    gap: 8px;
+  }
+  .lesson p,
+  .findings .causes p {
+    font-size: 12.5px;
+  }
+  .causes h4 {
+    font-size: 14px;
+  }
+  .causes h4 span {
+    font-size: 10px;
+  }
+  .causes li {
+    gap: 8px;
+  }
+  .export-row {
+    gap: 6px;
+  }
+  .export-row > * {
+    font-size: 12px;
+    gap: 5px;
+    padding-inline: 5px;
+  }
+}

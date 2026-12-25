@@ -68,6 +68,13 @@ for (const viewport of [
       await page.locator(".repair").click();
       await expect(page.locator(".win")).toBeVisible();
       await audit(page, "Success");
+      await press("Incident report");
+      await page.locator(".test-log summary").click();
+      await audit(page, "Cause and decision log");
+      await press("Scorecard");
+      await expect(page.locator(".scorecard img")).toBeVisible();
+      await audit(page, "Scorecard");
+      await dismiss();
       await page.locator(".rival-result").click();
       await expect(page.locator(".comparisons")).toContainText("Your crew");
       await expect(page.locator("dialog")).toContainText("Mastra recorded");

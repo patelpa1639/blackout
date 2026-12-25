@@ -24,6 +24,7 @@ import {
   Pause,
   MousePointer2,
   GitBranch,
+  FileText,
 } from "lucide-react";
 import {
   districts,
@@ -319,6 +320,7 @@ export function Outcome({
   retry,
   next,
   proof,
+  report,
   compare,
   previous,
   onBoard,
@@ -331,6 +333,7 @@ export function Outcome({
   retry: () => void;
   next: () => void;
   proof: () => void;
+  report: () => void;
   compare: () => void;
   previous?: () => void;
   onBoard?: () => void;
@@ -385,6 +388,14 @@ export function Outcome({
         <strong>
           {practice ? count : money(won ? saved(s) : loss(s.spent))}
         </strong>
+        <button
+          className="report-trigger"
+          onClick={report}
+          aria-label="Incident report"
+        >
+          <FileText />
+          Report
+        </button>
         <div>
           {practice
             ? misses(s) + (misses(s) === 1 ? " mistake" : " mistakes")

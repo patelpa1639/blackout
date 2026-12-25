@@ -948,12 +948,42 @@ small {
   color: var(--aqua);
 }
 .score {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
   margin: 20px 0;
   border-block: 1px solid var(--line);
   padding: 16px 0;
 }
 .score > * {
   display: block;
+}
+.score > span,
+.score div {
+  grid-column: 1/-1;
+}
+.score .report-trigger {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 620;
+  border: 1px solid var(--strong);
+  grid-column: 2;
+  grid-row: 2;
+  min-height: 37px;
+  padding: 6px 12px;
+  border-radius: 7px;
+  background: #15263c;
+}
+.report-trigger svg {
+  width: 15px;
+  height: 15px;
+}
+.report-trigger:hover {
+  border-color: var(--sun);
+  color: white;
 }
 .score strong {
   font: 400 48px/1.3 var(--display);

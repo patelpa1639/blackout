@@ -104,14 +104,19 @@ export function effectiveActions(
 
 // Count invalid state, including faults hidden behind an earlier failure.
 // Switching the source can make progress even before the cache is refilled.
+// Follow the customer's path. The inventory source must be fixed before
+// the cached copy. Scoring and incident reports use the same definition.
+export function faults(c: Configuration): District[] {
+  const result: District[] = [];
+  if (!routeOpen(c)) result.push("gateway");
+  if (readStock(c) !== warehouseCount) result.push("database");
+  if (c.cachedCount !== warehouseCount) result.push("cache");
+  if (c.release === "2.8") result.push("payments");
+  if (c.held >= poolSize) result.push("workers");
+  return result;
+}
 export function remaining(c: Configuration) {
-  return [
-    !routeOpen(c),
-    c.release === "2.8",
-    c.held >= poolSize,
-    readStock(c) !== warehouseCount,
-    c.cachedCount !== warehouseCount,
-  ].filter(Boolean).length;
+  return faults(c).length;
 }
 
 type Stage = "entrance" | "catalog" | "charge" | "dispatch";
