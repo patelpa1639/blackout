@@ -21,7 +21,7 @@ export function sharingTags(
     (site ? site + "/" : "./") + (clip ? "film/card.jpg" : "blackout-card.jpg");
   const alt = clip
     ? "Blackout playable clip. Our AI lost 30 seconds. Take over the failed order. The market glows red above the dark city."
-    : "Blackout. A $12.99 payment freezes. The checkout tower goes dark in the harbor.";
+    : "Blackout. One order, two charges? Two receipts show $12.99 and $25.98 beside the dark checkout tower.";
   const meta = (key: string, content: string): HtmlTagDescriptor => ({
     tag: "meta",
     attrs: { [key.startsWith("og:") ? "property" : "name"]: key, content },
