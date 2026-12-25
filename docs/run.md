@@ -63,6 +63,7 @@ CI=1 npm run test:portable
 | `npm run test:lineup` | Fill all eight race slots. Check the five-second countdown, separate captain and organizer controls, live scores and a rematch. |
 | `npm run test:lineup -- auto` | Also let a second group start automatically after three minutes. Check that the first race’s old timer cannot launch a rematch. |
 | `npm run test:crews -- group` | Release eight full crews on one countdown. Each spectator must see the same five repairs as all four players. |
+| `npm run test:crews -- boards` | Start four different outages together. Each race has eight crews with the same team numbers. Check each room and spectator against its own incident. Compare all four scoreboards with the crews’ final times. This opens 164 local connections. |
 | `npm run test:crews -- 24` | 24 four-seat crews, each with a spectator, against one local board. Two responders submit the same repair. Only one can win the turn. A separate client checks the latest eight active crews and the final rankings. |
 | `CI=1 npm run test:relay -- 1` | Four players and a spectator rotate through reloads across three browser engines. The number is the approximate practice duration in minutes. Run after local staging. |
 | `CI=1 npm run test:soak -- 6` | A temporary release build tests a real five-minute timeout and verifies recovery after a socket disconnect. Longer durations exercise repeated interruptions. |

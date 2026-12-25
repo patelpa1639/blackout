@@ -8,7 +8,8 @@ import { laneLimit } from "../game/wall";
 
 // This check creates a local timed competition. No production endpoint or
 // private credentials can be supplied, including via environment variables.
-const group = process.argv[2] === "group";
+const multiple = process.argv[2] === "boards";
+const group = multiple || process.argv[2] === "group";
 const total = group ? groupLimit : Number(process.argv[2] ?? 12);
 const port = process.argv[3] ?? "3210";
 assert(port === "3210" || port === "3410");
@@ -76,20 +77,21 @@ function track(
     },
   };
 }
-const solution = [
-  "gateway",
-  "database",
-  "cache",
-  "payments",
-  "workers",
-] as const;
-const timings: number[] = [];
-const probes: number[] = [];
-try {
+// Use independent fixtures. The North customer gets past the entrance, so
+// its lane must show one successful check even when all crews are on test 1.
+const cases = {
+  willow: ["gateway", "database", "cache", "payments", "workers"],
+  north: ["database", "cache", "workers"],
+  kelp: ["gateway", "database", "cache", "payments"],
+  umber: ["gateway", "payments", "workers"],
+} as const;
+type Incident = keyof typeof cases;
+
+async function prepare(incident: Incident) {
   const referee = client().c;
   const startKey = group ? crypto.randomUUID() : undefined;
   const board = await referee.mutation(api.boards.create, {
-    incident: "willow",
+    incident,
     startKey,
   });
   const sessions = await Promise.all(
@@ -121,28 +123,30 @@ try {
           listeners.map((p) => p.wait(phase, turn)),
         );
         for (const state of states.slice(1)) assert.deepEqual(state, states[0]);
+        assert.equal(states[0].contest?.id, board);
+        assert.equal(states[0].incident, incident);
         return states[0];
       }
       await confirm("waiting", 0);
       return { id, players, listeners, confirm };
     }),
   );
-  console.log(
-    elapsed(),
-    "ms",
-    total,
-    "crews waiting,",
-    ws.length,
-    "live connections",
-  );
   const projected = () => referee.query(api.boards.wall, { id: board });
   const lobby = await projected();
   assert(lobby);
+  assert.equal(lobby.board.incident, incident);
   assert.equal(lobby.board.started, 0);
   assert.deepEqual(lobby.lanes, []);
   if (startKey) {
     assert.equal(lobby.board.lineup?.count, groupLimit);
     assert(!JSON.stringify(lobby).includes(startKey));
+  }
+  return { board, incident, projected, referee, sessions, startKey };
+}
+
+async function start(lobby: Awaited<ReturnType<typeof prepare>>) {
+  const { board, incident, projected, referee, sessions, startKey } = lobby;
+  if (startKey) {
     await referee.mutation(api.boards.countdown, { id: board, startKey });
   }
   // Hold off on all actions until every room sees a first test. An audience
@@ -160,17 +164,28 @@ try {
   );
   const progress = await projected();
   assert(progress);
+  assert.equal(progress.board.incident, incident);
   assert.equal(progress.board.started, total);
   assert.equal(progress.more, total > laneLimit);
   assert.deepEqual(
     progress.lanes.map((l) => l.team),
     Array.from({ length: Math.min(total, laneLimit) }, (_, i) => total - i),
   );
+  const passed = incident === "north" ? 1 : 0;
   assert(
     progress.lanes.every(
-      (l) => l.test === 1 && !l.testing && !l.passed && !l.mistakes,
+      (l) => l.test === 1 && !l.testing && l.passed === passed && !l.mistakes,
     ),
   );
+  return { ...lobby, initial, progress };
+}
+
+async function finish(race: Awaited<ReturnType<typeof start>>) {
+  const { board, incident, initial, progress, projected, referee, sessions } =
+    race;
+  const solution = cases[incident];
+  const timings: number[] = [];
+  const probes: number[] = [];
   const results = await Promise.all(
     sessions.map(async ({ id, players, listeners, confirm }, index) => {
       const leader = players[0];
@@ -218,6 +233,7 @@ try {
   );
   const final = await referee.query(api.boards.watch, { id: board });
   assert(final);
+  assert.equal(final.incident, incident);
   assert.equal(final.started, total);
   assert.equal(final.restored, total);
   assert.deepEqual(await projected(), { board: final, lanes: [], more: false });
@@ -236,6 +252,7 @@ try {
   }
   console.log(
     JSON.stringify({
+      incident,
       ms: elapsed(),
       groupStart: group,
       firstTestSpreadMs:
@@ -251,6 +268,26 @@ try {
       liveLanesVerified: progress.lanes.length,
     }),
   );
+}
+
+try {
+  // Release all countdowns together. Check every initial projection before
+  // letting any team move, including when multiple boards reuse team numbers.
+  const scenarios: Incident[] = multiple
+    ? ["willow", "north", "kelp", "umber"]
+    : ["willow"];
+  const lobbies = await Promise.all(scenarios.map(prepare));
+  assert.equal(new Set(lobbies.map((l) => l.board)).size, scenarios.length);
+  console.log(
+    elapsed(),
+    "ms",
+    total * lobbies.length,
+    "crews waiting,",
+    ws.length,
+    "live connections",
+  );
+  const races = await Promise.all(lobbies.map(start));
+  await Promise.all(races.map(finish));
 } finally {
   await Promise.allSettled(ws.map((c) => c.close()));
 }
