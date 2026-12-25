@@ -107,3 +107,46 @@ test("short and rotated phones keep the first repair and guide controls in view"
     [701, 730],
   ]);
 });
+
+test("the first landscape layout moves the city labels off the replay controls", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 380, height: 760 });
+  await page.goto("./#demo/north?step=8");
+  const play = page.getByRole("button", { name: "Play", exact: true });
+  await expect(play).toBeVisible();
+  await expect(page.locator(".lesson-note")).toContainText(
+    "entrance was already open",
+  );
+  await page.evaluate(() => document.fonts.ready);
+  // Sample the first layout, before another graphics frame can conceal a
+  // stale hit target. Check the icon as well as the centre of the button.
+  await play.evaluate((button) => {
+    const city = document.querySelector(".city")!;
+    const observer = new ResizeObserver(() => {
+      if (innerWidth <= innerHeight) return;
+      observer.disconnect();
+      button.scrollIntoView({ block: "center", behavior: "instant" });
+      const r = button.getBoundingClientRect();
+      const clear = [0.12, 0.42, 0.5, 0.88].every((x) =>
+        button.contains(
+          document.elementFromPoint(r.left + r.width * x, r.top + r.height / 2),
+        ),
+      );
+      button.setAttribute(
+        "data-first-layout",
+        clear && !document.querySelector(".app")?.scrollTop
+          ? "clear"
+          : "blocked",
+      );
+    });
+    observer.observe(city);
+  });
+  await page.setViewportSize({ width: 691, height: 350 });
+  await expect(play).toHaveAttribute("data-first-layout", "clear");
+  await play.click();
+  await expect(
+    page.getByRole("button", { name: "Pause", exact: true }),
+  ).toBeVisible();
+});

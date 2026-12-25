@@ -126,7 +126,9 @@ small {
   height: 100vh;
   height: 100dvh;
   min-height: 590px;
-  overflow: hidden;
+  /* Focus can scroll a hidden container when the phone rotates. Only the
+     document and the short landscape control panel should scroll. */
+  overflow: clip;
   background: radial-gradient(
     ellipse at 68% 43%,
     #102034 0%,

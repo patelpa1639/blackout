@@ -321,9 +321,22 @@ export function City(props: Props) {
       last = 0;
       request();
     }
-    const observer = new ResizeObserver(measure);
+    function refresh() {
+      measure();
+      // The canvas redraw is asynchronous. Fit the hit areas to the new map
+      // immediately so a portrait pin cannot cover a landscape control.
+      if (
+        renderer &&
+        projected.length &&
+        selectedHome === current.current.home
+      ) {
+        pins(projected);
+      } else still();
+    }
+    const observer = new ResizeObserver(refresh);
     observer.observe(mount);
     observer.observe(area);
+    window.addEventListener("resize", refresh);
     measure();
     controls.current = {
       rotate: (amount) => {
@@ -341,18 +354,7 @@ export function City(props: Props) {
         phase = 0;
         request();
       },
-      refresh: () => {
-        // A room change remounts the controls. Resolve their hit areas before
-        // the first paint, even with the frame loop paused for reduced motion.
-        measure();
-        if (
-          renderer &&
-          projected.length &&
-          selectedHome === current.current.home
-        ) {
-          pins(projected);
-        } else still();
-      },
+      refresh,
     };
     area.addEventListener("pointerdown", down);
     area.addEventListener("pointermove", move);
@@ -365,6 +367,7 @@ export function City(props: Props) {
       ended = true;
       cancelAnimationFrame(raf);
       observer.disconnect();
+      window.removeEventListener("resize", refresh);
       area.removeEventListener("pointerdown", down);
       area.removeEventListener("pointermove", move);
       area.removeEventListener("pointerup", up);
