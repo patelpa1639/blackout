@@ -23,6 +23,7 @@ import {
   submit,
   type Shift,
   type Responder,
+  type CallType,
   type Mode,
 } from "../game/engine";
 import {
@@ -577,6 +578,30 @@ export async function crewAction(ready: boolean | null) {
     if (error instanceof ConvexError) throw new Error(String(error.data));
     throw error;
   }
+}
+export async function signalCrew(
+  node: District,
+  revision: number,
+  kind: CallType | null,
+) {
+  const { id, seat, connected, state } = view;
+  if (
+    !id ||
+    seat < 0 ||
+    !connected ||
+    state?.phase !== "live" ||
+    revision !== state.turns.length
+  )
+    return false;
+  return timeout(
+    client().mutation(api.shifts.signal, {
+      id,
+      key: sessionKey(),
+      revision,
+      node,
+      kind,
+    }),
+  );
 }
 export async function send(
   kind: "look" | "act",

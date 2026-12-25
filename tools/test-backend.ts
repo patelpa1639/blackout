@@ -373,3 +373,78 @@ assert.deepEqual(await ready(lobby), started);
 console.log(
   "Watch link · one shared feed, no seat, no room ID and no play commands",
 );
+
+// Crew messages are bound to a seat, its inspection and one order test.
+const drill = await client.mutation(api.shifts.create, {
+  key: host,
+  incident: "replica",
+  mode: "practice",
+});
+const apply = {
+  id: drill.id,
+  key: host,
+  node: "database" as const,
+  revision: 1,
+};
+const message = { ...apply, kind: "claim" as const };
+const seats = () => client.query(api.shifts.roster, { id: drill.id });
+await ready(drill.id);
+await client.mutation(api.shifts.join, { id: drill.id, key: fox });
+assert.equal(await client.mutation(api.shifts.signal, message), false);
+await assert.rejects(
+  client.mutation(api.shifts.signal, { ...message, key: viewer }),
+  /Join this room/,
+);
+assert(await client.mutation(api.shifts.look, apply));
+assert(await client.mutation(api.shifts.signal, message));
+const firstMessage = await seats();
+assert.equal(firstMessage[0].signal?.kind, "claim");
+assert(await client.mutation(api.shifts.signal, message));
+assert.deepEqual(await seats(), firstMessage);
+assert(await client.mutation(api.shifts.look, { ...apply, node: "cache" }));
+assert.equal((await seats())[0].signal?.node, "database");
+assert(
+  await client.mutation(api.shifts.signal, {
+    ...message,
+    node: "cache",
+    kind: "hold",
+  }),
+);
+assert.equal(
+  await client.mutation(api.shifts.signal, { ...message, kind: null }),
+  false,
+);
+assert.equal((await seats())[0].signal?.node, "cache");
+assert(
+  await client.mutation(api.shifts.signal, {
+    ...message,
+    node: "cache",
+    kind: null,
+  }),
+);
+assert.equal((await seats())[0].signal, undefined);
+assert(
+  await client.mutation(api.shifts.signal, {
+    ...message,
+    node: "cache",
+    kind: "check",
+  }),
+);
+assert(await client.mutation(api.shifts.act, { ...apply, key: fox }));
+assert.equal((await ready(drill.id)).turns.length, 2);
+assert((await seats()).every((m) => m.focus === null && !m.signal));
+assert.equal(
+  await client.mutation(api.shifts.signal, { ...message, node: "cache" }),
+  false,
+);
+assert(
+  await client.mutation(api.shifts.look, {
+    ...apply,
+    node: "cache",
+    revision: 2,
+  }),
+);
+assert.equal((await seats())[0].focus, "cache");
+console.log(
+  "Crew signals · scoped to an inspected service and cleared by the next order",
+);

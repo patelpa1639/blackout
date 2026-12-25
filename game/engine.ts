@@ -55,6 +55,15 @@ export type Responder = {
   seat: number;
   focus: District | null;
   at: number;
+  signal?: CrewSignal;
+};
+export const callTypes = ["check", "claim", "hold"] as const;
+export type CallType = (typeof callTypes)[number];
+export type CrewSignal = {
+  kind: CallType;
+  node: District;
+  revision: number;
+  at: number;
 };
 
 export function begin(incident: Scenario, mode: Mode, now: number): Shift {

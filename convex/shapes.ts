@@ -1,6 +1,7 @@
 import { blackouts } from "../game/blackouts";
 import { v } from "convex/values";
 import { districtIds, incidentIds } from "../game/catalog";
+import { callTypes } from "../game/engine";
 
 export const node = v.union(...districtIds.map((n) => v.literal(n)));
 export const custom = v.union(...blackouts.map((n) => v.literal(n)));
@@ -110,7 +111,16 @@ export const shift = v.object({
   spent: v.number(),
   changedAt: v.number(),
 });
+export const callType = v.union(...callTypes.map((kind) => v.literal(kind)));
 export const responder = {
+  signal: v.optional(
+    v.object({
+      kind: callType,
+      node,
+      revision: v.number(),
+      at: v.number(),
+    }),
+  ),
   ready: v.optional(v.boolean()),
   seat: v.number(),
   focus: v.union(v.null(), node),

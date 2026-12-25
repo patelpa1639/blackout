@@ -18,6 +18,7 @@ import {
   node,
   report,
   responder,
+  callType,
   shift,
   via,
 } from "./shapes";
@@ -226,12 +227,25 @@ export const roster = query({
   handler: async (ctx, { id }) => {
     const target = await readRoom(ctx, id);
     if (!target) return [];
-    return (await members(ctx, target)).map(({ seat, focus, at, ready }) => ({
-      ...(ready === undefined ? {} : { ready }),
-      seat,
-      focus,
-      at,
-    }));
+    const state = (await ctx.db.get("shifts", target))?.state;
+    if (!state) return [];
+    const turn = state.turns.length;
+    return (await members(ctx, target)).map(
+      ({ seat, focus, focusTurn, at, ready, signal }) => ({
+        ...(ready === undefined ? {} : { ready }),
+        ...(state.phase === "live" && signal?.revision === turn
+          ? { signal }
+          : {}),
+        seat,
+        focus:
+          !finished(state) &&
+          (focusTurn === turn ||
+            (focusTurn === undefined && at >= state.changedAt))
+            ? focus
+            : null,
+        at,
+      }),
+    );
   },
 });
 export const signalReady = mutation({
@@ -284,8 +298,37 @@ export const look = mutation({
     const next = inspect(s, node, m.seat, revision, now);
     await save(ctx, id, s, next);
     if (finished(next)) return false;
-    if (m.focus !== node)
-      await ctx.db.patch("members", m._id, { focus: node, at: now });
+    if (m.focus !== node || m.focusTurn !== revision)
+      await ctx.db.patch("members", m._id, {
+        focus: node,
+        focusTurn: revision,
+        at: now,
+      });
+    return true;
+  },
+});
+// Each responder has one signal per order test. Re-sending the same request
+// is harmless. A delayed message never carries over to the next test.
+export const signal = mutation({
+  args: { ...command, kind: v.union(v.null(), callType) },
+  returns: v.boolean(),
+  handler: async (ctx, { id, node, key, revision, kind }) => {
+    const member = await authorize(ctx, id, key);
+    const state = (await ctx.db.get("shifts", id))?.state;
+    if (!state || state.phase !== "live" || state.turns.length !== revision)
+      return false;
+    const sameNode =
+      member.signal?.node === node && member.signal.revision === revision;
+    if (!kind) {
+      if (sameNode)
+        await ctx.db.patch("members", member._id, { signal: undefined });
+      return sameNode;
+    }
+    if (member.focus !== node || member.focusTurn !== revision) return false;
+    if (!sameNode || member.signal?.kind !== kind)
+      await ctx.db.patch("members", member._id, {
+        signal: { node, kind, revision, at: Date.now() },
+      });
     return true;
   },
 });

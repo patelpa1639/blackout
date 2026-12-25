@@ -1,4 +1,5 @@
 import { isBlackout } from "../../game/blackouts";
+import { Signals, QuickSignals } from "./Signals";
 import { useEffect, useState } from "react";
 import {
   ArrowRight,
@@ -46,6 +47,7 @@ import {
   finished,
   type Shift,
   type Moment,
+  type Responder,
 } from "../../game/engine";
 import { headStart, type Race } from "../../game/recording";
 import { serverTime } from "../session";
@@ -183,6 +185,9 @@ export function Inspector({
   state: s,
   selected,
   spectator,
+  roster,
+  seat,
+  onLog,
   canAct,
   onLook,
   onAct,
@@ -195,6 +200,9 @@ export function Inspector({
 }: {
   state: Shift;
   selected: District | null;
+  roster: Responder[];
+  seat: number;
+  onLog: () => void;
   spectator?: { following: string | null; resume: (() => void) | null };
   canAct: boolean;
   onLook: (d: District) => void;
@@ -215,6 +223,7 @@ export function Inspector({
   const service = selected ? districts[selected] : null;
   const Icon = selected ? icons[selected] : Search;
   const hotspot = r.hops.at(-1)!;
+  const crew = roster.length > 1;
   return (
     <section className="console panel" aria-label="Incident response">
       <div className="brief">
@@ -281,6 +290,15 @@ export function Inspector({
                   ? "An ineffective repair costs one try."
                   : "No improvement costs 30 seconds."}
               </span>
+              {crew && (
+                <QuickSignals
+                  key={selected + s.turns.length}
+                  node={selected}
+                  active={roster.find((person) => person.seat === seat)?.signal}
+                  revision={s.turns.length}
+                  disabled={busy}
+                />
+              )}
             </>
           )}
         </section>
@@ -309,6 +327,9 @@ export function Inspector({
             <ArrowRight />
           </button>
         </section>
+      )}
+      {crew && (
+        <Signals roster={roster} seat={seat} onLook={onLook} onMore={onLog} />
       )}
       <div className="utilities">
         <button onClick={onGuide}>

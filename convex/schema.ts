@@ -8,6 +8,7 @@ export default defineSchema({
   members: defineTable({
     shift: v.id("shifts"),
     key: v.string(),
+    focusTurn: v.optional(v.number()),
     ...responder,
   }).index("by_shift", ["shift"]),
 });

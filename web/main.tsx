@@ -26,6 +26,7 @@ import "./board.css";
 import "./crew.css";
 import { CrewRoom } from "./components/Crew";
 import { CrewGrid } from "./components/CrewGrid";
+import { Signals } from "./components/Signals";
 import { Designer, Scoreboard, StandingsButton } from "./components/Board";
 import { useDesigner } from "./useDesigner";
 import { isBlackout, type Blackout, type BoardId } from "../game/blackouts";
@@ -649,6 +650,9 @@ function App() {
               <Inspector
                 state={s}
                 selected={focus}
+                roster={roster}
+                seat={seat}
+                onLog={() => open("log")}
                 spectator={
                   watching
                     ? {
@@ -904,6 +908,7 @@ function App() {
             >
               {race && <RivalStatus race={race} state={s} />}
               {watching && <CrewGrid roster={roster} seat={seat} />}
+              <Signals roster={roster} seat={seat} onLook={inspect} all />
               <div className="event-list">
                 {frames
                   .slice()

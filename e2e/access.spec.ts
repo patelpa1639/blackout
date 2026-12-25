@@ -157,3 +157,28 @@ test("read-only links, live inspection and the spectator log", async ({
   await expect(viewer.locator("dialog .event-list")).toBeVisible();
   await audit(viewer, "Crew activity");
 });
+
+test("crew messages can be read on the map and in the activity log", async ({
+  page,
+  context,
+}) => {
+  await page.goto("./");
+  await page.getByRole("button", { name: "Start incident" }).click();
+  await expect(page.locator(".first-look")).toBeVisible();
+  const peer = await context.newPage();
+  await peer.goto(page.url());
+  await peer.locator("[data-node=payments]").click();
+  await peer.getByRole("button", { name: "On it", exact: true }).click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator("[data-node=database]").click();
+  await page.getByRole("button", { name: "Hold", exact: true }).click();
+  await expect(page.locator(".quick-signals .call-hold")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(page.locator(".crew-calls")).toContainText("Handling Payments");
+  await audit(page, "Teammates signaling a repair");
+  await page.locator(".history").click();
+  await expect(page.locator("dialog .crew-calls button")).toHaveCount(2);
+  await audit(page, "All active crew signals");
+});

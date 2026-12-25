@@ -421,6 +421,10 @@ export function City(props: Props) {
                 (person) => person.seat !== seat && person.focus === node,
               );
               const names = crew.map((p) => callsigns[p.seat]).join(" + ");
+              const caller = roster
+                .filter((m) => m.signal?.node === node)
+                .sort((a, b) => b.signal!.at - a.signal!.at)[0];
+              const call = caller?.signal?.kind;
               return (
                 <button
                   key={node}
@@ -444,7 +448,16 @@ export function City(props: Props) {
                   ) : (
                     <TriangleAlert size={13} strokeWidth={2.5} />
                   )}
-                  {crew.length > 2 ? (
+                  {call ? (
+                    <small className={"call-" + call}>
+                      {callsigns[caller.seat]} ·{" "}
+                      {call === "claim"
+                        ? "On it"
+                        : call === "check"
+                          ? "Check"
+                          : "Hold"}
+                    </small>
+                  ) : crew.length > 2 ? (
                     <>
                       <small>
                         {callsigns[crew[0].seat]} +{crew.length - 1}
