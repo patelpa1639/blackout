@@ -1,0 +1,6 @@
+dist
+convex/_generated
+.work
+node_modules
+test-results
+playwright-report
