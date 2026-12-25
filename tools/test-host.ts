@@ -316,6 +316,9 @@ async function rehearsal() {
     ]) {
       await board.setViewportSize({ width, height });
       await board.evaluate(() => window.scrollTo(0, 0));
+      await expect(board.locator(".lobby-start .primary")).toBeInViewport({
+        ratio: 0.99,
+      });
       assert.equal(await scan(qr), vote);
     }
     await Promise.all([host.goto(vote), peer.goto(vote)]);
@@ -323,12 +326,15 @@ async function rehearsal() {
       "2 voters joined",
     );
     await press(board, "Start voting");
+    const liveCode = board.getByRole("img", { name: "Live voting QR code" });
+    assert.equal(await scan(liveCode), vote);
     for (const [phone, pick] of [
       [host, 0],
       [peer, 1],
     ] as const)
       await phone.locator("button.call-choice").nth(pick).click();
     await expect(board.locator(".vote-meter")).toContainText("2 / 2 voted");
+    await expect(board.locator(".vote-lights i.voted")).toHaveCount(2);
     await board.locator("button.vote-room-code").click();
     assert.equal(await scan(qr), vote);
     await press(board, "Close dialog");

@@ -1524,3 +1524,169 @@ span.vote-room-code {
     font-size: 12px;
   }
 }
+/* Only the total is known. A light means a confirmed ballot, never a
+   specific seat. The position of a light cannot identify someone's pick. */
+.timer-ring {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.timer-ring circle:first-child {
+  opacity: 0.27;
+}
+.timer-ring circle:nth-child(2) {
+  transform: rotate(-90deg);
+  transform-origin: center;
+}
+.timer-ring path {
+  stroke-width: 2.25;
+}
+.call-stage:not(.no-motion) .timer-ring circle:nth-child(2) {
+  transition: stroke-dashoffset 300ms ease-out;
+}
+.vote-lights,
+.projected-code {
+  display: none;
+}
+@media (min-width: 801px) and (min-height: 610px) {
+  .projector .vote-meter:has(.vote-lights) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 5px 8px;
+  }
+  .projector .vote-lights {
+    display: grid;
+    grid-column: 1/-1;
+    gap: 3px;
+    min-height: 6px;
+    align-items: center;
+  }
+  .vote-lights i {
+    background: #38516a;
+    border-radius: 2px;
+    height: 6px;
+  }
+  .vote-lights i.voted {
+    background: var(--aqua);
+    box-shadow: 0 0 7px #56e1ca40;
+  }
+  .call-stage:not(.no-motion) .vote-lights i {
+    transition: background-color 0.17s ease-out;
+  }
+  .projector .vote-quantity {
+    font-size: clamp(15px, 1.31vw, 24px);
+    font-weight: 650;
+    color: #e5f2ff;
+    white-space: nowrap;
+  }
+  .projector .vote-meter .room-time {
+    font-size: clamp(17px, 1.48vw, 27px);
+    font-weight: 550;
+  }
+  .projector .room-time .timer-ring {
+    width: 1.15em;
+    height: 1.15em;
+  }
+  .projector .vote-status .primary {
+    min-height: 51px;
+    font-size: clamp(15px, 1.21vw, 24px);
+  }
+}
+@media (min-width: 1060px) and (min-height: 610px) {
+  .projected-code {
+    right: clamp(22px, 3vw, 70px);
+    bottom: clamp(22px, 4vh, 56px);
+    position: absolute;
+    z-index: 5;
+    width: clamp(122px, 10.4vw, 198px);
+    display: flex;
+    border: 1px solid #a4bdda7a;
+    border-radius: 9px;
+    flex-direction: column;
+    padding: 7px;
+    gap: 8px;
+    background: #07121ff0;
+    color: #ebf5ff;
+    font-size: clamp(13px, 1.03vw, 20px);
+    font-weight: 660;
+    box-shadow: 0 9px 15px #030a17a0;
+  }
+  .projected-code:hover {
+    border-color: var(--sun);
+  }
+  .projected-code > svg {
+    width: 100%;
+    height: auto;
+    border-radius: 4px;
+  }
+}
+@media (min-width: 1051px) and (min-height: 700px) {
+  .projector .vote-bar {
+    grid-template-columns: 59px 53px 1fr 53px;
+    font-size: clamp(15px, 1.11vw, 20px);
+    font-weight: 630;
+  }
+  .projector .vote-bar span {
+    font-size: clamp(16px, 1.22vw, 21px);
+  }
+  .projector .vote-split {
+    height: 16px;
+  }
+  .projector .vote-bars > p {
+    font-size: clamp(14px, 1.13vw, 20px);
+  }
+}
+@keyframes vote-split-in {
+  from {
+    opacity: 0.2;
+    transform: scaleY(0.2);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.call-stage:not(.no-motion) .vote-split {
+  animation: vote-split-in 0.25s 0.15s ease-out backwards;
+}
+@media (min-width: 801px) and (max-width: 1050px) and (min-height: 610px) {
+  .projector .vote-status {
+    gap: 10px;
+  }
+  .projector .vote-status .primary {
+    padding-inline: 12px;
+    gap: 8px;
+  }
+  .projector .vote-lights {
+    gap: 2px;
+  }
+}
+@media (max-width: 400px) and (min-height: 501px) {
+  .voting-invite:not(.local) {
+    display: grid;
+    grid-template-columns: minmax(0, 43fr) minmax(0, 57fr);
+    gap: 12px;
+    padding: 12px;
+  }
+  .voting-invite:not(.local) > div:not(.invite-glyph) {
+    min-width: 0;
+  }
+  .voting-invite:not(.local) > svg {
+    width: 100%;
+  }
+  .voting-invite:not(.local) h2 {
+    font-size: 16px;
+  }
+  .voting-invite:not(.local) p {
+    font-size: 12px;
+  }
+  .voting-invite:not(.local) .secondary {
+    padding-inline: 5px;
+    gap: 4px;
+  }
+  .voting-invite:not(.local) .secondary svg {
+    width: 14px;
+    height: 14px;
+  }
+}

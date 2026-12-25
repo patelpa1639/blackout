@@ -225,7 +225,37 @@ export function VoteCode({ code }: { code: string }) {
     </span>
   );
 }
-export function VotingInvite({ code }: { code: string }) {
+export function JoinDuringPlay({
+  code,
+  open,
+  watching,
+}: {
+  code: string;
+  open: () => void;
+  watching: boolean;
+}) {
+  if (localServer || onLoopback(location.hostname)) return null;
+  return (
+    <button className="projected-code" aria-haspopup="dialog" onClick={open}>
+      <QRCodeSVG
+        value={voteLink(code)}
+        size={200}
+        level="M"
+        marginSize={4}
+        role="img"
+        aria-label="Live voting QR code"
+      />
+      <span>{watching ? "Scan to watch" : "Scan to vote"}</span>
+    </button>
+  );
+}
+export function VotingInvite({
+  code,
+  watching,
+}: {
+  code: string;
+  watching: boolean;
+}) {
   const url = voteLink(code);
   const local = localServer || onLoopback(location.hostname);
   return (
@@ -250,13 +280,21 @@ export function VotingInvite({ code }: { code: string }) {
         />
       )}
       <div>
-        <h2>{local ? "Try a second screen" : "Scan to vote"}</h2>
-        <p>
+        <h2>
           {local
-            ? "Open a voting tab on this computer. A phone can’t reach this local address."
-            : "Or open Join a vote on " +
-              location.host +
-              " and enter the code."}
+            ? "Try a second screen"
+            : watching
+              ? "Scan to watch"
+              : "Scan to vote"}
+        </h2>
+        <p>
+          {watching
+            ? "New viewers can see the group results. They won’t get a ballot."
+            : local
+              ? "Open a voting tab on this computer. A phone can’t reach this local address."
+              : "Or go to " +
+                location.host +
+                " and choose Play together, then Join a vote."}
         </p>
         <a
           className="secondary"
@@ -276,13 +314,15 @@ export function VotingInvite({ code }: { code: string }) {
 export function InviteModal({
   code,
   close,
+  watching,
 }: {
   code: string;
   close: () => void;
+  watching: boolean;
 }) {
   return (
     <Modal title={"Room " + code} kicker="Join this vote" onClose={close} wide>
-      <VotingInvite code={code} />
+      <VotingInvite code={code} watching={watching} />
       <p className="fine">
         This link opens the voting screen. The controls stay in the host tab.
       </p>
@@ -329,7 +369,7 @@ export function Lobby({
           <VoteCode code={code} />
         </div>
       </section>
-      <VotingInvite code={code} />
+      <VotingInvite code={code} watching={joined >= audienceLimit} />
       <div className="lobby-start">
         <div role="status">
           <Users />
@@ -369,22 +409,24 @@ export function Lobby({
               ? "Same order, new clues. Your seat is saved. Wait for the host."
               : "Keep this tab open. You’ll vote here when the host starts."}
         </p>
-        <div className="voter-steps">
-          <p>
-            <Smartphone />
-            Choose a fix. Only you see your vote.
-          </p>
-          <p>
-            {facilitated ? <MessagesSquare /> : <Check />}
-            {facilitated
-              ? "Discuss one clue. Wait for the final vote."
-              : "Read one clue. Stay or switch."}
-          </p>
-          <p>
-            <Bot />
-            See both outcomes and compare with Echo.
-          </p>
-        </div>
+        {!readonly && (
+          <div className="voter-steps">
+            <p>
+              <Smartphone />
+              Choose a fix. Only you see your vote.
+            </p>
+            <p>
+              {facilitated ? <MessagesSquare /> : <Check />}
+              {facilitated
+                ? "Discuss one clue. Wait for the final vote."
+                : "Read one clue. Stay or switch."}
+            </p>
+            <p>
+              <Bot />
+              See both outcomes and compare with Echo.
+            </p>
+          </div>
+        )}
         <p className="vote-wait" role="status">
           <Radio />
           {joined} joined · Waiting for the host

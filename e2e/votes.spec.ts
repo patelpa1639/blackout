@@ -84,11 +84,14 @@ test("the projector withholds choices, reveals a shared test and gives each vote
     }
     await cast(alice, 1);
     await expect(host.locator(".vote-meter")).toContainText("1 / 2 voted");
+    await expect(host.locator(".vote-lights i")).toHaveCount(2);
+    await expect(host.locator(".vote-lights i.voted")).toHaveCount(1);
     await expect(
       host.locator(".call-choice.voted,button.call-choice,.vote-bar"),
     ).toHaveCount(0);
     await expect(bob.locator(".call-choice.voted")).toHaveCount(0);
     await cast(bob, 0);
+    await expect(host.locator(".vote-lights i.voted")).toHaveCount(2);
     if (i === 0) {
       await alice.reload();
       await expect(alice.locator(".call-choice.voted")).toHaveAttribute(

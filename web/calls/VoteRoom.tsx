@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { calls, nextTurn } from "../../game/calls";
 import {
+  audienceLimit,
   discussion,
   isOpen,
   isWorking,
@@ -25,11 +26,26 @@ import type { VoteRoute } from "./routing";
 import { Question, Stage, type Controls, type Decision } from "./Stage";
 import { Reveal, Score } from "./Results";
 import { GroupScore, roomHeadline, VoteBars } from "./VoteReport";
-import { Setup, WaitingPage, Unavailable, Lobby, InviteModal } from "./Lobby";
+import {
+  Setup,
+  WaitingPage,
+  Unavailable,
+  Lobby,
+  InviteModal,
+  JoinDuringPlay,
+} from "./Lobby";
 import "./vote.css";
 
 type Room = ReturnType<typeof useVoteRoom>;
-function Countdown({ until, offset }: { until: number; offset: number }) {
+function Countdown({
+  until,
+  offset,
+  total,
+}: {
+  until: number;
+  offset: number;
+  total?: number;
+}) {
   const left = () =>
     Math.max(0, Math.ceil((until - Date.now() - offset) / 1000));
   const [remaining, show] = useState(left);
@@ -45,7 +61,22 @@ function Countdown({ until, offset }: { until: number; offset: number }) {
   }, [until, offset]);
   return (
     <span role="timer" className={"room-time" + (remaining <= 5 ? " low" : "")}>
-      <Clock3 />
+      {total ? (
+        <svg className="timer-ring" viewBox="0 0 32 32" aria-hidden="true">
+          <circle cx="16" cy="16" r="13" />
+          <circle
+            cx="16"
+            cy="16"
+            r="13"
+            pathLength={100}
+            strokeDasharray="100"
+            strokeDashoffset={100 - 100 * Math.min(1, remaining / total)}
+          />
+          <path d="M16 9v7l5 3" />
+        </svg>
+      ) : (
+        <Clock3 />
+      )}
       {remaining}s
     </span>
   );
@@ -94,14 +125,34 @@ function WaitingVote({ game, board }: { game: Room; board: AudienceView }) {
             {message}
           </b>
         )}
-        <span>
+        <span className="vote-quantity">
           <Users />
           {working || discussing
             ? (count?.joined ?? "…") + " joined"
             : (count ? count.voted + " / " + count.joined : "…") + " voted"}
         </span>
         {deadline && identity && (
-          <Countdown key={deadline} until={deadline} offset={identity.offset} />
+          <Countdown
+            key={deadline}
+            until={deadline}
+            offset={identity.offset}
+            total={board.seconds}
+          />
+        )}
+        {controls.host && isOpen(phase) && (
+          <div
+            className="vote-lights"
+            aria-hidden="true"
+            style={{
+              gridTemplateColumns:
+                "repeat(" + Math.min(32, count?.joined || 1) + ", 1fr)",
+            }}
+          >
+            {count &&
+              Array.from({ length: count.joined }, (_, n) => (
+                <i key={n} className={n < count.voted ? "voted" : ""} />
+              ))}
+          </div>
         )}
       </div>
       {controls.host && (
@@ -280,6 +331,8 @@ function Session({
   }));
   const host = ops.host;
   const presenter = host || ops.readonly;
+  const watching =
+    phase === "complete" || (count?.joined ?? 0) >= audienceLimit;
   const active = phase === "first" || phase === "reading" ? "first" : "final";
   const chosen = vote?.[active] ?? null;
   const ask = () => show("leave");
@@ -315,6 +368,13 @@ function Session({
   );
   const feedback = (
     <>
+      {host && (isOpen(phase) || isWorking(phase) || phase === "discuss") && (
+        <JoinDuringPlay
+          code={code}
+          watching={watching}
+          open={() => show("invite")}
+        />
+      )}
       {(!ops.ready || notice) && (
         <div className="vote-notice" role="status">
           {!ops.ready ? (
@@ -328,7 +388,7 @@ function Session({
         </div>
       )}
       {modal === "invite" && (
-        <InviteModal code={code} close={() => show(null)} />
+        <InviteModal code={code} watching={watching} close={() => show(null)} />
       )}
       {modal === "flip" && host && phase === "complete" && (
         <Modal

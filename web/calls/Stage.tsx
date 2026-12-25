@@ -413,12 +413,16 @@ export function Question({
           </strong>
           <span>
             {discuss
-              ? "In pairs"
-              : final
-                ? first === null
-                  ? "Choose a fix"
-                  : "Stay or switch"
-                : "You’ll get one clue"}
+              ? "No timer"
+              : prompt
+                ? final
+                  ? "Only this one scores"
+                  : "Vote on your device"
+                : final
+                  ? first === null
+                    ? "Choose a fix"
+                    : "Stay or switch"
+                  : "You’ll get one clue"}
           </span>
         </div>
         {choices.map((n) => {
