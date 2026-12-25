@@ -36,6 +36,8 @@ Select **Find the receipt**. A returns the original receipt. B would create a se
 
 ## Host a vote
 
+Open the [five-minute host guide](host.md) for prompts and a suggested pace.
+
 1. Select **Host a vote** on the shared screen. Pick **Discuss** for control of each step. For automatic play, pick a 15, 30 or 60 second voting window.
 2. Select **Create vote room**. Share the voting link. On the hosted game, voters can scan the QR code or use **Join a vote** with the six-character code. For a local test use **Open voting tab** on the same computer.
 3. After someone joins, select **Start voting**. Each light represents a seat. It shows participation. A and B counts stay hidden.

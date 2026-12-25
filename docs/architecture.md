@@ -1,8 +1,40 @@
 # What makes the city light up
 
-Blackout is an incident exercise for one to four players. The city visualizes the result of software checks. A player can request a repair. Only a completed test can mark a shared incident as restored.
+Blackout has two games. **Make the call** runs two fixes from the same starting conditions. A solo player or up to 64 voters can compare their picks with a recorded model. **Full incidents** let a crew of up to four inspect, repair and retest a longer outage.
 
-## Follow B-417
+## The $12.99 decision
+
+[The report](../game/calls.ts) says the payment timed out. [The test store](../lab/manifest.ts) can lose the reply **after** recording a charge or close the attempt **before** taking payment. Both paths show the same failure. A [new clue](../lab/calls.ts) reads the ledger.
+
+| Starting state | A. Find the receipt | B. Charge again with a new ID |
+| --- | --- | --- |
+| One settled charge | $12.99 and the original receipt | $25.98 across two payments |
+| Closed with no charge | $0 and no receipt | $12.99 and one receipt |
+
+Each outcome comes from requests to a separate instance of the store. The game uses Web `Request` and `Response` objects in memory. No request reaches a real merchant. The amount is stored as an integer number of cents. **What if?** also retries the original payment ID. The simulated store returns the existing receipt with status `200` or rejects the closed unpaid ID with `409`. That behavior is specific to this store.
+
+Market checks whether a stock refresh produces an item that can actually be packed. Docks checks whether clearing idle connections or pausing bulk jobs frees a lane for the shipment. Each stage has two possible starting conditions, for eight orders. The successful branch supplies the assumptions for the next stage. A miss still counts. **Play the flip side** inverts all three conditions.
+
+[Echo’s recorder](../tools/record-calls.ts) uses Mastra to collect one first pick and both possible final picks at each stop. [Playback](../game/echoCalls.ts) checks the prompt against the [recorded evidence](../game/callTape.json). The model gets the same symptom and possible fixes as the player. Only the final prompt includes the clue. The model can make a bad call. Playback preserves it.
+
+## Follow a live vote
+
+1. The host opens a room. A six-character code identifies it. The [client](../web/calls/useVoteRoom.ts) keeps separate random credentials in tab storage for presenting and voting.
+2. [Convex](../convex/votes.ts) assigns up to 64 seats. A ballot writes to its own row. The server checks the seat, phase number and deadline. Only one write per seat and question can succeed.
+3. Separate subscriptions carry the common screen, participation count and each tab’s private picks. No A or B totals are published while voting is open. A voter can still see their own locked choice.
+4. A timed vote uses server deadlines. **Discuss** waits for the host between steps. A late action must match the current revision, a number that changes on every phase transition.
+5. [Server tests](../convex/voteTests.ts) read the clue or try both fixes. The server checks that it still needs that answer before publishing. The [tally](../game/audience.ts) uses only paired ballots to count switches. It uses all final votes for the majority.
+6. A rematch keeps the seats and code. It clears previous votes and keeps only per-stop totals and correct counts for comparison after the next order. Closing the room or reaching its two-hour deadline removes the room and ballots.
+
+[Rehearsal](../web/calls/Rehearsal.tsx) opens both roles on one device. The two screens use the same Convex functions as a live audience. There is one human-controlled ballot. The 64-voter scenes in the demo and README use scripted clients.
+
+## Verify the six outcomes
+
+[The order endpoint](../lab/order.ts) accepts a name such as `GET /order/beacon`. It takes no votes or credentials. It runs all six outcomes again with caching disabled. [Verify](../web/calls/Verify.tsx) compares requests, replies, recorded AI inputs and outputs, and Sentry evidence. It allows object keys to change order. A fresh event ID is required for each new failure. A cached reply cannot pass by repeating the original IDs.
+
+When working offline the browser runs the same test locally. This check establishes reproducibility of the synthetic store. It cannot verify the identity of a player or certify a leaderboard result.
+
+## Follow B-417 in the full game
 
 The [store](../lab/store.ts) gives each test a fresh inventory configuration, payment ledger, connection pool and dispatch queue. The customer and the handlers exchange Web Standard `Request` and `Response` objects in memory. One outer HTTP request runs the exercise in a shared room. No live payment requests leave the exercise.
 
@@ -61,9 +93,11 @@ The [public progress fields](../game/wall.ts) include a crew number, test count,
 
 [Three.js](../web/city/renderer.ts) renders a city built from procedural geometry, lights, traffic and harbor reflections. The [order path](../web/city/journey.ts) follows the attempted services. The [still view](../web/city/Still.tsx) projects the same state and controls onto pre-rendered city artwork when 3D is unavailable. Buildings have keyboard-accessible HTML controls.
 
-The [optional service worker](../hosting/offline-worker.ts) caches a versioned list of public assets. It excludes rooms, trials and subscription traffic. The [standalone edition](../tools/portable.ts) embeds its assets, omits deployment configuration and blocks outgoing connections. Both run the same store locally. Neither can submit an offline score.
+The [optional service worker](../hosting/offline-worker.ts) caches a versioned list of public assets. It saves the checkout intro and its poster. It excludes rooms, trials, order proofs, the full demo and subscription traffic. The [standalone edition](../tools/portable.ts) embeds its assets, omits deployment configuration and blocks outgoing connections. Both run the same store locally. Neither can submit an offline score.
 
-The [playable clip](../echo.html) has its own page. The [player](../web/clip.ts) loads each captioned recording on request. Watching the mistake transfers 0.87 MB of video. The 1.63 MB solution is a separate download. Entering the game uses the same North bookmark as a shared guide. This does not copy tracking fields or start a new room.
+[The intro](../web/components/Film.tsx) stops at the question. Picking a fix transfers the current order into play. `/#film/demo` offers the 81-second recording with a chapter list and transcript. A [media route](../hosting/film.ts) supports HTTP range requests so a player can seek to a section of the MP4. The [saved game](../hosting/offline-worker.ts) also handles those requests for the six-second intro.
+
+The older [playable repair clip](../echo.html) has its own page. The [player](../web/clip.ts) loads each captioned recording on request. Watching the mistake transfers 0.87 MB of video. The 1.63 MB solution is a separate download. Entering the game uses the same North bookmark as a shared guide. This does not copy tracking fields or start a new room.
 
 Convex can send data in chunks without a total length. The [build](../vite.config.ts) puts the two file sizes in the clip page so the progress bar can count incoming bytes. The player opens a local copy in the browser for seeking. A stalled or interrupted download can be retried. The link to take over the order stays available throughout.
 

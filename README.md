@@ -40,6 +40,8 @@ All money, customers and outages are simulated. No card, merchant, payment provi
 
 ## Put it on a projector
 
+Use the [five-minute host guide](docs/host.md) for a live group. It includes the questions, a suggested pace and the sources for each exercise.
+
 ![A scripted test room of 64. A gained 21 votes, 33 voters switched choices and 27 changed to the correct answer.](docs/images/room.jpg)
 
 This is a load test with **64 scripted voters**. A rose from 29 to 50 votes. That net change hides six switches in the other direction. Blackout pairs the two votes from each seat to count switches and improvements. Ask the room, **“Which line of the ledger changed your mind?”**
