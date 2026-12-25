@@ -115,6 +115,7 @@ test("the file shares a puzzle by name without copying the path and can replay E
   await press(page, "Back to menu");
   const selector = page.getByLabel("Open outage by name");
   await expect(selector.locator("option")).toHaveCount(24);
+  await selector.click({ trial: true });
   await selector.selectOption({ label: "North" });
   await expect(page).toHaveURL(/#puzzle\/north$/);
   await press(page, "Start challenge");

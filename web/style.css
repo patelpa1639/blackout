@@ -584,7 +584,8 @@ small {
   align-items: flex-start;
   pointer-events: none;
 }
-.landing button {
+.landing button,
+.landing select {
   pointer-events: auto;
 }
 .intro .eyebrow {
@@ -1712,7 +1713,9 @@ details p.fine {
     top: 2px;
   }
 }
-@media (max-width: 820px) and (orientation: portrait), (max-width: 700px) {
+@media (max-width: 820px) and (orientation: portrait),
+  (max-width: 479px),
+  (max-width: 700px) and (min-height: 551px) {
   .app {
     --head: 66px;
     --gutter: 5.1vw;
@@ -2195,7 +2198,9 @@ details p.fine {
     transition: none !important;
   }
 }
-@media (max-width: 700px) and (max-height: 710px) {
+@media (max-width: 479px) and (max-height: 710px),
+  (max-width: 700px) and (min-height: 551px) and (max-height: 710px),
+  (max-width: 700px) and (max-height: 710px) and (orientation: portrait) {
   .app.home {
     min-height: 555px;
   }
@@ -2297,13 +2302,13 @@ details p.fine {
     min-height: 29px;
   }
 }
-@media (min-width: 701px) and (max-height: 550px) and (orientation: landscape) {
+@media (min-width: 480px) and (max-height: 550px) and (orientation: landscape) {
   .app,
   .app.home {
     --head: 48px;
-    --gutter: 3vw;
-    --rail: 300px;
-    min-height: 350px;
+    --gutter: clamp(10px, 2.8vw, 28px);
+    --rail: clamp(215px, 43.5vw, 300px);
+    min-height: 316px;
     height: 100dvh;
   }
   .header {
@@ -2400,7 +2405,7 @@ details p.fine {
     height: 12px;
   }
   .rail {
-    --rail: 300px;
+    --rail: inherit;
     top: 4px;
     transform: none;
     max-height: calc(100dvh - var(--head) - 13px);
@@ -2460,7 +2465,7 @@ details p.fine {
     left: calc(var(--rail) + var(--gutter) + 18px);
     font-size: 11px;
     gap: 6px;
-    max-width: calc(100vw - var(--rail) - 161px);
+    max-width: calc(98vw - var(--rail) - var(--gutter) - 124px);
     white-space: nowrap;
   }
   .history b {
@@ -2550,4 +2555,278 @@ details p.fine {
   font-size: 13px;
   min-height: 36px;
   padding-block: 8px;
+}
+/* Keep the city beside the repair panel when a phone is turned sideways. */
+@media (min-width: 480px) and (max-width: 700px) and (max-height: 550px) and (orientation: landscape) {
+  .app,
+  .app.home {
+    --head: 42px;
+    --gutter: 2vw;
+  }
+  .header {
+    gap: 8px;
+  }
+  .header .invite span,
+  .back .wordmark,
+  .home .brand span {
+    display: none;
+  }
+  .back {
+    min-width: 34px;
+    min-height: 34px;
+  }
+  .brand svg {
+    width: 24px;
+    height: 24px;
+  }
+  .header nav {
+    gap: 6px;
+  }
+  .stats {
+    gap: 13px;
+  }
+  .stats > div {
+    column-gap: 6px;
+  }
+  .stats > div:nth-child(2) strong {
+    min-width: 0;
+  }
+  .stats span {
+    font-size: 9px;
+    letter-spacing: 0.08em;
+  }
+  .stats svg {
+    width: 17px;
+    height: 17px;
+  }
+  .stats strong {
+    font-size: 16px;
+  }
+  .guide-link {
+    min-height: 34px;
+    font-size: 12px;
+    padding: 5px 7px;
+  }
+  .home .intro .eyebrow {
+    display: none;
+  }
+  .home .intro h1 {
+    margin: 0 0 7px;
+  }
+  .wordmark.big {
+    font-size: clamp(42px, 13.6dvh, 60px);
+  }
+  .home .intro p {
+    line-height: 1.38;
+    font-size: clamp(12px, 2.12vw, 14px);
+    max-width: 46vw;
+  }
+  .home .bounds {
+    left: 43%;
+    right: 1%;
+  }
+  .landing {
+    top: 51%;
+  }
+  .launch {
+    min-width: 0;
+    width: min(46vw, 290px);
+    margin-top: 13px;
+  }
+  .launch-button {
+    font-size: 14px;
+    padding: 7px 11px;
+    min-height: 39px;
+    margin-top: 8px;
+  }
+  .launch-options {
+    gap: 6px;
+  }
+  .launch-options button {
+    padding-inline: 6px;
+    font-size: 12px;
+    gap: 5px;
+    min-width: 0;
+  }
+  .launch-options svg {
+    width: 14px;
+    height: 14px;
+  }
+  .facts {
+    font-size: 11px;
+    gap: 7px;
+  }
+  .facts span {
+    gap: 4px;
+  }
+  .facts svg {
+    width: 14px;
+    height: 14px;
+  }
+  .record {
+    gap: 10px;
+  }
+  .record button,
+  .record button.daily {
+    font-size: 11px;
+    gap: 4px;
+  }
+  .bounds {
+    left: calc(var(--rail) + var(--gutter) + 7px);
+    right: 1vw;
+    top: calc(var(--head) + 3px);
+    bottom: 42px;
+  }
+  .markers {
+    --pin-w: 85px;
+    --pin-h: 28px;
+  }
+  .pin {
+    padding: 0 4px;
+    font-size: 10.5px;
+  }
+  .pin.ok i {
+    width: 5px;
+    height: 5px;
+  }
+  .console {
+    padding: 10px 11px 6px;
+  }
+  .console h1 {
+    font-size: 20px;
+    margin: 4px 0;
+  }
+  .console p {
+    font-size: 12px;
+    line-height: 1.38;
+  }
+  .console .trace-row {
+    margin: 7px 0;
+    padding: 6px 0;
+  }
+  .reading p,
+  .first-look p {
+    margin: 4px 0 8px;
+  }
+  .reading h2,
+  .step-title h2 {
+    font-size: 14px;
+  }
+  .reading-head {
+    gap: 6px;
+  }
+  .first-look button,
+  .console .repair {
+    min-height: 38px;
+    font-size: 14px;
+    padding: 7px 10px;
+  }
+  .history,
+  .race-bar,
+  .result-banner {
+    left: calc(var(--rail) + var(--gutter) + 9px);
+    max-width: calc(96vw - var(--rail) - 114px);
+    bottom: 3px;
+    font-size: 10px;
+  }
+  .history > svg {
+    flex-shrink: 0;
+  }
+  .history span {
+    display: none;
+  }
+  .orbit {
+    bottom: 3px;
+  }
+  .utilities button {
+    font-size: 12px;
+  }
+}
+@media (min-width: 480px) and (max-width: 568px) and (max-height: 550px) and (orientation: landscape) {
+  .facts > :nth-child(n + 4),
+  .launch-options svg,
+  .guide-link span,
+  .stats svg,
+  .reading-head > svg {
+    display: none;
+  }
+  .launch-options button {
+    font-size: 11.5px;
+  }
+  .header .guide-link {
+    padding: 0;
+    width: 34px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+  }
+  .header .invite {
+    padding-inline: 9px;
+  }
+  .stats > div,
+  .stats strong {
+    display: block;
+  }
+  .wordmark.big {
+    font-size: min(12.5dvh, 46px);
+  }
+}
+@media (min-width: 480px) and (max-width: 600px) and (max-height: 550px) and (orientation: landscape) {
+  .console .trace-row {
+    gap: 4px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .trace-row b {
+    font-size: 10px;
+  }
+  .trace-row > svg:first-child,
+  .repair > svg:first-child,
+  .lesson-card .primary > svg:first-child,
+  .history i {
+    display: none;
+  }
+  .console .repair,
+  .console .primary {
+    font-size: 13px;
+    gap: 6px;
+    padding-inline: 7px;
+  }
+  .outcome .debrief-actions button {
+    gap: 4px;
+    padding-inline: 5px;
+    font-size: 12px;
+  }
+  .score .report-trigger {
+    padding: 4px 7px;
+    min-height: 31px;
+  }
+  .outcome .score strong {
+    font-size: 26px;
+  }
+}
+@media (max-width: 479px) and (max-height: 610px) {
+  .app:not(.home):has(.outcome) {
+    --cityheight: 161px;
+  }
+  .outcome .score {
+    margin-block: 7px;
+    padding-block: 6px;
+  }
+  .outcome .score strong {
+    font-size: 30px;
+  }
+  .outcome .score div {
+    font-size: 11px;
+  }
+  .outcome .primary {
+    min-height: 41px;
+    padding: 8px;
+  }
+  .outcome .debrief-actions {
+    margin-top: 7px;
+  }
+  .outcome .debrief-actions button {
+    min-height: 37px;
+    padding: 6px 8px;
+  }
 }

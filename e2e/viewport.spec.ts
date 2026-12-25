@@ -1,0 +1,91 @@
+import { test, expect, type Page } from "@playwright/test";
+
+// A browser may scroll a clipped control into view before a test click. Check
+// the actual hit targets at rest, including the edge of a scrolling panel.
+const sizes = [
+  [320, 568],
+  [480, 320],
+  [568, 320],
+  [640, 360],
+  [667, 375],
+  [701, 400],
+  [740, 360],
+  [812, 375],
+  [390, 844],
+];
+
+async function check(page: Page, action: string, map = true) {
+  await page.locator(action).first().waitFor();
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+  });
+  for (const [width, height] of sizes) {
+    await page.setViewportSize({ width, height });
+    await page.evaluate(() => {
+      window.scrollTo(0, 0);
+      document.querySelector(".rail")?.scrollTo(0, 0);
+    });
+    await expect
+      .poll(
+        async () =>
+          page.evaluate(
+            ({ action, map }) => {
+              const output: string[] = [];
+              if (document.documentElement.scrollWidth > window.innerWidth)
+                output.push("horizontal overflow");
+              const pins = Array.from(
+                document.querySelectorAll<HTMLElement>(".pin"),
+              );
+              if (map && pins.length !== 5) output.push("missing service");
+              const targets = Array.from(
+                document.querySelectorAll<HTMLElement>(action),
+              );
+              if (!targets.length) output.push("missing action");
+              for (const el of [...targets, ...pins]) {
+                const r = el.getBoundingClientRect();
+                if (el.getAttribute("disabled") !== null) continue;
+                const at = (y: number) =>
+                  el.contains(
+                    document.elementFromPoint(r.left + r.width / 2, y),
+                  );
+                if (!at(r.top + 3) || !at(r.bottom - 3))
+                  output.push(
+                    el.dataset.node ?? el.textContent ?? "clipped control",
+                  );
+              }
+              const activity = document.querySelector<HTMLElement>(".history");
+              const orbit = document.querySelector<HTMLElement>(".orbit");
+              if (activity?.offsetWidth && orbit?.offsetWidth) {
+                const a = activity.getBoundingClientRect(),
+                  o = orbit.getBoundingClientRect();
+                if (a.right > o.left && a.bottom > o.top && a.top < o.bottom)
+                  output.push("city controls cover the log");
+              }
+              return output;
+            },
+            { action, map },
+          ),
+        { message: action + " at " + width + "x" + height, timeout: 2700 },
+      )
+      .toEqual([]);
+  }
+}
+
+test("short and rotated phones keep the first repair and guide controls in view", async ({
+  page,
+}) => {
+  await page.goto("./");
+  await check(
+    page,
+    ".launch-button, .launch-options button, .record button",
+    false,
+  );
+  await page.getByRole("button", { name: "Start incident" }).click();
+  await check(page, ".first-look button");
+  await page.locator("[data-node=payments]").click();
+  await check(page, ".repair");
+  await page.locator(".repair").click();
+  await check(page, ".outcome .primary");
+  await page.goto("./#demo");
+  await check(page, ".lesson-card .primary, .lesson-card .player button");
+});

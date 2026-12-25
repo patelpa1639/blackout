@@ -81,7 +81,7 @@
     padding-block: 10px;
   }
 }
-@media (min-width: 701px) and (max-height: 550px) and (orientation: landscape) {
+@media (min-width: 480px) and (max-height: 550px) and (orientation: landscape) {
   .guided .rail {
     max-height: calc(100dvh - var(--head) - 12px);
   }
@@ -103,7 +103,9 @@
     margin: 3px 0;
   }
 }
-@media (max-width: 700px) {
+@media (max-width: 700px) and (orientation: portrait),
+  (max-width: 479px),
+  (max-width: 700px) and (min-height: 551px) {
   .guided .console {
     padding: 16px 18px 12px;
   }
@@ -115,7 +117,9 @@
     min-height: 44px;
   }
 }
-@media (max-width: 700px) and (max-height: 710px) {
+@media (max-width: 479px) and (max-height: 710px),
+  (max-width: 700px) and (min-height: 551px) and (max-height: 710px),
+  (max-width: 700px) and (max-height: 710px) and (orientation: portrait) {
   .guided .console {
     padding: 12px 14px 10px;
   }
@@ -139,5 +143,81 @@
   }
   .lesson-card .player {
     margin-bottom: 8px;
+  }
+}
+@media (max-width: 479px) and (max-height: 600px) {
+  .guided.app:not(.home) {
+    --cityheight: 163px;
+  }
+  .lesson-note {
+    min-height: 71px;
+  }
+  .lesson-note p {
+    margin-top: 4px;
+    line-height: 1.37;
+  }
+  .lesson-card .timeline {
+    margin: 2px 0;
+  }
+  .guided .lesson-card .trace-row {
+    padding-block: 6px;
+    margin-block: 6px;
+  }
+}
+@media (min-width: 480px) and (max-height: 410px) and (orientation: landscape) {
+  .guided .lesson-card {
+    padding: 10px 12px 7px;
+  }
+  .guided .lesson-card h1 {
+    font-size: 19px;
+    margin: 4px 0;
+  }
+  .guided .lesson-card .trace-row {
+    padding-block: 5px;
+    margin-block: 6px;
+  }
+  .lesson-note {
+    min-height: 63px;
+  }
+  .lesson-note p {
+    line-height: 1.35;
+    margin-top: 4px;
+    font-size: 12px;
+  }
+  .lesson-card .timeline {
+    margin: 2px 0;
+  }
+  .lesson-card .player {
+    margin-bottom: 6px;
+  }
+  .guided .lesson-card .primary {
+    min-height: 38px;
+    padding: 7px 10px;
+    font-size: 14px;
+  }
+}
+@media (min-width: 480px) and (max-height: 348px) and (orientation: landscape) {
+  .lesson-note {
+    min-height: 0;
+  }
+  .lesson-note h2 {
+    font-size: 14px;
+  }
+  .lesson-note h2 svg {
+    width: 15px;
+    height: 15px;
+  }
+  .lesson-card .timeline {
+    height: 19px;
+    margin: 1px 0 2px;
+  }
+  .guided .lesson-card .primary {
+    min-height: 35px;
+    font-size: 13px;
+    padding: 6px 8px;
+  }
+  .guided .lesson-card h1 {
+    font-size: 18px;
+    margin: 3px 0;
   }
 }

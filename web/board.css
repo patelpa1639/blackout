@@ -233,7 +233,9 @@
     margin-top: 5px;
   }
 }
-@media (max-width: 820px) and (orientation: portrait), (max-width: 700px) {
+@media (max-width: 820px) and (orientation: portrait),
+  (max-width: 479px),
+  (max-width: 700px) and (min-height: 551px) {
   .guide-link.maker-link {
     margin-right: 0;
   }
@@ -274,7 +276,8 @@
     gap: 5px;
   }
 }
-@media (max-height: 570px) and (orientation: landscape) and (min-width: 701px) {
+@media (max-height: 570px) and (orientation: landscape) and (min-width: 701px),
+  (min-width: 480px) and (max-height: 550px) and (orientation: landscape) {
   .home .guide-link.maker-link {
     margin-right: 0;
   }

@@ -181,7 +181,8 @@
   font-size: 12px;
 }
 @media (max-width: 1010px) and (min-width: 821px),
-  (max-height: 570px) and (orientation: landscape) and (min-width: 701px) {
+  (max-height: 570px) and (orientation: landscape) and (min-width: 701px),
+  (min-width: 480px) and (max-height: 550px) and (orientation: landscape) {
   .home .brand span {
     display: none;
   }
@@ -195,7 +196,9 @@
     margin-right: 0;
   }
 }
-@media (max-width: 820px) and (orientation: portrait), (max-width: 700px) {
+@media (max-width: 820px) and (orientation: portrait),
+  (max-width: 479px),
+  (max-width: 700px) and (min-height: 551px) {
   .home:has(.crew-link) .brand span {
     display: none;
   }
@@ -260,13 +263,15 @@
     font-size: 11px;
   }
 }
-@media (max-height: 570px) and (orientation: landscape) and (min-width: 701px) {
+@media (max-height: 570px) and (orientation: landscape) and (min-width: 701px),
+  (min-width: 480px) and (max-height: 550px) and (orientation: landscape) {
   .waiting .rail {
     top: 4px;
     max-height: calc(100dvh - var(--head) - 13px);
   }
 }
-@media (max-height: 630px) and (orientation: landscape) and (min-width: 701px) {
+@media (max-height: 630px) and (orientation: landscape) and (min-width: 701px),
+  (min-width: 480px) and (max-height: 550px) and (orientation: landscape) {
   .waiting .rail {
     top: 4px;
     transform: none;
@@ -467,7 +472,9 @@
     );
   }
 }
-@media (max-width: 700px) and (max-height: 710px) {
+@media (max-width: 479px) and (max-height: 710px),
+  (max-width: 700px) and (min-height: 551px) and (max-height: 710px),
+  (max-width: 700px) and (max-height: 710px) and (orientation: portrait) {
   .app:not(.home):has(.console .crew-calls) {
     --cityheight: clamp(179px, 26svh, 211px);
   }
@@ -483,7 +490,7 @@
     min-height: 32px;
   }
 }
-@media (min-width: 701px) and (max-height: 550px) and (orientation: landscape) {
+@media (min-width: 480px) and (max-height: 550px) and (orientation: landscape) {
   .rail:has(.crew-calls) {
     max-height: calc(100dvh - var(--head) - 13px);
   }

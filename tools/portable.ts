@@ -90,7 +90,7 @@ const html = [
   '<html lang="en"><head>',
   '<meta charset="utf-8">',
   '<meta http-equiv="Content-Security-Policy" content="' + policy + '">',
-  '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">',
+  '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=contain">',
   '<meta name="theme-color" content="#070d18">',
   '<link rel="icon" href="' + icon + '">',
   "<title>Blackout • Offline edition</title>",
