@@ -4,6 +4,7 @@ import { build } from "vite";
 import react from "@vitejs/plugin-react";
 import { notices } from "../hosting/release";
 import { playableClip } from "./portable-clip";
+import { clips } from "../web/sounds";
 
 function data(mime: string, bytes: Buffer | string) {
   return "data:" + mime + ";base64," + Buffer.from(bytes).toString("base64");
@@ -67,7 +68,7 @@ const files: Record<string, string> = {
 };
 for (const name of ["island.webp", "island-dark.webp"])
   files[name] = data("image/webp", await readFile("public/" + name));
-for (const clip of ["harbor", "focus", "trip", "miss", "restore"]) {
+for (const clip of clips) {
   const name = "sound/" + clip + ".mp3";
   files[name] = data("audio/mpeg", await readFile("public/" + name));
 }

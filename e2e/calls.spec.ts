@@ -223,3 +223,61 @@ test("the first call runs offline without sending order data", async ({
   expect(routes).toEqual([]);
   await expect(page.locator(".final-pair")).toBeVisible();
 });
+
+test("the printer responds to the sound switch and respects reduced motion", async ({
+  page,
+}) => {
+  const sounds: string[] = [];
+  page.on("request", (r) => {
+    if (new URL(r.url()).pathname.includes("/sound/")) sounds.push(r.url());
+  });
+  await page.addInitScript(() => {
+    document.addEventListener("animationstart", (e) => {
+      if (e.animationName === "feed-receipt" && e.target instanceof HTMLElement)
+        e.target.dataset.printed = "yes";
+    });
+    const original = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      if (this.src.endsWith("/sound/print.mp3")) {
+        const node = document.documentElement;
+        node.dataset.printCues = String(
+          Number(node.dataset.printCues ?? 0) + 1,
+        );
+      }
+      return original.call(this);
+    };
+  });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("./#call");
+  await phase(page, "first");
+  expect(sounds).toEqual([]);
+  await button(page, "Enable sound").click();
+  await pick(page, 0);
+  await phase(page, "final");
+  await pick(page, 1);
+  await phase(page, "reveal");
+  await expect(page.locator("[data-printed=yes]")).toHaveCount(2);
+  await expect(page.locator("html")).toHaveAttribute("data-print-cues", "1");
+  await button(page, "Mute sound").click();
+  await forward(page, 0);
+  await pick(page, 1);
+  await phase(page, "final");
+  await pick(page, 1);
+  await phase(page, "reveal");
+  await expect(page.locator("html")).toHaveAttribute("data-print-cues", "1");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("./#call/lantern");
+  await page.reload();
+  await phase(page, "first");
+  await pick(page, 0);
+  await phase(page, "final");
+  await pick(page, 1);
+  await phase(page, "reveal");
+  const tickets = page.locator(".call-ticket");
+  await expect(tickets).toHaveCount(2);
+  expect(
+    await tickets.evaluateAll((nodes) =>
+      nodes.map((n) => getComputedStyle(n).animationName),
+    ),
+  ).toEqual(["none", "none"]);
+});

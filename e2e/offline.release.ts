@@ -39,6 +39,7 @@ test("save, cold-start offline, win against Echo, reload and remove only the gam
   expect(saved.keys).toHaveLength(1);
   expect(saved.paths).toContain("/index.html");
   expect(saved.paths).toContain("/sound/harbor.mp3");
+  expect(saved.paths).toContain("/sound/print.mp3");
   expect(saved.paths).toContain("/island-phone.webp");
   expect(saved.paths.some((x) => x.includes("/code/sentry-"))).toBe(true);
   expect(

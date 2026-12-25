@@ -82,8 +82,7 @@ export function Solo({
   useEffect(() => {
     const marker = turn + phase;
     if (prior.current !== marker) {
-      if (phase === "reveal" && row)
-        cue(row.final === row.test.success ? "focus" : "miss");
+      if (phase === "reveal" && row) cue("print");
       else if (phase === "complete") cue("restore");
       else if (phase === "final") cue("focus");
       else if (prior.current) cue("trip");

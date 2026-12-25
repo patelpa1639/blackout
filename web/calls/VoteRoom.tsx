@@ -225,7 +225,8 @@ function Session({
     if (last.current !== null && last.current !== revision) {
       const { phase } = board;
       if (phase === "first") cue("trip");
-      if (phase === "final" || phase === "reveal") cue("focus");
+      if (phase === "final" || phase === "discuss") cue("focus");
+      if (phase === "reveal") cue("print");
       if (phase === "complete") cue("restore");
     }
     last.current = board.revision;

@@ -1,7 +1,6 @@
 import { asset } from "./assets";
+import { clips, sounds, type Clip } from "./sounds";
 // Load the pre-rendered Sound effects into the player only after opt-in.
-const clips = ["harbor", "focus", "trip", "miss", "restore"] as const;
-type Clip = (typeof clips)[number];
 const bank = new Map<Clip, HTMLAudioElement>();
 let enabled = false;
 function play(clip: Clip, restart = true) {
@@ -21,13 +20,7 @@ export function setSound(on: boolean) {
   if (!bank.size) {
     for (const name of clips) {
       const track = new Audio(asset("sound/" + name + ".mp3"));
-      track.volume = {
-        harbor: 0.39,
-        focus: 0.26,
-        trip: 0.34,
-        miss: 0.32,
-        restore: 0.43,
-      }[name];
+      track.volume = sounds[name];
       track.loop = name === "harbor";
       track.preload = "auto";
       bank.set(name, track);

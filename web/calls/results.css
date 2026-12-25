@@ -1115,3 +1115,48 @@
     padding-block: 10px;
   }
 }
+/* The second roll reaches the cutter on the clack in print.mp3. */
+@keyframes feed-receipt {
+  from {
+    clip-path: inset(0 0 100%);
+  }
+  20% {
+    clip-path: inset(0 0 92%);
+  }
+  42% {
+    clip-path: inset(0 0 67%);
+  }
+  51% {
+    clip-path: inset(0 0 65%);
+  }
+  to {
+    clip-path: inset(0 0 -8px);
+  }
+}
+@keyframes stamp-amount {
+  from {
+    opacity: 0;
+    transform: scale(1.1) rotate(-3deg);
+  }
+  62% {
+    opacity: 1;
+    transform: scale(0.975) rotate(0.3deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.call-stage:not(.no-motion) .call-ticket {
+  animation: feed-receipt 260ms linear backwards;
+}
+.call-stage:not(.no-motion) .call-ticket:nth-child(2) {
+  animation-delay: 44ms;
+}
+.call-stage:not(.no-motion) .call-ticket > div {
+  transform-origin: left center;
+  animation: stamp-amount 158ms 266ms ease-out backwards;
+}
+.call-stage:not(.no-motion) .call-ticket:nth-child(2) > div {
+  animation-delay: 310ms;
+}

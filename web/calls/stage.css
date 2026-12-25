@@ -426,7 +426,7 @@
     transform: none;
   }
 }
-.call-stage:not(.no-motion) :is(.call-clue, .outcome-tickets, .final-pair) {
+.call-stage:not(.no-motion) :is(.call-clue, .final-pair) {
   animation: call-in 0.29s ease-out;
 }
 .call-wait {
