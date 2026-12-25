@@ -71,6 +71,7 @@ type Snapshot = {
   watchId: FeedId | null;
   review: { id: RoomId | FeedId; position: number } | null;
   lesson: Lesson | null;
+  film: "intro" | "demo" | null;
   opening: number | null;
   call: { seed: number; visit: number } | null;
   vote: VoteRoute | null;
@@ -113,6 +114,7 @@ const empty: Snapshot = {
   watchId: null,
   review: null,
   lesson: null,
+  film: null,
   opening: null,
   call: null,
   vote: null,
@@ -458,6 +460,10 @@ export function allModes() {
   address("#menu");
   void loadHash();
 }
+export function showFilm(full = false) {
+  address(baseUrl() + (full && !portable ? "#film/demo" : "#film"));
+  void loadHash();
+}
 export function callLink(seed: number) {
   return baseUrl() + orderInvite(seed);
 }
@@ -640,6 +646,10 @@ async function loadHash() {
   const [route, query] = location.hash.slice(1).split("?");
   if (route === "menu") {
     emit(empty);
+    return;
+  }
+  if (route === "film" || route === "film/demo") {
+    emit({ film: route === "film/demo" && !portable ? "demo" : "intro" });
     return;
   }
   if (!route || route === "start" || route.startsWith("start/")) {

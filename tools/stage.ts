@@ -18,31 +18,39 @@ const hosting = resolve(
   "dist/cli/index.js",
 );
 const env = { ...process.env, CONVEX_AGENT_MODE: "anonymous" };
-const target = JSON.parse(
-  execFileSync(
-    process.execPath,
-    [
-      convex,
-      "run",
-      "--component",
-      "staticHosting",
-      "lib:getUrls",
-      "{}",
-      "--typecheck=disable",
-      "--codegen=disable",
-    ],
-    { env, encoding: "utf8" },
-  ),
-) as { cloudUrl: string; siteUrl: string };
-const api = new URL(target.cloudUrl),
-  site = new URL(target.siteUrl);
-if (
-  api.origin !== "http://127.0.0.1:3210" ||
-  site.origin !== "http://127.0.0.1:3211"
-)
-  throw Error(
-    "Staging requires the local Convex dev server on ports 3210 and 3211.",
-  );
+function confirmTarget(push = false) {
+  const target = JSON.parse(
+    execFileSync(
+      process.execPath,
+      [
+        convex,
+        "run",
+        "--component",
+        "staticHosting",
+        "lib:getUrls",
+        "{}",
+        "--typecheck=disable",
+        "--codegen=disable",
+        ...(push ? ["--push"] : []),
+      ],
+      { env, encoding: "utf8" },
+    ),
+  ) as { cloudUrl: string; siteUrl: string };
+  const api = new URL(target.cloudUrl),
+    site = new URL(target.siteUrl);
+  if (
+    api.origin !== "http://127.0.0.1:3210" ||
+    site.origin !== "http://127.0.0.1:3211"
+  )
+    throw Error(
+      "Staging requires the local Convex dev server on ports 3210 and 3211.",
+    );
+  return site;
+}
+// Only deploy functions after verifying both local endpoints. Changes to
+// dependencies outside convex/ can otherwise lag behind the static files.
+confirmTarget();
+const site = confirmTarget(true);
 console.log("Local staging destination verified", site.origin);
 execFileSync(process.execPath, [hosting, "upload", "--build"], {
   env,

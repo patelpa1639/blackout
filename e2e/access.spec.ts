@@ -452,3 +452,19 @@ test("both rehearsal screens have keyboard controls and readable labels", async 
     .press("Enter");
   await expect(page).toHaveURL(/#host$/);
 });
+
+test("the film has a readable transcript and keyboard choices", async ({
+  page,
+}) => {
+  for (const width of [1366, 390]) {
+    await page.setViewportSize({ width, height: 820 });
+    await page.goto("./#film");
+    await expect(page.locator(".cinema-hit")).toBeVisible();
+    await audit(page, "Video cover");
+    await page.locator(".cinema-more summary").press("Enter");
+    await audit(page, "Question transcript");
+    await page.locator(".cinema-switch").press("Enter");
+    await page.locator(".cinema-more summary").press("Enter");
+    await audit(page, "Demo and transcript");
+  }
+});

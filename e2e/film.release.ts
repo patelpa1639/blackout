@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
-import { existsSync, statSync } from "node:fs";
+import { statSync } from "node:fs";
 import { movies } from "../hosting/film";
 
-for (const movie of movies.filter((p) => existsSync("public" + p))) {
+for (const movie of movies) {
   test(
     "a gallery player can seek directly in " + movie,
     async ({ baseURL, page, request }) => {
@@ -23,12 +23,10 @@ for (const movie of movies.filter((p) => existsSync("public" + p))) {
         el.canPlayType('video/mp4; codecs="avc1.640028, mp4a.40.2"'),
       );
       if (!codec) {
-        test
-          .info()
-          .annotations.push({
-            type: "codec",
-            description: "Probe only. This browser has no H.264/AAC decoder.",
-          });
+        test.info().annotations.push({
+          type: "codec",
+          description: "Probe only. This browser has no H.264/AAC decoder.",
+        });
         return;
       }
       await player.evaluate((el: HTMLVideoElement, src) => {

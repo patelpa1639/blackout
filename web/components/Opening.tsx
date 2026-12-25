@@ -27,26 +27,7 @@ export function Opening({ seed, online }: { seed: number; online: boolean }) {
       <div className="opening-play">
         <h2>A $12.99 payment froze.</h2>
         <p>No receipt. What do you do?</p>
-        <div
-          className="opening-choices"
-          role="group"
-          aria-label="Make your first call"
-        >
-          {choices.map((n) => (
-            <button
-              type="button"
-              key={n}
-              aria-keyshortcuts={letter[n]}
-              onClick={(e) => {
-                if (!repeatedTap(e, "answer")) openCall(seed, n);
-              }}
-            >
-              <kbd aria-hidden="true">{letter[n]}</kbd>
-              {calls[0].fixes[n].name}
-              <ChevronRight />
-            </button>
-          ))}
-        </div>
+        <OpeningChoices seed={seed} />
         <p className="opening-hint">
           <Lightbulb />
           Pick now. You can switch after one clue.
@@ -69,5 +50,30 @@ export function Opening({ seed, online }: { seed: number; online: boolean }) {
         </div>
       </div>
     </main>
+  );
+}
+
+export function OpeningChoices({ seed }: { seed: number }) {
+  return (
+    <div
+      className="opening-choices"
+      role="group"
+      aria-label="Make your first call"
+    >
+      {choices.map((n) => (
+        <button
+          type="button"
+          key={n}
+          aria-keyshortcuts={letter[n]}
+          onClick={(e) => {
+            if (!repeatedTap(e, "answer")) openCall(seed, n);
+          }}
+        >
+          <kbd aria-hidden="true">{letter[n]}</kbd>
+          {calls[0].fixes[n].name}
+          <ChevronRight />
+        </button>
+      ))}
+    </div>
   );
 }

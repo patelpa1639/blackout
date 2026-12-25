@@ -4,6 +4,7 @@ export const movies = [
   "/film/fault.mp4",
   "/film/answer.mp4",
   "/film/blackout.mp4",
+  "/film/pay.mp4",
 ] as const;
 type Asset = { storageUrl?: string; etag?: string };
 type Lookup = (path: string) => Promise<Asset | null>;
@@ -100,7 +101,7 @@ export async function serveFilm(
     )
       return new Response(data.body, { status: 206, headers });
     if (data.status === 200 && data.body) {
-      // Some storage adapters ignore Range. Only the three packaged
+      // Some storage adapters ignore Range. Only the packaged
       // videos can enter this path, all below the upload limit.
       const full = await data.blob();
       if (full.size === size)

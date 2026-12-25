@@ -73,6 +73,13 @@ for (const clip of clips) {
   const name = "sound/" + clip + ".mp3";
   files[name] = data("audio/mpeg", await readFile("public/" + name));
 }
+// The first choice is playable offline. Never embed the full walkthrough.
+for (const [name, type] of [
+  ["film/pay.mp4", "video/mp4"],
+  ["film/pay.jpg", "image/jpeg"],
+]) {
+  files[name] = data(type, await readFile("public/" + name));
+}
 const icon = data("image/png", await readFile("public/icon-180.png"));
 function documentHtml(clip?: Awaited<ReturnType<typeof playableClip>>) {
   const script = clip?.script ?? js;

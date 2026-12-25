@@ -48,6 +48,7 @@ import {
   createPuzzle,
   openLesson,
   openCall,
+  showFilm,
   openVote,
   allModes,
   leave,
@@ -75,6 +76,7 @@ import { finished, timeline, type Shift, type Mode } from "../game/engine";
 import { clock } from "./format";
 import { Home } from "./components/Home";
 import { Opening } from "./components/Opening";
+import { Film } from "./components/Film";
 import {
   Inspector,
   Outcome,
@@ -179,6 +181,7 @@ function App() {
     !loading &&
     !draft &&
     !session.lesson &&
+    !session.film &&
     !session.wall &&
     !session.call &&
     !session.vote;
@@ -406,6 +409,7 @@ function App() {
     function key(e: KeyboardEvent) {
       if (
         session.lesson ||
+        session.film ||
         session.call ||
         session.vote ||
         session.wall ||
@@ -511,6 +515,16 @@ function App() {
   };
   if (session.vote) {
     return <VoteRoom route={session.vote} controls={callControls} />;
+  }
+  if (session.film) {
+    return (
+      <Film
+        key={session.film}
+        mode={session.film}
+        online={network && sharedAvailable}
+        shortcuts={shortcuts}
+      />
+    );
   }
   if (session.call) {
     return (
@@ -930,7 +944,14 @@ function App() {
             />
           )}
           {dialog === "help" && opening && (
-            <CallHelp close={close} live={false} />
+            <CallHelp
+              close={close}
+              live={false}
+              trailer={() => {
+                clean();
+                showFilm();
+              }}
+            />
           )}
           {dialog === "help" && !opening && (
             <Help

@@ -333,3 +333,40 @@ test("Make the call and the opposite shipment work entirely in the offline file"
   }
   expect(observed).toEqual([]);
 });
+
+test("the short payment film travels in the offline game without the walkthrough", async ({
+  page,
+}) => {
+  const observed = await disconnected(page);
+  await page.evaluate(() => (location.hash = "#film"));
+  await expect(page.locator(".cinema-hit")).toBeVisible();
+  await expect(page.locator(".cinema-switch")).toHaveCount(0);
+  const video = page.locator(".cinema-frame video");
+  const supported = await video.evaluate((el: HTMLVideoElement) => {
+    el.muted = true;
+    return !!el.canPlayType('video/mp4; codecs="avc1.640028, mp4a.40.2"');
+  });
+  await page.locator(".cinema-hit").click();
+  if (supported) {
+    await expect
+      .poll(() =>
+        video.evaluate((e: HTMLVideoElement) => Math.round(e.duration * 30)),
+      )
+      .toBe(191);
+    await video.evaluate((el: HTMLVideoElement) => {
+      el.currentTime = el.duration - 0.15;
+    });
+    await expect(page.locator(".cinema-info")).toContainText("Your turn");
+  }
+  await press(page, "Charge again");
+  await expect(page.locator(".call-clue")).toContainText(
+    "One $12.99 charge posted",
+  );
+  await page.reload();
+  await expect(page.locator(".call-clue")).toContainText(
+    "One $12.99 charge posted",
+  );
+  await page.keyboard.press("a");
+  await expect(page.locator(".call-headline")).toHaveText("Paid just once.");
+  expect(observed).toEqual([]);
+});

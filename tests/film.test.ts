@@ -1,3 +1,4 @@
+import { readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { movies, serveFilm } from "../hosting/film";
@@ -132,4 +133,33 @@ test("the film route leaves unrelated assets to the static site and never forwar
           }),
   );
   assert.equal(bad.status, 502);
+});
+
+test("all gallery films can start before download completes and the intro contains no solution", () => {
+  const folder = "public/film/";
+  const captions = (name: string) =>
+    readFileSync(folder + name + ".vtt", "utf8").trim();
+  assert.deepEqual(
+    readdirSync(folder)
+      .filter((f) => f.endsWith(".mp4"))
+      .map((f) => "/film/" + f)
+      .sort(),
+    [...movies].sort(),
+  );
+  for (const path of movies) {
+    const file = readFileSync("public" + path);
+    assert.equal(file.toString("ascii", 4, 8), "ftyp");
+    const index = file.indexOf("moov");
+    assert.ok(
+      index > 0 && index < file.indexOf("mdat"),
+      "Fast start is missing on " + path,
+    );
+    assert.ok(file.length < 10_000_000);
+  }
+  const parts = captions("blackout").split(/\n\s*\n/);
+  assert.equal(parts[0], "WEBVTT");
+  assert.equal(parts.length - 1, 37);
+  assert.equal(captions("pay"), parts.slice(0, 4).join("\n\n"));
+  assert.equal(parts[3].split("\n").pop(), "Would you charge them again?");
+  assert.ok(readFileSync(folder + "pay.mp4").length < 750_000);
 });

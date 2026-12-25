@@ -13,6 +13,7 @@ import {
   Check,
   ChevronRight,
   CircleHelp,
+  CirclePlay,
   FileCheck2,
   Maximize,
   MessagesSquare,
@@ -61,9 +62,11 @@ const landmarks = [ReceiptText, Package, Ship];
 export function CallHelp({
   close,
   live,
+  trailer,
 }: {
   close: () => void;
   live: boolean;
+  trailer?: () => void;
 }) {
   return (
     <Modal
@@ -123,6 +126,11 @@ export function CallHelp({
       <button className="primary full" onClick={close}>
         Got it <ArrowRight />
       </button>
+      {trailer && (
+        <button className="secondary full" onClick={trailer}>
+          <CirclePlay /> Play the six-second intro
+        </button>
+      )}
     </Modal>
   );
 }
