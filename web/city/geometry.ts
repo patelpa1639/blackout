@@ -1,7 +1,10 @@
 import {
+  BufferAttribute,
   BufferGeometry,
   Float32BufferAttribute,
   Group,
+  InterleavedBuffer,
+  InterleavedBufferAttribute,
   Mesh,
   Points,
   type ShaderMaterial,
@@ -24,19 +27,39 @@ export const metal = 0,
   accent = 6;
 export type Materials = { buildings: ShaderMaterial; lights: ShaderMaterial };
 
+// xyz, RGB, material / district / seed, local facade UV.
+const stride = 11;
+function triangles(faces: number) {
+  // WebGL reserves the highest 16-bit value for primitive restart.
+  return faces * 4 >= 65536
+    ? new Uint32Array(faces * 6)
+    : new Uint16Array(faces * 6);
+}
+
 // Static architecture is batched into one indexed mesh. Local facade coordinates
 // let the fragment shader draw lit offices without a mesh per window.
 export class Batch {
-  private pos: number[] = [];
-  private tint: number[] = [];
-  private code: number[] = [];
-  private uv: number[] = [];
-  private indices: number[] = [];
+  private vertices: Float32Array;
+  private indices: Uint16Array | Uint32Array;
+  private faces = 0;
   private lightPos: number[] = [];
   private lamps: number[] = [];
   private specs: number[] = [];
   zone = -1;
   seed = 0;
+  constructor(reserve = 64) {
+    this.vertices = new Float32Array(reserve * 4 * stride);
+    this.indices = triangles(reserve);
+  }
+  private grow() {
+    const capacity = Math.max(1, this.faces * 2);
+    const vertices = new Float32Array(capacity * 4 * stride);
+    vertices.set(this.vertices);
+    this.vertices = vertices;
+    const indices = triangles(capacity);
+    indices.set(this.indices);
+    this.indices = indices;
+  }
   quad(
     a: Point,
     b: Point,
@@ -48,15 +71,34 @@ export class Batch {
     w = 1,
     h = 1,
   ) {
-    const start = this.pos.length / 3;
-    this.pos.push(...a, ...b, ...c, ...d);
+    const start = this.faces * 4;
+    const offset = this.faces * 6;
+    if (offset === this.indices.length) this.grow();
+    const buffer = this.vertices;
     const color = rgb(hex, shade);
     for (let i = 0; i < 4; i++) {
-      this.tint.push(...color);
-      this.code.push(kind, this.zone, this.seed);
+      const p = i === 0 ? a : i === 1 ? b : i === 2 ? c : d;
+      const at = (start + i) * stride;
+      buffer[at] = p[0];
+      buffer[at + 1] = p[1];
+      buffer[at + 2] = p[2];
+      buffer[at + 3] = color[0];
+      buffer[at + 4] = color[1];
+      buffer[at + 5] = color[2];
+      buffer[at + 6] = kind;
+      buffer[at + 7] = this.zone;
+      buffer[at + 8] = this.seed;
+      buffer[at + 9] = i === 1 || i === 2 ? w : 0;
+      buffer[at + 10] = i >= 2 ? h : 0;
     }
-    this.uv.push(0, 0, w, 0, w, h, 0, h);
-    this.indices.push(start, start + 1, start + 2, start, start + 2, start + 3);
+    const index = this.indices;
+    index[offset] = start;
+    index[offset + 1] = start + 1;
+    index[offset + 2] = start + 2;
+    index[offset + 3] = start;
+    index[offset + 4] = start + 2;
+    index[offset + 5] = start + 3;
+    this.faces++;
   }
   box(
     x: number,
@@ -281,13 +323,24 @@ export class Batch {
   }
   mount(material: Materials) {
     const group = new Group();
-    if (this.pos.length) {
+    if (this.faces) {
       const geo = new BufferGeometry();
-      geo.setAttribute("position", new Float32BufferAttribute(this.pos, 3));
-      geo.setAttribute("ink", new Float32BufferAttribute(this.tint, 3));
-      geo.setAttribute("code", new Float32BufferAttribute(this.code, 3));
-      geo.setAttribute("uv", new Float32BufferAttribute(this.uv, 2));
-      geo.setIndex(this.indices);
+      // Retain only typed views of the populated region. The GPU receives a
+      // single interleaved vertex buffer with no temporary copies per field.
+      const vertices = new InterleavedBuffer(
+        this.vertices.subarray(0, this.faces * 4 * stride),
+        stride,
+      );
+      geo.setAttribute(
+        "position",
+        new InterleavedBufferAttribute(vertices, 3, 0),
+      );
+      geo.setAttribute("ink", new InterleavedBufferAttribute(vertices, 3, 3));
+      geo.setAttribute("code", new InterleavedBufferAttribute(vertices, 3, 6));
+      geo.setAttribute("uv", new InterleavedBufferAttribute(vertices, 2, 9));
+      geo.setIndex(
+        new BufferAttribute(this.indices.subarray(0, this.faces * 6), 1),
+      );
       const mesh = new Mesh(geo, material.buildings);
       mesh.frustumCulled = false;
       group.add(mesh);

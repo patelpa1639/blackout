@@ -87,7 +87,9 @@ export function createScene(
   const ocean = waterMaterial(u);
   const water = new Mesh(new PlaneGeometry(1800, 1800), ocean);
   water.rotation.x = -Math.PI / 2;
-  const built = new Batch();
+  // The island and its surroundings currently have about 19,000 faces.
+  // Small moving objects keep the default allocation.
+  const built = new Batch(20_000);
   cityBlocks(built);
   backdrop(built);
   const fair = wheel(materials);
