@@ -4,24 +4,27 @@ import { finished, type Shift } from "../game/engine";
 // Storage can be disabled in private embedded browsers. Retain an in-memory
 // game even when persistence is unavailable.
 const memory = new Map<string, string>();
+const unsaved = new Set<string>();
 const prefix = "blackout:v2:";
 export function read(name: string, session = false): string | null {
+  const key = (session ? "tab:" : "device:") + name;
+  const cached = memory.get(key) ?? null;
+  if (unsaved.has(key)) return cached;
   try {
-    return (
-      (session ? sessionStorage : localStorage).getItem(prefix + name) ??
-      memory.get(name) ??
-      null
-    );
+    return (session ? sessionStorage : localStorage).getItem(prefix + name);
   } catch {
-    return memory.get(name) ?? null;
+    return cached;
   }
 }
 export function write(name: string, value: string, session = false) {
-  memory.set(name, value);
+  const key = (session ? "tab:" : "device:") + name;
+  memory.set(key, value);
   try {
     (session ? sessionStorage : localStorage).setItem(prefix + name, value);
+    unsaved.delete(key);
   } catch {
-    /* Storage disabled. */
+    // Quota can run out even when the old value is still readable.
+    unsaved.add(key);
   }
 }
 export function sessionKey() {

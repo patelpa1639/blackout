@@ -9,7 +9,6 @@ import {
   type District,
   type Scenario,
   isIncident,
-  isScenario,
   limitMs,
 } from "../game/catalog";
 import {
@@ -34,6 +33,13 @@ import {
 } from "../game/blackouts";
 import { challenge, echo, type Race } from "../game/recording";
 import { read, write, recordBest, sessionKey } from "./storage";
+import {
+  loadSolo,
+  parentHash,
+  restoreParent,
+  saveParent,
+  soloHash,
+} from "./solo";
 // Once the landing page is interactive, starting a solo incident must not
 // need another connection or an installed offline copy.
 import { check } from "../lab/check";
@@ -284,10 +290,10 @@ function updateSolo(state: Shift) {
   onState(state);
 }
 function startSolo(state: Shift, e: number) {
-  address("#solo" + (view.race ? "?echo" : ""));
+  address(soloHash(view.race?.name === "Echo"));
   emit({
     source: "solo",
-    previous: state.rewind ? read("from:solo", true) : null,
+    previous: state.rewind ? parentHash() : null,
     roster: [{ seat: 0, focus: null, at: Date.now() }],
   });
   updateSolo(expire(state, Date.now()));
@@ -311,8 +317,7 @@ export async function practiceFrom(index: number) {
   if (source === "solo") {
     const copy = rewind(state, index, Date.now());
     if (!copy) return false;
-    write("from:solo", originalHash, true);
-    write("before-rewind", JSON.stringify(state), true);
+    saveParent(state, view.race?.name === "Echo");
     const e = reset();
     startSolo(copy, e);
     return true;
@@ -333,12 +338,7 @@ export async function practiceFrom(index: number) {
 export function previousResults() {
   const { previous, state, source } = view;
   if (!previous || !state?.rewind || !finished(state)) return;
-  if (source === "solo") {
-    const saved = read("before-rewind", true);
-    if (!saved) return;
-    write("solo", saved, true);
-    write("from:solo", "", true);
-  }
+  if (source === "solo" && !restoreParent()) return;
   address(previous);
   void loadHash();
 }
@@ -423,12 +423,8 @@ async function loadHash() {
   emit({ loading: true });
   try {
     if (kind === "solo") {
-      const state = JSON.parse(read("solo", true) ?? "null") as Shift | null;
-      if (
-        !state ||
-        !isScenario(state.incident) ||
-        !Array.isArray(state.turns)
-      ) {
+      const state = loadSolo();
+      if (!state) {
         leave();
         return;
       }
