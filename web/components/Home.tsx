@@ -15,12 +15,18 @@ import {
   Layers,
   Bot,
   CalendarDays,
+  CirclePlay,
   Trophy,
 } from "lucide-react";
 import { briefs, incidentIds } from "../../game/catalog";
 import type { Shift } from "../../game/engine";
 import { Wordmark } from "./Common";
-import { createPuzzle, openDaily, sharedAvailable } from "../session";
+import {
+  createPuzzle,
+  openDaily,
+  openLesson,
+  sharedAvailable,
+} from "../session";
 import { personalBest } from "../storage";
 import { boardDate, raceTime, short } from "../format";
 export function Home({
@@ -150,7 +156,7 @@ export function Home({
           </div>
         )}
       </div>
-      {(portable || daily || bests.length > 0) && !challenge && !puzzle && (
+      {!challenge && !puzzle && (
         <div className="record">
           {portable && (
             <select
@@ -181,10 +187,18 @@ export function Home({
               <CalendarDays /> Daily outage
             </button>
           )}
-          {bests.length > 0 && (
+          {bests.length > 0 ? (
             <button onClick={onChoose}>
               <Trophy />
               {bests.length} of 6 restored
+            </button>
+          ) : (
+            <button
+              className="guide-demo"
+              onClick={() => openLesson()}
+              title="Follow one order and take over the repair at any step"
+            >
+              <CirclePlay /> Guided demo
             </button>
           )}
         </div>

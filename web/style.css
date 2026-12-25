@@ -714,6 +714,12 @@ small {
     sans-serif;
   color: var(--aqua);
 }
+.record button.guide-demo {
+  font-family: "Inter Variable", sans-serif;
+  font-size: clamp(12px, 3.5vw, 14px);
+  font-weight: 600;
+  color: #dbe7f4;
+}
 .record button:hover {
   color: white;
 }
@@ -2667,6 +2673,7 @@ details p.fine {
     gap: 10px;
   }
   .record button,
+  .record button.guide-demo,
   .record button.daily {
     font-size: 11px;
     gap: 4px;

@@ -68,7 +68,8 @@ test("the guide supports inspection, an offline handoff and returning to the sam
     );
     await expect(button(page, "Race Echo")).toBeVisible();
     await press(page, "Blackout, back to menu");
-    await expect(page.locator(".record")).toHaveCount(0);
+    await expect(page.locator(".record")).not.toContainText("of 6 restored");
+    await expect(button(page, "Guided demo")).toBeVisible();
     expect(sockets).toEqual([]);
   } finally {
     await context.setOffline(false);
@@ -151,4 +152,40 @@ test("the guide restores keyboard focus and gives the slider a descriptive value
   await expect(page.getByRole("dialog")).toContainText("saved");
   await page.keyboard.press("Escape");
   await expect(service).toBeFocused();
+});
+
+test("new players can start the guide from home and switch examples without carrying over a decision", async ({
+  page,
+  context,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("./");
+  await context.setOffline(true);
+  try {
+    await press(page, "Guided demo");
+    await expect(page).toHaveURL(/#demo\/replica$/);
+    await press(page, "Next step");
+    await expect(page.locator(".lesson-note h2")).toHaveText("Inspect Cache");
+    await page.evaluate(() => (location.hash = "#demo/north?step=2"));
+    await expect(page.locator(".lesson-note")).toContainText("30 seconds");
+    await page.evaluate(() => (location.hash = "#demo/checkout?step=0"));
+    await expect(page.locator(".lesson-card h1")).toHaveText("Checkout crash");
+    await expect(page.locator(".lesson-note h2")).toHaveText(
+      "A customer gets stuck",
+    );
+    await press(page, "Blackout, back to menu");
+    await press(page, "Start incident");
+    await page.locator("[data-node=payments]").click();
+    await page.locator(".repair").click();
+    await expect(page.locator(".win")).toBeVisible();
+    await press(page, "Blackout, back to menu");
+    await expect(page.locator(".record")).toContainText("1 of 6 restored");
+    await press(page, "How to play");
+    await press(page, "Watch a guided drill");
+    await expect(page.locator(".lesson-card h1")).toHaveText("Afterimage");
+    expect(errors).toEqual([]);
+  } finally {
+    await context.setOffline(false);
+  }
 });

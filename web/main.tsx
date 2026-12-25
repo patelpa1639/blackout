@@ -441,6 +441,7 @@ function App() {
     const { incident } = session.lesson.state;
     return (
       <GuidedDrill
+        key={incident + "-" + session.lesson.step}
         lesson={session.lesson}
         display={display}
         motion={motion}
