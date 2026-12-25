@@ -6,14 +6,14 @@ const fake = "https://port-meridian.test";
 
 // Mirror only the local static build to a reserved, intercepted origin.
 // No request (including the room identifier) should leave the process.
-async function mirror(page: Page, baseURL: string | undefined) {
+async function mirror(page: Page, baseURL: string | undefined, origin = fake) {
   if (!baseURL) throw Error("Expected the local staged test URL.");
   const outside: string[] = [];
   await page.route("**/*", async (route) => {
     const url = new URL(route.request().url());
     if (url.protocol === "blob:" || url.protocol === "data:")
       return route.continue();
-    if (url.origin !== fake) {
+    if (url.origin !== origin) {
       outside.push(url.origin);
       await route.abort();
       return;
@@ -113,10 +113,13 @@ test("an order card scans into a fresh copy, even in the tab that generated it",
   page,
   baseURL,
 }) => {
-  const outside = await mirror(page, baseURL);
+  // Use a longer hostname as a cloud deployment would. This fits more
+  // cells into the printed square than the short links in the other tests.
+  const site = "https://port-meridian-staging-17.test";
+  const outside = await mirror(page, baseURL, site);
   const control = (name: string) =>
     page.getByRole("button", { name, exact: true });
-  await page.goto(fake + "/?ref=private#call/lantern");
+  await page.goto(site + "/?ref=private#call/lantern");
   for (const n of ["b", "a", "a"]) {
     await expect(page.locator(".call-stage")).toHaveAttribute(
       "data-phase",
@@ -132,30 +135,34 @@ test("an order card scans into a fresh copy, even in the tab that generated it",
   await expect(image).toHaveAttribute("alt", /I beat Echo/);
   const qr = page.getByRole("checkbox", { name: "Add a playable QR code" });
   await expect(qr).not.toBeChecked();
-  async function scan() {
+  async function scan(width = 540) {
+    const height = width * 1.25;
     const promised = page.waitForEvent("download");
     await page.getByRole("link", { name: "Save scorecard" }).click();
     const bytes = await readFile((await (await promised).path())!);
-    const pixels = await page.evaluate(async (value) => {
-      const img = new Image();
-      img.src = "data:image/png;base64," + value;
-      await img.decode();
-      if (img.naturalWidth !== 1080 || img.naturalHeight !== 1350)
-        throw Error("Wrong portrait dimensions.");
-      const canvas = document.createElement("canvas");
-      canvas.width = 540;
-      canvas.height = 675;
-      const ctx = canvas.getContext("2d")!;
-      ctx.drawImage(img, 0, 0, 540, 675);
-      return Array.from(ctx.getImageData(0, 0, 540, 675).data);
-    }, bytes.toString("base64"));
-    return jsQR(Uint8ClampedArray.from(pixels), 540, 675)?.data;
+    const pixels = await page.evaluate(
+      async ({ value, width, height }) => {
+        const img = new Image();
+        img.src = "data:image/png;base64," + value;
+        await img.decode();
+        if (img.naturalWidth !== 1080 || img.naturalHeight !== 1350)
+          throw Error("Wrong portrait dimensions.");
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d")!;
+        ctx.drawImage(img, 0, 0, width, height);
+        return Array.from(ctx.getImageData(0, 0, width, height).data);
+      },
+      { value: bytes.toString("base64"), width, height },
+    );
+    return jsQR(Uint8ClampedArray.from(pixels), width, height)?.data;
   }
   expect(await scan()).toBeUndefined();
   await qr.check();
   await expect(image).toHaveAttribute("alt", /Scan/);
   const secretFree = await scan();
-  expect(secretFree).toBe(fake + "/#try/lantern");
+  expect(secretFree).toBe(site + "/#try/lantern");
   await control("Close dialog").click();
   await control("Play the flip side").click();
   for (const n of ["a", "b", "b"]) {
@@ -176,20 +183,24 @@ test("an order card scans into a fresh copy, even in the tab that generated it",
   );
   await qr.check();
   await expect(image).toHaveAttribute("alt", /Scan to start the first order/);
-  expect(await scan()).toBe(secretFree);
+  for (const width of [540, 432, 360])
+    expect(await scan(width), `Card width ${width}`).toBe(secretFree);
   await control("This order").click();
   await expect(qr).not.toBeChecked();
   await expect(image).toHaveAttribute("alt", /I tied Echo.*Player 3 of 3/);
   await qr.check();
   await expect(image).toHaveAttribute("alt", /Scan/);
-  expect(await scan()).toBe(fake + "/#try/beacon");
+  for (const width of [540, 432, 360])
+    expect(await scan(width), `Card width ${width}`).toBe(
+      site + "/#try/beacon",
+    );
   await control("Close dialog").click();
   await page.goto(secretFree!);
   await expect(page.locator(".call-stage")).toHaveAttribute(
     "data-phase",
     "first",
   );
-  await expect(page).toHaveURL(fake + "/#call/lantern");
+  await expect(page).toHaveURL(site + "/#call/lantern");
   await expect(
     page.locator(".call-choice.prior,.call-ticket,.call-clue,.call-score"),
   ).toHaveCount(0);

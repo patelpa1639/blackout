@@ -26,7 +26,7 @@ import { callLink, localServer } from "../session";
 import { portable } from "../assets";
 import { onLoopback } from "../deployment";
 import { orderTarget } from "../cardTarget";
-import { printSlip } from "./slip";
+import { printSlip, slipCodeSize } from "./slip";
 import { Verify } from "./Verify";
 import "./recap.css";
 
@@ -128,7 +128,7 @@ function ResultCard({ data, pair }: ExportData) {
                 <QRCodeCanvas
                   ref={code}
                   value={publicLink}
-                  size={444}
+                  size={slipCodeSize * 2}
                   level="M"
                   marginSize={4}
                 />

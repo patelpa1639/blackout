@@ -2,6 +2,10 @@ import { slipTitle, type MatchSlip, type Slip } from "../../game/recap";
 import { ticket } from "../../game/calls";
 import { artwork } from "../scorecard";
 
+// A typical deployment link has 33 modules plus four quiet modules on
+// each edge. At six pixels per module the grid stays sharp when shared.
+export const slipCodeSize = 41 * 6;
+
 const ink = "#060d19",
   dark = "#111b23",
   paper = "#faf6e9",
@@ -187,12 +191,12 @@ export async function printSlip(s: Slip | MatchSlip, qr?: HTMLCanvasElement) {
   });
   if (qr) {
     g.imageSmoothingEnabled = false;
-    g.drawImage(qr, 738, 890, 222, 222);
+    g.drawImage(qr, 720, 878, slipCodeSize, slipCodeSize);
     g.imageSmoothingEnabled = true;
     label(
       pair ? "PLAY BOTH" : "PLAY THIS ORDER",
-      850,
-      1134,
+      843,
+      1144,
       "500 19px " + mono,
       dark,
       1,
