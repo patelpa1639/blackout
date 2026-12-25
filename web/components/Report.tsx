@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { QRCodeCanvas } from "qrcode.react";
 import {
   Activity,
   CheckCircle2,
@@ -18,6 +19,8 @@ import {
 import { short, money } from "../format";
 import { icons } from "../icons";
 import { scorecard } from "../scorecard";
+import { cardTarget } from "../cardTarget";
+import { portable } from "../assets";
 import { Modal } from "./Common";
 import "./report.css";
 
@@ -63,6 +66,12 @@ export default function Report({
   const [view, setView] = useState<"findings" | "card">("findings");
   const [documentUrl, setDocument] = useState("");
   const [image, setImage] = useState<string | null>(null);
+  const [includeCode, setIncludeCode] = useState(false);
+  const code = useRef<HTMLCanvasElement>(null);
+  const target = portable
+    ? null
+    : cardTarget(location.origin, state.incident, state.rewind?.lesson);
+  const guide = target?.guide ?? false;
   const file = "blackout-" + r.incident;
   useEffect(() => {
     const url = URL.createObjectURL(
@@ -76,7 +85,11 @@ export default function Report({
     let live = true,
       url = "";
     setImage(null);
-    scorecard(r, race)
+    scorecard(
+      r,
+      race,
+      includeCode && code.current ? { canvas: code.current, guide } : undefined,
+    )
       .then((blob) => {
         if (!live) return;
         url = URL.createObjectURL(blob);
@@ -89,7 +102,7 @@ export default function Report({
       live = false;
       if (url) URL.revokeObjectURL(url);
     };
-  }, [view, r, race]);
+  }, [view, r, race, includeCode, guide]);
   return (
     <Modal
       title="Incident report"
@@ -221,13 +234,46 @@ export default function Report({
         </div>
       ) : (
         <div className="scorecard">
+          {target && (
+            <div className="card-link">
+              <label>
+                <input
+                  type="checkbox"
+                  checked={includeCode}
+                  onChange={(e) => setIncludeCode(e.target.checked)}
+                />
+                Add a playable QR code
+              </label>
+              <a href={target.url} target="_blank" rel="noopener noreferrer">
+                {guide ? "Preview this step" : "Preview a fresh start"}
+              </a>
+              {includeCode && (
+                <div hidden>
+                  <QRCodeCanvas
+                    ref={code}
+                    value={target.url}
+                    size={404}
+                    level="M"
+                    marginSize={4}
+                  />
+                </div>
+              )}
+            </div>
+          )}
           {image ? (
             <>
               <img
                 width={1600}
                 height={900}
                 src={image}
-                alt={scoreDescription(r)}
+                alt={
+                  scoreDescription(r) +
+                  (includeCode
+                    ? guide
+                      ? " Scan to try this step."
+                      : " Scan to play the incident."
+                    : "")
+                }
               />
               <a className="primary full" href={image} download={file + ".png"}>
                 <Download />

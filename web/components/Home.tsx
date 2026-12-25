@@ -18,7 +18,7 @@ import {
   CirclePlay,
   Trophy,
 } from "lucide-react";
-import { briefs, incidentIds } from "../../game/catalog";
+import { briefs, incidentIds, type Incident } from "../../game/catalog";
 import type { Shift } from "../../game/engine";
 import { Wordmark } from "./Common";
 import {
@@ -31,6 +31,7 @@ import { personalBest } from "../storage";
 import { boardDate, raceTime, short } from "../format";
 export function Home({
   challenge,
+  campaign,
   puzzle,
   board,
   onBoard,
@@ -40,6 +41,7 @@ export function Home({
   onExit,
 }: {
   challenge: Shift | null;
+  campaign: Incident | null;
   puzzle: Blackout | null;
   board: Board | null;
   onBoard: () => void;
@@ -52,6 +54,7 @@ export function Home({
   const leader = board?.best[0];
   const bests = incidentIds.filter((id) => personalBest(id));
   const daily = sharedAvailable && connected;
+  const standard = !puzzle && !challenge && !campaign;
   return (
     <main className="landing" aria-label="Blackout">
       <div className="intro">
@@ -65,7 +68,9 @@ export function Home({
                 : "Crew challenge"
               : challenge
                 ? "Incoming challenge"
-                : "Incident response game"}
+                : campaign
+                  ? "Shared incident"
+                  : "Incident response game"}
         </div>
         <h1>
           <Wordmark large />
@@ -91,6 +96,12 @@ export function Home({
             {briefs[challenge.incident].title}.<br />
             Same city. Your decisions.
           </p>
+        ) : campaign ? (
+          <p>
+            <b>{briefs[campaign].title}</b>
+            <br />
+            {briefs[campaign].alert}
+          </p>
         ) : (
           <p>
             When orders stop, the city goes dark.
@@ -113,7 +124,7 @@ export function Home({
                 ? "1–4 players"
                 : "Solo"}
           </span>
-          {!challenge && !puzzle && (
+          {standard && (
             <>
               <i />
               <span>
@@ -139,7 +150,7 @@ export function Home({
             </button>
             <button onClick={onExit}>Back to menu</button>
           </div>
-        ) : challenge ? (
+        ) : challenge || campaign ? (
           <button className="soft" onClick={onExit}>
             Back to menu
           </button>
@@ -156,7 +167,7 @@ export function Home({
           </div>
         )}
       </div>
-      {!challenge && !puzzle && (
+      {standard && (
         <div className="record">
           {portable && (
             <select

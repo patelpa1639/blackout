@@ -13,8 +13,12 @@ const mono = '"IBM Plex Mono",monospace',
   display = "Anton,Impact,sans-serif";
 
 // A public, spoiler-free graphic. The state and the poster are already on
-// this device. Leave player identifiers, URLs, locations and failures out.
-export async function scorecard(r: IncidentReport, race: Race | null) {
+// this device. The optional code opens only a public puzzle or guide.
+export async function scorecard(
+  r: IncidentReport,
+  race: Race | null,
+  play?: { canvas: HTMLCanvasElement; guide: boolean },
+) {
   const canvas = document.createElement("canvas");
   canvas.width = 1600;
   canvas.height = 900;
@@ -118,8 +122,9 @@ export async function scorecard(r: IncidentReport, race: Race | null) {
         : r.practice
           ? "PRACTICE"
           : "TIMED INCIDENT";
-  label(flavor, 72, 433, "400 21px " + mono, gold, 3);
-  label(r.title, 69, 505, "750 60px " + sans, white, -2, "left", 555);
+  const shift = play ? 40 : 0;
+  label(flavor, 72, 433 - shift, "400 21px " + mono, gold, 3);
+  label(r.title, 69, 505 - shift, "750 60px " + sans, white, -2, "left", 555);
   const big = r.practice ? String(r.fixes) : money(r.won ? r.saved : r.lost);
   label(big, 68, 644, "400 105px " + display, accent, -1);
   label(
@@ -132,6 +137,31 @@ export async function scorecard(r: IncidentReport, race: Race | null) {
     blue,
     2,
   );
+  if (play) {
+    const x = 462,
+      y = 493,
+      side = 202;
+    g.save();
+    g.beginPath();
+    g.roundRect(x - 10, y - 10, side + 20, side + 52, 13);
+    g.fillStyle = ink;
+    g.fill();
+    g.strokeStyle = "#54728b";
+    g.lineWidth = 2;
+    g.stroke();
+    g.imageSmoothingEnabled = false;
+    g.drawImage(play.canvas, x, y, side, side);
+    label(
+      play.guide ? "TAKE OVER" : "PLAY THIS",
+      x + side / 2,
+      y + side + 29,
+      "700 19px " + sans,
+      gold,
+      2.5,
+      "center",
+    );
+    g.restore();
+  }
   rect(68, 748, 1460, 2, "#a9c2e23d");
   function stat(x: number, key: string, value: string, color = white) {
     label(key, x, 799, "400 18px " + mono, blue, 2);

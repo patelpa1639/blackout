@@ -60,3 +60,33 @@ test("the report and spoiler-free scorecard can be saved without sharing a room 
   await press("Close dialog");
   await expect(page.locator(".win")).toBeVisible();
 });
+
+test("a campaign card lets the recipient choose when and how to start", async ({
+  page,
+}) => {
+  const press = (name: string) =>
+    page.getByRole("button", { name, exact: true }).click();
+  await page.goto("./#play/queue");
+  await expect(page.locator(".intro")).toContainText("Stalled parcels");
+  await expect(page.locator(".stats")).toHaveCount(0);
+  await press("Back to menu");
+  await expect(page.locator(".intro")).toContainText("When orders stop");
+  await page.goto("./#play/queue");
+  await press("Play together");
+  await expect(page.locator(".assembly")).toContainText("Stalled parcels");
+  await expect(page.locator(".reading")).toHaveCount(0);
+  await press("Blackout, back to menu");
+  await press("Leave room");
+  await page.goto("./#play/queue");
+  await press("Start incident");
+  await expect(page.locator(".panel h1")).toContainText("Stalled parcels");
+  await page.locator("[data-node=workers]").click();
+  await page.locator(".repair").click();
+  await expect(page.locator(".win")).toContainText("Power restored");
+  await press("Incident report");
+  await press("Scorecard");
+  await expect(page.locator(".scorecard img")).toBeVisible();
+  await expect(
+    page.getByRole("checkbox", { name: "Add a playable QR code" }),
+  ).toHaveCount(0);
+});

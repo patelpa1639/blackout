@@ -1,16 +1,18 @@
-import { expect, test } from "@playwright/test";
+import { readFile } from "node:fs/promises";
+import { expect, test, type Page } from "@playwright/test";
 import jsQR from "jsqr";
+
+const fake = "https://port-meridian.test";
 
 // Mirror only the local static build to a reserved, intercepted origin.
 // No request (including the room identifier) should leave the process.
-test("an external-style invitation scans to the exact playable address with no tracking fields", async ({
-  page,
-  baseURL,
-}) => {
-  const fake = "https://port-meridian.test";
+async function mirror(page: Page, baseURL: string | undefined) {
+  if (!baseURL) throw Error("Expected the local staged test URL.");
   const outside: string[] = [];
   await page.route("**/*", async (route) => {
     const url = new URL(route.request().url());
+    if (url.protocol === "blob:" || url.protocol === "data:")
+      return route.continue();
     if (url.origin !== fake) {
       outside.push(url.origin);
       await route.abort();
@@ -22,6 +24,13 @@ test("an external-style invitation scans to the exact playable address with no t
     });
     await route.fulfill({ response: result });
   });
+  return outside;
+}
+test("an external-style invitation scans to the exact playable address with no tracking fields", async ({
+  page,
+  baseURL,
+}) => {
+  const outside = await mirror(page, baseURL);
   await page.goto(fake + "/?ref=preview#puzzle/willow");
   await page.getByRole("button", { name: "Share link", exact: true }).click();
   const dialog = page.getByRole("dialog");
@@ -46,5 +55,56 @@ test("an external-style invitation scans to the exact playable address with no t
     .getByRole("button", { name: "Start challenge", exact: true })
     .click();
   await expect(page.locator(".pin.unknown")).toHaveCount(5);
+  expect(outside).toEqual([]);
+});
+
+test("only the requested scorecard carries a code and it reopens the same public mistake", async ({
+  page,
+  baseURL,
+}) => {
+  const outside = await mirror(page, baseURL);
+  const control = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  await page.goto(fake + "/?ref=private#demo/north?step=2&tracking=private");
+  await control("Take over here").click();
+  for (const node of ["database", "cache", "workers"]) {
+    await page.locator("[data-node=" + node + "]").click();
+    await page.locator(".repair").click();
+    await expect(page.locator(".reading")).toHaveCount(0);
+  }
+  await control("Incident report").click();
+  await control("Scorecard").click();
+  const checkbox = page.getByRole("checkbox", {
+    name: "Add a playable QR code",
+  });
+  const image = page.locator(".scorecard img");
+  await expect(checkbox).not.toBeChecked();
+  await expect(image).toBeVisible();
+  const first = await image.getAttribute("src");
+  await checkbox.check();
+  await expect(image).not.toHaveAttribute("src", first!);
+  const pending = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Save scorecard" }).click();
+  const file = await pending;
+  const bytes = await readFile((await file.path())!);
+  const pixels = await page.evaluate(async (data) => {
+    const img = new Image();
+    img.src = "data:image/png;base64," + data;
+    await img.decode();
+    const canvas = document.createElement("canvas");
+    // Read the exported file at 40 percent of its original size.
+    canvas.width = 640;
+    canvas.height = 360;
+    const ctx = canvas.getContext("2d")!;
+    ctx.drawImage(img, 0, 0, 640, 360);
+    return Array.from(ctx.getImageData(0, 0, 640, 360).data);
+  }, bytes.toString("base64"));
+  const link = jsQR(Uint8ClampedArray.from(pixels), 640, 360)?.data;
+  expect(link).toBe(fake + "/#demo/north?step=2");
+  await checkbox.uncheck();
+  await expect(image).not.toHaveAttribute("alt", /Scan/);
+  await page.goto(link!);
+  await expect(page.locator(".lesson-note")).toContainText("cost 30 seconds");
+  await expect(control("Play")).toBeVisible();
   expect(outside).toEqual([]);
 });

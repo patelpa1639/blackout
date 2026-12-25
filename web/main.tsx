@@ -127,6 +127,7 @@ function App() {
     error,
     race,
     challengeState,
+    campaign,
     puzzle,
     board,
     boardId,
@@ -282,12 +283,13 @@ function App() {
     if (puzzle)
       play(puzzle, "timed", null, !sharedAvailable, boardId ?? undefined);
     else if (challengeState) play(challengeState.incident, "timed", "friend");
-    else play("checkout");
+    else play(campaign ?? "checkout");
   }
   function together() {
     if (puzzle) play(puzzle, "timed", null, false, boardId ?? undefined, true);
     else if (challengeState)
       play(challengeState.incident, "timed", "friend", false, undefined, true);
+    else if (campaign) play(campaign, "timed", null, false, undefined, true);
     else open("crew");
   }
   function retry() {
@@ -405,7 +407,7 @@ function App() {
         return;
       }
       if (e.key === "Escape") {
-        if (draft || puzzle) menu();
+        if (draft || puzzle || campaign) menu();
         else if (replay !== null) setReplay(null);
         else if (selected) select(null);
         else if (s) ended ? menu() : open("leave");
@@ -567,7 +569,7 @@ function App() {
               <span>Play together</span>
             </button>
           )}
-          {home && !puzzle && !challengeState && (
+          {home && !puzzle && !campaign && !challengeState && (
             <button
               className="guide-link maker-link"
               aria-label="Break the city"
@@ -618,6 +620,7 @@ function App() {
       {home && (
         <Home
           challenge={challengeState}
+          campaign={campaign}
           puzzle={puzzle}
           board={board}
           onBoard={() => open("board")}
@@ -845,7 +848,7 @@ function App() {
             <Help
               close={close}
               guide={
-                home && !puzzle && !challengeState
+                home && !puzzle && !campaign && !challengeState
                   ? () => {
                       clean();
                       openLesson();

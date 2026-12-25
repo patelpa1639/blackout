@@ -193,3 +193,36 @@
     padding-inline: 5px;
   }
 }
+.card-link {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+}
+.card-link label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  min-height: 42px;
+  font-weight: 630;
+}
+.card-link input {
+  accent-color: var(--sun);
+  width: 19px;
+  height: 19px;
+  margin: 0;
+}
+.card-link a {
+  color: var(--aqua);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+}
+.card-link + img {
+  margin-top: 10px;
+}

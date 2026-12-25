@@ -8,6 +8,7 @@ import { api } from "../convex/_generated/api";
 import type { Id } from "../convex/_generated/dataModel";
 import {
   type District,
+  type Incident,
   type Scenario,
   isIncident,
   isScenario,
@@ -71,6 +72,7 @@ type Snapshot = {
   previous: string | null;
   challengeId: RoomId | null;
   challengeState: Shift | null;
+  campaign: Incident | null;
   puzzle: Blackout | null;
   boardId: BoardId | null;
   board: Board | null;
@@ -108,6 +110,7 @@ const empty: Snapshot = {
   previous: null,
   challengeId: null,
   challengeState: null,
+  campaign: null,
   puzzle: null,
   boardId: null,
   board: null,
@@ -549,6 +552,10 @@ async function loadHash() {
     }
     if (kind === "puzzle" && isBlackout(id)) {
       emit({ loading: false, puzzle: id });
+      return;
+    }
+    if (kind === "play" && isIncident(id)) {
+      emit({ loading: false, campaign: id });
       return;
     }
     if (!online())
