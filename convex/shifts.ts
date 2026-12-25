@@ -37,6 +37,13 @@ import {
   type Shift,
 } from "../game/engine";
 import { slotCount, limitMs } from "../game/catalog";
+import {
+  accepting,
+  gathering,
+  groupLimit,
+  groupWaitMs,
+  type BoardId,
+} from "../game/blackouts";
 
 type Room = Id<"shifts">;
 const room = { id: v.id("shifts") };
@@ -129,6 +136,14 @@ export const create = mutation({
       args.waiting,
     ),
 });
+function queued(ctx: QueryCtx, id: BoardId) {
+  return ctx.db
+    .query("shifts")
+    .withIndex("by_board_phase_team", (q) =>
+      q.eq("state.contest.id", id).eq("state.phase", "waiting"),
+    )
+    .take(groupLimit);
+}
 export const compete = mutation({
   args: {
     id: v.id("boards"),
@@ -142,6 +157,40 @@ export const compete = mutation({
     const now = Date.now();
     if (!contest || contest.expires <= now)
       throw new ConvexError("This challenge has expired.");
+    const group = gathering(contest);
+    if (group) {
+      // A retry from the same captain must rejoin their existing room. A
+      // public list never exposes the room handles or the captain keys.
+      for (const shift of await queued(ctx, id)) {
+        const roster = await members(ctx, shift._id);
+        if (roster.some((m) => m.key === key && m.seat === 0))
+          return { id: shift._id, now };
+      }
+      if (!accepting(group, now))
+        throw new ConvexError(
+          "The group is closed. You can race the same times after the start.",
+        );
+      if (contest.expires <= now + groupWaitMs + limitMs)
+        throw new ConvexError("This challenge has expired.");
+      const team = group.count + 1;
+      const startsAt = group.startsAt ?? now + groupWaitMs;
+      const room = await openRoom(
+        ctx,
+        {
+          ...begin(contest.incident, "timed", now),
+          contest: { id, team },
+        },
+        key,
+        true,
+      );
+      await ctx.db.patch("boards", id, { lineup: { count: team, startsAt } });
+      if (group.startsAt === undefined)
+        await ctx.scheduler.runAt(startsAt, internal.shifts.releaseGroup, {
+          id,
+          startsAt,
+        });
+      return room;
+    }
     // A staged crew receives a number only when it actually starts.
     const team = waiting ? 0 : contest.started + 1;
     if (!waiting) await ctx.db.patch("boards", id, { started: team });
@@ -154,6 +203,26 @@ export const compete = mutation({
       key,
       waiting,
     );
+  },
+});
+// Both the organizer's countdown and the automatic start use this transaction.
+// A stale scheduled job must never touch rematches on the same board.
+export const releaseGroup = internalMutation({
+  args: { id: v.id("boards"), startsAt: v.number() },
+  returns: v.null(),
+  handler: async (ctx, { id, startsAt }) => {
+    const board = await ctx.db.get("boards", id);
+    const group = gathering(board);
+    if (!group || group.startsAt !== startsAt) return;
+    const now = Date.now();
+    for (const { _id, state } of await queued(ctx, id)) {
+      await save(ctx, _id, state, launchCrew(state, now));
+      await scheduleTest(ctx, _id, 0);
+    }
+    await ctx.db.patch("boards", id, {
+      started: group.count,
+      startKey: undefined,
+    });
   },
 });
 export const branch = mutation({
@@ -302,6 +371,8 @@ export const launch = mutation({
       const board = await ctx.db.get("boards", state.contest.id);
       if (!board || board.expires <= now)
         throw new ConvexError("This challenge has expired.");
+      if (gathering(board))
+        throw new ConvexError("The race organizer starts all crews together.");
       const team = board.started + 1;
       await ctx.db.patch("boards", board._id, { started: team });
       state.contest = { id: board._id, team };

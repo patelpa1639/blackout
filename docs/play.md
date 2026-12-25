@@ -53,6 +53,17 @@ A refresh in the same browser tab normally restores the seat. Keep that tab and 
 
 ## Host a race
 
+**For a group start**
+
+1. Open **Break the city**. Pick the faults. Enable **Start crews together**. Select **Create group race**.
+2. Keep this tab open to control the countdown. Select **Open live race board** to project the lineup in a second tab.
+3. Send the challenge link to one captain per crew. Each captain selects **Enter race**, then shares the ready room link with teammates. You can also enter a crew in the organizer tab.
+4. Select **Start 5s countdown**. Up to eight crews run their first order together. Each crew’s clock starts when its own result arrives.
+
+The first entry also starts a three-minute timer. If the organizer leaves, the group still starts. Entries close during the final five seconds or when the group fills. After the start, new entrants and rematches can compete on the same board.
+
+**For separate starts**
+
 1. Select **Break the city**. Pick the faults and select **Create challenge**. For the shared daily case, open **Daily outage** and select **Standings**.
 2. Select **Open live race board**. Put that tab on a shared display. On a public deployment, one person per crew can scan the code. For a local demonstration, choose **Play challenge**.
 3. Each crew can start alone or use **Play together** to invite teammates. Crews can wait in their own ready rooms. Each clock starts with that crew’s first completed test.

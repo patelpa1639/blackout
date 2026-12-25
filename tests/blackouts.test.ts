@@ -8,6 +8,11 @@ import {
   healthy,
   rank,
   maxLeaders,
+  accepting,
+  countdownMs,
+  gathering,
+  groupLimit,
+  type Board,
   type Placement,
 } from "../game/blackouts";
 import { districtIds, maxActions, type District } from "../game/catalog";
@@ -25,6 +30,27 @@ import { trialPath } from "../lab/path";
 import { check } from "../lab/check";
 
 const arrangements = new Set<string>();
+test("only the first wave of a group challenge uses a shared countdown", () => {
+  const board: Board = {
+    incident: "cedar",
+    started: 0,
+    restored: 0,
+    best: [],
+    expires: 900_000,
+  };
+  assert.equal(gathering(board), undefined);
+  assert.equal(gathering({ ...board, day: "2026-12-25" }), undefined);
+  assert.equal(gathering(null), undefined);
+  const queued = { ...board, lineup: { count: 0 } };
+  assert(accepting(gathering(queued)!, 2000));
+  const group = { count: groupLimit - 1, startsAt: 10_000 };
+  assert(accepting(group, 10000 - countdownMs - 1));
+  assert(!accepting(group, 10000 - countdownMs));
+  assert(!accepting(group, 10000));
+  assert(!accepting({ ...group, count: groupLimit }, 0));
+  assert.equal(gathering({ ...board, started: 1, lineup: group }), undefined);
+});
+
 test("every custom blackout is distinct and recoverable in exactly the intended number of repairs", async () => {
   for (const code of blackouts) {
     const f = failures(code);

@@ -1,4 +1,6 @@
 import { InviteOptions } from "./Invite";
+import { useState } from "react";
+import { GroupStart, useLineup } from "./GroupStart";
 import { portable } from "../assets";
 import { useOnline } from "../connectivity";
 import {
@@ -22,6 +24,7 @@ import {
   failureOptions,
   failures,
   healthy,
+  groupLimit,
   maxLeaders,
   type Blackout,
   type Board,
@@ -33,7 +36,13 @@ import { echoPace, headStart } from "../../game/recording";
 import type { Report } from "../../lab/check";
 import { icons } from "../icons";
 import { boardDate, raceTime } from "../format";
-import { localServer, puzzleLink, sharedAvailable, wallLink } from "../session";
+import {
+  canStartGroup,
+  localServer,
+  puzzleLink,
+  sharedAvailable,
+  wallLink,
+} from "../session";
 import { CopyButton, Modal } from "./Common";
 
 export function Designer({
@@ -47,9 +56,11 @@ export function Designer({
   preview?: Report;
   toggle: (node: District) => void;
   set: (draft: Failures) => void;
-  finish: (id: Blackout) => void;
+  finish: (id: Blackout, group: boolean) => void;
 }) {
   const connected = useOnline();
+  const [group, setGroup] = useState(false);
+  const available = sharedAvailable && connected;
   const code = design(draft);
   const count = Object.values(draft).filter(Boolean).length;
   const failed = preview?.hops.at(-1);
@@ -62,8 +73,8 @@ export function Designer({
       <h1>Break the city</h1>
       <p>
         {portable
-          ? "Choose faults for a friend to find. Share the outage name to play the same case offline."
-          : "Pick faults for another crew to find. They’ll see the symptoms until they inspect each service."}
+          ? "Choose faults. Share the outage name to play the same case offline."
+          : "Pick faults for another crew to find."}
       </p>
       <div className="circuit-list" role="group" aria-label="Choose faults">
         {districtIds.map((id) => {
@@ -106,15 +117,28 @@ export function Designer({
             : "Ready"}
         </span>
       </div>
+      {available && (
+        <label className="group-option">
+          <input
+            type="checkbox"
+            checked={group}
+            onChange={(event) => setGroup(event.target.checked)}
+          />
+          Start crews together
+          <small>Up to {groupLimit} crews</small>
+        </label>
+      )}
       <button
         className="primary full"
         disabled={!code}
-        onClick={() => code && finish(code)}
+        onClick={() => code && finish(code, available && group)}
       >
         {portable
           ? "Create outage"
-          : sharedAvailable && connected
-            ? "Create challenge"
+          : available
+            ? group
+              ? "Create group race"
+              : "Create challenge"
             : "Create solo link"}
         <ArrowRight />
       </button>
@@ -159,6 +183,7 @@ export function Scoreboard({
   onStart?: () => void;
 }) {
   const url = puzzleLink(incident, id);
+  const group = useLineup(board);
   const event = board?.day
     ? boardDate(board.day) + " daily outage"
     : codename(incident) + " outage";
@@ -166,24 +191,31 @@ export function Scoreboard({
     <Modal
       title={codename(incident) + " outage"}
       kicker={
-        board?.day
-          ? "Daily outage · " + boardDate(board.day)
-          : id
-            ? "Live standings"
-            : "Solo challenge"
+        group
+          ? "Group start"
+          : board?.day
+            ? "Daily outage · " + boardDate(board.day)
+            : id
+              ? "Live standings"
+              : "Solo challenge"
       }
       onClose={close}
     >
       <p>
-        {board?.day
-          ? "Every crew gets the same hidden faults. The board shows your crew number, size and time after a verified delivery. A new case opens at midnight UTC."
-          : id
-            ? "Each crew gets a separate city. Invite teammates from inside your run. The fastest verified dispatch wins."
-            : portable
-              ? "Tell a friend the outage name. They can choose it under Open outage on the offline home screen."
-              : "Share this combination of faults. Solo links work without a shared leaderboard."}
+        {group
+          ? id && canStartGroup(id)
+            ? "Send the challenge link to one captain per crew. Keep this tab to start the countdown. The race starts automatically three minutes after the first entry."
+            : "Enter once per crew. Invite teammates from your ready room. The organizer can start a five-second countdown. The race starts within three minutes of the first entry."
+          : board?.day
+            ? "Every crew gets the same hidden faults. The board shows your crew number, size and time after a verified delivery. A new case opens at midnight UTC."
+            : id
+              ? "Each crew gets a separate city. Invite teammates from inside your run. The fastest verified dispatch wins."
+              : portable
+                ? "Tell a friend the outage name. They can choose it under Open outage on the offline home screen."
+                : "Share this combination of faults. Solo links work without a shared leaderboard."}
       </p>
-      {id && board && (
+      {id && group && <GroupStart id={id} group={group} controls />}
+      {id && board && !group && (
         <section className="standings" aria-label="Standings">
           <div className="board-stats">
             <span>
@@ -269,9 +301,9 @@ export function Scoreboard({
           <MonitorPlay /> Open live race board
         </a>
       )}
-      {onStart && (
+      {onStart && (!group || group.accepting) && (
         <button className="secondary full" onClick={onStart}>
-          Start challenge <ArrowRight />
+          {group ? "Enter race" : "Start challenge"} <ArrowRight />
         </button>
       )}
       {onLog && (
@@ -282,8 +314,10 @@ export function Scoreboard({
       )}
       {id && board && (
         <p className="fine">
-          The live board shows crew numbers, order progress and times. Each
-          attempt gets a new crew number. The link lasts 30 days.
+          {board.lineup
+            ? "After the group start, late crews and rematches can race the same times. "
+            : "The live board shows crew numbers, order progress and times. Each attempt gets a new crew number. "}
+          The link lasts 30 days.
         </p>
       )}
     </Modal>

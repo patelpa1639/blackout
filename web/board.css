@@ -348,3 +348,131 @@
     font-size: 12px;
   }
 }
+
+/* In the stacked layout, fit the switches and release controls below
+   the map. Shuffle and reset remain reachable by scrolling. */
+@media (max-width: 820px) and (orientation: portrait),
+  (max-width: 479px),
+  (max-width: 700px) and (min-height: 551px) {
+  .design.app:not(.home) {
+    --cityheight: clamp(156px, 100svh - var(--head) - 533px, min(31svh, 360px));
+  }
+}
+@media (max-width: 479px) and (max-height: 760px),
+  (max-width: 700px) and (min-height: 551px) and (max-height: 760px),
+  (max-width: 820px) and (orientation: portrait) and (max-height: 760px),
+  (min-width: 480px) and (orientation: landscape) and (max-height: 550px) {
+  .design.app:not(.home) {
+    --cityheight: clamp(156px, 100svh - var(--head) - 401px, 238px);
+  }
+  .designer {
+    padding: 10px 12px 7px;
+  }
+  .designer .eyebrow {
+    display: none;
+  }
+  .designer h1 {
+    font-size: 21px;
+    margin: 0 0 4px;
+  }
+  .circuit-list {
+    margin-top: 8px;
+    gap: 3px;
+  }
+  .circuit-list button {
+    padding: 4px 7px;
+    min-height: 34px;
+    gap: 7px;
+  }
+  .circuit-list button > span {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 5px;
+  }
+  .circuit-list small {
+    font-size: 10.5px;
+    line-height: 1.25;
+  }
+  .preview-test {
+    margin: 6px 0;
+  }
+  .designer .group-option {
+    margin: 0 0 4px;
+    min-height: 32px;
+    font-size: 13px;
+  }
+  .designer .primary.full {
+    padding-block: 7px;
+    min-height: 38px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 355px) and (max-height: 760px),
+  (max-width: 700px) and (min-height: 551px) and (max-height: 629px),
+  (max-width: 479px) and (max-height: 629px),
+  (min-width: 480px) and (max-height: 420px) and (orientation: landscape) {
+  .design.app:not(.home) {
+    --cityheight: clamp(152px, 100svh - var(--head) - 368px, 215px);
+  }
+  .designer > p {
+    display: none;
+  }
+  .circuit-list {
+    margin-top: 5px;
+  }
+  .circuit-list button {
+    min-height: 31px;
+    padding-block: 3px;
+  }
+  .designer .primary.full {
+    min-height: 35px;
+    padding: 6px 9px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 315px) and (max-height: 760px),
+  (min-width: 480px) and (max-width: 691px) and (max-height: 550px) and (orientation: landscape) {
+  .circuit-list small {
+    position: absolute;
+    clip-path: inset(50%);
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+  }
+}
+@media (min-width: 480px) and (max-height: 365px) and (orientation: landscape),
+  (max-width: 700px) and (min-height: 551px) and (max-height: 565px),
+  (max-width: 479px) and (max-height: 565px) {
+  .designer {
+    padding: 6px 9px;
+  }
+  .designer h1 {
+    font-size: 18px;
+    margin: 0;
+  }
+  .circuit-list {
+    margin-top: 4px;
+    gap: 2px;
+  }
+  .circuit-list button {
+    min-height: 28px;
+    padding-block: 2px;
+  }
+  .preview-test {
+    margin: 1px 0;
+    font-size: 11px;
+  }
+  .preview-test span {
+    font-size: 10px;
+  }
+  .designer .group-option {
+    margin-bottom: 2px;
+    min-height: 28px;
+    font-size: 12px;
+  }
+  .designer .primary.full {
+    min-height: 32px;
+    padding-block: 4px;
+  }
+}

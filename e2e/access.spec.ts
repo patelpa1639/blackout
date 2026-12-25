@@ -241,3 +241,39 @@ test("the interactive guide and a service report support keyboard and screen rea
     page.getByRole("button", { name: "Recorded Echo", exact: true }),
   ).toBeFocused();
 });
+
+test("a keyboard user can organize a group, project its start and race", async ({
+  page,
+  context,
+}) => {
+  const key = async (name: string) =>
+    page.getByRole("button", { name, exact: true }).press("Enter");
+  await page.goto("./");
+  await key("Break the city");
+  await page.locator("[data-switch=gateway]").press("Enter");
+  await page
+    .getByRole("checkbox", { name: /Start crews together/ })
+    .press("Space");
+  await audit(page, "Group start option");
+  await key("Create group race");
+  await expect(page.locator(".group-start")).toContainText("0/8 crews");
+  await audit(page, "Organizer instructions");
+  const publicBoard = await context.newPage();
+  await publicBoard.goto(
+    (await page.locator(".wall-link").getAttribute("href"))!,
+  );
+  await expect(publicBoard.locator(".crew-slots li")).toHaveCount(8);
+  await page.keyboard.press("Escape");
+  await key("Enter race");
+  await expect(page.locator(".assembly")).toContainText("Crew 1");
+  await audit(page, "Organizer in a ready room");
+  await expect(publicBoard.locator(".crew-slots .entered")).toHaveCount(1);
+  await audit(publicBoard, "Race waiting for crews");
+  await key("Start 5s countdown");
+  await expect(publicBoard.locator(".group-clock.counting")).toBeVisible();
+  await audit(publicBoard, "Projector countdown");
+  await expect(page.locator(".pin.unknown")).toHaveCount(5, { timeout: 12000 });
+  await page.locator("[data-node=gateway]").press("Enter");
+  await page.locator(".repair").press("Enter");
+  await expect(publicBoard.locator(".race-wins li")).toHaveCount(1);
+});

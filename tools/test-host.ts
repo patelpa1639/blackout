@@ -237,10 +237,57 @@ async function rehearsal() {
     for (const p of [host, peer])
       await expect(p.locator(".win")).toContainText("one fewer repair");
     await expect(board.locator(".race-wins li")).toHaveCount(1);
+    // One QR on the big screen must create independent crews. The ready
+    // room code is the only one of these links that can join a teammate.
+    await author.goto(site + "/?from=private");
+    await press(author, "Break the city");
+    await author.locator("[data-switch=gateway]").click();
+    await author
+      .getByRole("checkbox", { name: /Start crews together/ })
+      .check();
+    await press(author, "Create group race");
+    await press(author, "Show QR code");
+    const race = await scan(author.locator(".invite-qr svg"));
+    assert.match(race, /\/#board\/[a-z0-9]+$/);
+    assert(!race.includes("private"));
+    const projected = await author.locator(".wall-link").getAttribute("href");
+    assert.equal(projected, race.replace("#board/", "#wall/"));
+    await board.goto(projected!);
+    const entry = await scan(board.locator(".wall-join svg[role=img]"));
+    assert.equal(entry, race);
+    for (const [i, phone] of [host, peer].entries()) {
+      await phone.goto(entry);
+      await press(phone, "Enter race");
+      await expect(phone.locator(".crew-mode")).toContainText(
+        "Crew " + (i + 1),
+      );
+      await expect(phone.locator(".group-start button")).toHaveCount(0);
+    }
+    await press(host, "Show QR code");
+    const crewLink = await scan(host.locator(".invite-qr svg"));
+    assert.notEqual(crewLink, race);
+    assert.match(crewLink, /\/#room\/[a-z0-9]+$/);
+    await audience.goto(crewLink);
+    await expect(audience.locator(".crew-mode")).toContainText("Crew 1");
+    await press(audience, "I’m ready");
+    await expect(board.locator(".crew-slots .entered")).toHaveCount(2);
+    await press(author, "Start 5s countdown");
+    await expect(board.locator(".group-clock b")).toHaveText(/^[1-5]$/);
+    await expect(board.locator(".lane-progress")).toHaveCount(2, {
+      timeout: 12000,
+    });
+    for (const phone of [audience, peer]) {
+      await phone.locator("[data-node=gateway]").click();
+      await phone.locator(".repair").click();
+      await expect(phone.locator(".win")).toBeVisible();
+    }
+    await expect(host.locator(".win")).toBeVisible();
+    await expect(board.locator(".race-wins li")).toHaveCount(2);
+    await expect(author.locator(".standings")).toContainText("2 players");
     assert.ok(connections >= 5);
     assert.deepEqual(errors, []);
     console.log(
-      "Rehearsal passed. Two players, one viewer, one race board, one creator and one guided crew used local Convex.",
+      "Rehearsal passed. The creator, players, audience and projector used local Convex for a challenge, a guided handoff and a two-crew group race.",
     );
   } finally {
     await browser.close();

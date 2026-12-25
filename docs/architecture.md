@@ -29,6 +29,10 @@ The customer stops on the first failed check. A test records only attempted requ
 
 ## A shared screen without the answers
 
+**One start for eight crews.** The organizer’s tab generates a separate random key for a group race. [The board](../convex/boards.ts) checks that key before accepting a countdown. Its public queries return only the lineup count, start time and public standings. The first entry schedules an automatic start. An organizer can move it forward to five seconds from now.
+
+[One server transaction](../convex/shifts.ts) checks the scheduled time, releases the numbered rooms and schedules their first order tests. The older job is harmless because the board has already started. Each clock begins when that room receives its own result. After the group launch, later attempts use the same standings and get new crew numbers. [The local test](../tools/test-lineup.ts) exercises both start paths, duplicate requests, organizer access and the rematch.
+
 The [race board](../web/components/RaceWall.tsx) uses a separate Convex subscription. The audience gets the top eight results and at most eight active crews. A composite index on board, phase and crew number supplies the nine newest records in each active phase. Merging the lists lets the server detect more than eight active crews without loading every room. Ordinary players subscribe to the smaller standings query.
 
 The [public progress fields](../game/wall.ts) include a crew number, test count, completed checks, penalties and timing. A failed catalog check counts as a stop even if the status is 200. The display uses the time supplied by the server. It hides the countdown while disconnected. Inspection records, links to individual rooms, participant keys and service choices stay out of this feed.

@@ -31,6 +31,7 @@ import {
   type Mode,
 } from "../game/engine";
 import {
+  gathering,
   isBlackout,
   type Blackout,
   type Board,
@@ -182,9 +183,20 @@ export function leave() {
 export function clearError() {
   emit({ error: "" });
 }
+function watchConnection(e: number) {
+  const c = client();
+  emit({ connected: c.connectionState().isWebSocketConnected });
+  stops.push(
+    c.subscribeToConnectionState(({ isWebSocketConnected }) => {
+      if (e === epoch && isWebSocketConnected !== view.connected)
+        emit({ connected: isWebSocketConnected });
+    }),
+  );
+}
 function watchBoard(id: BoardId, e: number, landing = false) {
   if (e !== epoch) return;
   emit({ boardId: id });
+  if (landing) watchConnection(e);
   const fail = () => {
     if (e !== epoch) return;
     if (landing)
@@ -196,6 +208,7 @@ function watchBoard(id: BoardId, e: number, landing = false) {
   const timer = window.setTimeout(() => {
     if (landing && e === epoch && view.loading) fail();
   }, 8000);
+  let calibrated = false;
   stops.push(
     () => clearTimeout(timer),
     client().onUpdate(
@@ -207,6 +220,21 @@ function watchBoard(id: BoardId, e: number, landing = false) {
         if (!board) {
           fail();
           return;
+        }
+        // Players already calibrated their clock when joining a room. The
+        // organizer and new visitors may still be looking at the landing page.
+        if (landing && !calibrated && gathering(board)) {
+          calibrated = true;
+          const sent = Date.now();
+          void timeout(client().mutation(api.boards.tune, { id })).then(
+            (now) => {
+              if (now && e === epoch)
+                offset = Math.round(now - (sent + Date.now()) / 2);
+            },
+            () => {
+              calibrated = false;
+            },
+          );
         }
         emit({
           board,
@@ -237,7 +265,8 @@ async function watchRace(id: BoardId, e: number) {
   };
   if (!now) return fail();
   offset = Math.round(now - (requestTime + Date.now()) / 2);
-  emit({ boardId: id, connected: c.connectionState().isWebSocketConnected });
+  emit({ boardId: id });
+  watchConnection(e);
   const cancel = window.setTimeout(() => {
     if (e === epoch && view.loading) fail();
   }, 10000);
@@ -254,10 +283,6 @@ async function watchRace(id: BoardId, e: number) {
       },
       fail,
     ),
-    c.subscribeToConnectionState(({ isWebSocketConnected }) => {
-      if (e === epoch && isWebSocketConnected !== view.connected)
-        emit({ connected: isWebSocketConnected });
-    }),
   );
 }
 export function openDaily() {
@@ -265,20 +290,34 @@ export function openDaily() {
   address("#daily");
   void loadHash();
 }
-export async function createPuzzle(incident: Blackout, local = false) {
+export function canStartGroup(id: BoardId) {
+  return !!read("organizer:" + id, true);
+}
+export async function startGroup(id: BoardId) {
+  const startKey = read("organizer:" + id, true);
+  if (!startKey || !online() || !view.connected)
+    throw Error("Race control is unavailable.");
+  await timeout(client().mutation(api.boards.countdown, { id, startKey }));
+}
+export async function createPuzzle(
+  incident: Blackout,
+  kind: "standard" | "local" | "group" = "standard",
+) {
   if (view.loading) return;
   const e = reset();
   emit({ loading: true, puzzle: incident });
-  if (local || !sharedAvailable || !online()) {
+  if (kind === "local" || !sharedAvailable || !online()) {
     address("#puzzle/" + incident);
     emit({ loading: false });
     return;
   }
   try {
+    const startKey = kind === "group" ? crypto.randomUUID() : undefined;
     const id = await timeout(
-      client().mutation(api.boards.create, { incident }),
+      client().mutation(api.boards.create, { incident, startKey }),
     );
     if (e !== epoch) return;
+    if (startKey) write("organizer:" + id, startKey, true);
     address("#board/" + id);
     watchBoard(id, e, true);
   } catch (error) {
@@ -313,8 +352,8 @@ function follow(
     ...("id" in target
       ? { ...target, previous: read("from:" + id, true) }
       : { ...target, seat: -1 }),
-    connected: c.connectionState().isWebSocketConnected,
   });
+  watchConnection(e);
   const fail = (error: Error) => {
     if (epoch === e) setError(error);
   };
@@ -345,10 +384,6 @@ function follow(
       },
       fail,
     ),
-    c.subscribeToConnectionState(({ isWebSocketConnected }) => {
-      if (e === epoch && isWebSocketConnected !== view.connected)
-        emit({ connected: isWebSocketConnected });
-    }),
   );
 }
 async function resolveSolo(s: Shift, e: number) {

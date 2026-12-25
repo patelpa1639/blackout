@@ -10,6 +10,12 @@ export const incident = v.union(
 );
 export const board = v.object({
   day: v.optional(v.string()),
+  lineup: v.optional(
+    v.object({
+      count: v.number(),
+      startsAt: v.optional(v.number()),
+    }),
+  ),
   incident: custom,
   started: v.number(),
   restored: v.number(),

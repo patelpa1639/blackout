@@ -1,4 +1,5 @@
 import { useOnline } from "../connectivity";
+import { useLineup } from "./GroupStart";
 import {
   blackouts,
   codename,
@@ -51,6 +52,7 @@ export function Home({
   onExit: () => void;
 }) {
   const connected = useOnline();
+  const group = useLineup(board);
   const leader = board?.best[0];
   const bests = incidentIds.filter((id) => personalBest(id));
   const daily = sharedAvailable && connected;
@@ -60,17 +62,19 @@ export function Home({
       <div className="intro">
         <div className="eyebrow">
           <i />
-          {board?.day
-            ? "Daily outage · " + boardDate(board.day)
-            : puzzle
-              ? portable
-                ? "Solo challenge"
-                : "Crew challenge"
-              : challenge
-                ? "Incoming challenge"
-                : campaign
-                  ? "Shared incident"
-                  : "Incident response game"}
+          {group
+            ? "Group race · " + group.label
+            : board?.day
+              ? "Daily outage · " + boardDate(board.day)
+              : puzzle
+                ? portable
+                  ? "Solo challenge"
+                  : "Crew challenge"
+                : challenge
+                  ? "Incoming challenge"
+                  : campaign
+                    ? "Shared incident"
+                    : "Incident response game"}
         </div>
         <h1>
           <Wordmark large />
@@ -78,17 +82,21 @@ export function Home({
         {puzzle ? (
           <p>
             Fix the <b>{briefs[puzzle].title}</b>.<br />
-            {leader
-              ? "Beat Crew " +
-                leader.team +
-                " at " +
-                raceTime(leader.spent) +
-                "."
-              : board?.day
-                ? "Set a time on the daily board."
-                : board
-                  ? "Be the first crew to deliver."
-                  : "Find the hidden faults."}
+            {group
+              ? group.accepting
+                ? "Enter, then invite your crew."
+                : "Join after the group starts."
+              : leader
+                ? "Beat Crew " +
+                  leader.team +
+                  " at " +
+                  raceTime(leader.spent) +
+                  "."
+                : board?.day
+                  ? "Set a time on the daily board."
+                  : board
+                    ? "Be the first crew to deliver."
+                    : "Find the hidden faults."}
           </p>
         ) : challenge ? (
           <p>
@@ -133,20 +141,35 @@ export function Home({
             </>
           )}
         </div>
-        <button className="primary launch-button" onClick={onStart}>
+        <button
+          className="primary launch-button"
+          onClick={group && !group.accepting ? onBoard : onStart}
+        >
           <Play fill="currentColor" strokeWidth={0} />
-          {puzzle
-            ? "Start challenge"
-            : challenge
-              ? "Accept challenge"
-              : "Start incident"}
+          {group
+            ? group.accepting
+              ? "Enter race"
+              : group.counting
+                ? group.label
+                : "Group full"
+            : puzzle
+              ? "Start challenge"
+              : challenge
+                ? "Accept challenge"
+                : "Start incident"}
           <ArrowRight />
         </button>
         {puzzle ? (
           <div className="launch-options">
             <button onClick={onBoard}>
               <Trophy />
-              {board ? "Standings" : portable ? "Outage name" : "Share link"}
+              {group
+                ? "Race setup"
+                : board
+                  ? "Standings"
+                  : portable
+                    ? "Outage name"
+                    : "Share link"}
             </button>
             <button onClick={onExit}>Back to menu</button>
           </div>
@@ -176,7 +199,7 @@ export function Home({
               value=""
               onChange={(e) => {
                 const id = e.target.value;
-                if (isBlackout(id)) void createPuzzle(id, true);
+                if (isBlackout(id)) void createPuzzle(id, "local");
               }}
             >
               <option value="" disabled>

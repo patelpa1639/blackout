@@ -3,12 +3,13 @@ import { ConvexClient } from "convex/browser";
 import { api } from "../convex/_generated/api";
 import type { Id } from "../convex/_generated/dataModel";
 import type { Shift } from "../game/engine";
-import { maxLeaders } from "../game/blackouts";
+import { groupLimit, maxLeaders } from "../game/blackouts";
 import { laneLimit } from "../game/wall";
 
 // This check creates a local timed competition. No production endpoint or
 // private credentials can be supplied, including via environment variables.
-const total = Number(process.argv[2] ?? 12);
+const group = process.argv[2] === "group";
+const total = group ? groupLimit : Number(process.argv[2] ?? 12);
 const port = process.argv[3] ?? "3210";
 assert(port === "3210" || port === "3410");
 assert(Number.isInteger(total) && total >= 1 && total <= 24);
@@ -86,8 +87,10 @@ const timings: number[] = [];
 const probes: number[] = [];
 try {
   const referee = client().c;
+  const startKey = group ? crypto.randomUUID() : undefined;
   const board = await referee.mutation(api.boards.create, {
     incident: "willow",
+    startKey,
   });
   const sessions = await Promise.all(
     Array.from({ length: total }, async () => {
@@ -137,14 +140,21 @@ try {
   assert(lobby);
   assert.equal(lobby.board.started, 0);
   assert.deepEqual(lobby.lanes, []);
+  if (startKey) {
+    assert.equal(lobby.board.lineup?.count, groupLimit);
+    assert(!JSON.stringify(lobby).includes(startKey));
+    await referee.mutation(api.boards.countdown, { id: board, startKey });
+  }
   // Hold off on all actions until every room sees a first test. An audience
   // must get bounded results even if every crew is currently playing.
   const initial = await Promise.all(
     sessions.map(async ({ id, players, confirm }) => {
       const leader = players[0];
-      assert(
-        await leader.c.mutation(api.shifts.launch, { id, key: leader.key }),
-      );
+      if (!group) {
+        assert(
+          await leader.c.mutation(api.shifts.launch, { id, key: leader.key }),
+        );
+      }
       return confirm("live", 1);
     }),
   );
@@ -227,6 +237,10 @@ try {
   console.log(
     JSON.stringify({
       ms: elapsed(),
+      groupStart: group,
+      firstTestSpreadMs:
+        Math.max(...initial.map((s) => s.changedAt)) -
+        Math.min(...initial.map((s) => s.changedAt)),
       crews: total,
       players: total * 4,
       viewers: total,

@@ -8,7 +8,10 @@ export default defineSchema({
     "state.contest.team",
   ]),
   feeds: defineTable({ shift: v.id("shifts") }).index("by_shift", ["shift"]),
-  boards: defineTable(board).index("by_day", ["day"]),
+  boards: defineTable({
+    ...board.fields,
+    startKey: v.optional(v.string()),
+  }).index("by_day", ["day"]),
   members: defineTable({
     shift: v.id("shifts"),
     key: v.string(),

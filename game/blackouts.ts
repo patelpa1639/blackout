@@ -32,8 +32,10 @@ export const blackouts = [
 export type Blackout = (typeof blackouts)[number];
 export type BoardId = GenericId<"boards">;
 export type Placement = { team: number; size: number; spent: number };
+export type Lineup = { count: number; startsAt?: number };
 export type Board = {
   day?: string;
+  lineup?: Lineup;
   incident: Blackout;
   started: number;
   restored: number;
@@ -42,6 +44,20 @@ export type Board = {
 };
 export type Contest = { id: BoardId; team: number };
 export const maxLeaders = 8;
+// The projector can show every crew in a group start. After this first
+// group is released, later entrants and rematches can race the same times.
+export const groupLimit = 8;
+export const groupWaitMs = 180_000;
+export const countdownMs = 5_000;
+export function gathering(board?: Board | null) {
+  return board?.started === 0 ? board.lineup : undefined;
+}
+export function accepting(lineup: Lineup, now: number) {
+  return (
+    lineup.count < groupLimit &&
+    (lineup.startsAt === undefined || lineup.startsAt - now > countdownMs)
+  );
+}
 export function rank(best: readonly Placement[], result: Placement) {
   return [...best, result]
     .sort((a, b) => a.spent - b.spent || a.team - b.team)

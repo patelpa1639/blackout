@@ -1,4 +1,4 @@
-import type { Board } from "./blackouts";
+import { groupLimit, type Board } from "./blackouts";
 import { limitMs } from "./catalog";
 import { latest, misses, type Shift } from "./engine";
 
@@ -14,7 +14,7 @@ export type Lane = {
   asOf: number;
 };
 export type LiveBoard = { board: Board; lanes: Lane[]; more: boolean };
-export const laneLimit = 8;
+export const laneLimit = groupLimit;
 
 export function projectLane(s: Shift): Lane | null {
   if (

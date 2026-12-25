@@ -8,7 +8,14 @@ import {
   type MutationCtx,
 } from "./_generated/server";
 import { custom, board } from "./shapes";
-import { rank, type Blackout, type Contest } from "../game/blackouts";
+import {
+  rank,
+  gathering,
+  countdownMs,
+  type Blackout,
+  type Board,
+  type Contest,
+} from "../game/blackouts";
 import { dailyOutage } from "../game/daily";
 import { laneLimit, projectLane } from "../game/wall";
 
@@ -17,10 +24,37 @@ const limits = new RateLimiter(components.rateLimiter, {
   board: { kind: "token bucket", rate: 45, capacity: 20, period: MINUTE },
 });
 const lifespan = 30 * 24 * 60 * 60 * 1000;
-async function openBoard(ctx: MutationCtx, incident: Blackout, day?: string) {
+// Select public fields here and validate the same shape on both endpoints.
+// startKey belongs to the organizer's tab, never the audience or the crews.
+function publicBoard({
+  incident,
+  day,
+  lineup,
+  started,
+  restored,
+  best,
+  expires,
+}: Board): Board {
+  return {
+    incident,
+    ...(day ? { day } : {}),
+    ...(lineup ? { lineup } : {}),
+    started,
+    restored,
+    best,
+    expires,
+  };
+}
+async function openBoard(
+  ctx: MutationCtx,
+  incident: Blackout,
+  day?: string,
+  startKey?: string,
+) {
   const id = await ctx.db.insert("boards", {
     incident,
     ...(day ? { day } : {}),
+    ...(startKey ? { startKey, lineup: { count: 0 } } : {}),
     started: 0,
     restored: 0,
     best: [],
@@ -46,12 +80,35 @@ export const daily = mutation({
 });
 
 export const create = mutation({
-  args: { incident: custom },
+  args: { incident: custom, startKey: v.optional(v.string()) },
   returns: v.id("boards"),
-  handler: async (ctx, { incident }) => {
+  handler: async (ctx, { incident, startKey }) => {
+    if (startKey !== undefined && !/^[a-zA-Z0-9_-]{24,64}$/.test(startKey))
+      throw new ConvexError("Invalid race organizer.");
     if (!(await limits.limit(ctx, "board")).ok)
       throw new ConvexError("Too many challenges. Try again in a minute.");
-    return openBoard(ctx, incident);
+    return openBoard(ctx, incident, undefined, startKey);
+  },
+});
+export const countdown = mutation({
+  args: { ...byId, startKey: v.string() },
+  returns: v.number(),
+  handler: async (ctx, { id, startKey }) => {
+    const doc = await ctx.db.get("boards", id);
+    if (!doc?.startKey || startKey !== doc.startKey)
+      throw new ConvexError("Only the organizer can start this race.");
+    const group = gathering(doc);
+    if (!group?.count || group.startsAt === undefined)
+      throw new ConvexError("Wait for a crew to enter the race.");
+    const startsAt = Date.now() + countdownMs;
+    // A duplicate tap can never delay a race or start two rounds.
+    if (group.startsAt <= startsAt) return group.startsAt;
+    await ctx.db.patch("boards", id, { lineup: { ...group, startsAt } });
+    await ctx.scheduler.runAt(startsAt, internal.shifts.releaseGroup, {
+      id,
+      startsAt,
+    });
+    return startsAt;
   },
 });
 export const watch = query({
@@ -59,16 +116,7 @@ export const watch = query({
   returns: v.union(v.null(), board),
   handler: async (ctx, { id }) => {
     const doc = await ctx.db.get("boards", id);
-    if (!doc) return null;
-    const { incident, day, started, restored, best, expires } = doc;
-    return {
-      incident,
-      ...(day ? { day } : {}),
-      started,
-      restored,
-      best,
-      expires,
-    };
+    return doc ? publicBoard(doc) : null;
   },
 });
 
@@ -106,7 +154,6 @@ export const wall = query({
   handler: async (ctx, { id }) => {
     const doc = await ctx.db.get("boards", id);
     if (!doc) return null;
-    const { incident, day, started, restored, best, expires } = doc;
     const take = (phase: "live" | "checking") =>
       ctx.db
         .query("shifts")
@@ -121,14 +168,7 @@ export const wall = query({
       .filter((lane) => lane !== null)
       .sort((a, b) => b.team - a.team);
     return {
-      board: {
-        incident,
-        ...(day ? { day } : {}),
-        started,
-        restored,
-        best,
-        expires,
-      },
+      board: publicBoard(doc),
       lanes: active.slice(0, laneLimit),
       more: active.length > laneLimit,
     };

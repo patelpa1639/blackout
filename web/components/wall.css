@@ -656,3 +656,60 @@
     font-size: 14px;
   }
 }
+
+.starting-grid .group-clock {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 18px;
+  background: radial-gradient(ellipse at 50% 55%, #10424c73, transparent 74%);
+}
+.group-clock b {
+  font: 500 clamp(66px, min(11vw, 23dvh), 200px)/1.06 var(--mono);
+  letter-spacing: -0.055em;
+  color: var(--aqua);
+}
+.group-clock.counting {
+  background: radial-gradient(ellipse at 50% 55%, #74391966, transparent 74%);
+}
+.group-clock.counting b {
+  color: var(--sun);
+}
+.group-clock p {
+  margin-top: 14px;
+  font-size: clamp(13px, 1.3vw, 21px);
+}
+.crew-slots {
+  flex: 1;
+  margin: 0;
+  padding: var(--edge);
+  list-style: none;
+  display: grid;
+  gap: clamp(8px, 1.3dvh, 18px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.crew-slots li {
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  font-size: clamp(14px, 1.35vw, 20px);
+  color: var(--muted);
+  padding: 9px;
+  min-height: 36px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+}
+.crew-slots .entered {
+  border: 1px solid #63eed483;
+  color: var(--aqua);
+  background: #103338;
+  font-weight: 680;
+}
+.crew-slots svg {
+  width: 1em;
+  height: 1em;
+}

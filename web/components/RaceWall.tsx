@@ -15,7 +15,8 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { codename, type BoardId } from "../../game/blackouts";
+import { codename, groupLimit, type BoardId } from "../../game/blackouts";
+import { useLineup, type Group } from "./GroupStart";
 import { penaltyMs } from "../../game/catalog";
 import {
   laneTime,
@@ -31,6 +32,71 @@ import { CopyButton, Wordmark } from "./Common";
 import "./wall.css";
 
 const stages = ["Store", "Stock", "Charge", "Dispatch"];
+
+function StartingGrid({
+  group,
+  connected,
+}: {
+  group: Group;
+  connected: boolean;
+}) {
+  const { count, counting, seconds } = group;
+  const caption = !connected
+    ? "Reconnecting"
+    : counting
+      ? "Group start"
+      : seconds === null
+        ? "Waiting for the first crew"
+        : "Automatic start";
+  return (
+    <div className="wall-grid starting-grid">
+      <section aria-label="Countdown">
+        <div className="race-caption">
+          <h2>
+            <Flag /> {caption}
+          </h2>
+          <span>
+            {count}/{groupLimit} crews
+          </span>
+        </div>
+        <div className={"group-clock" + (counting ? " counting" : "")}>
+          <b role="timer" aria-label={connected ? group.label : "Reconnecting"}>
+            {!connected || seconds === null
+              ? "--:--"
+              : counting
+                ? seconds || "GO"
+                : clock(seconds * 1000)}
+          </b>
+          <p>
+            {counting
+              ? "First test coming up"
+              : "The organizer can start the countdown early."}
+          </p>
+        </div>
+      </section>
+      <section aria-label="Entered crews">
+        <div className="race-caption">
+          <h2>
+            <Users /> Lineup
+          </h2>
+          <span>{group.accepting ? "Entries open" : "Group closed"}</span>
+        </div>
+        <ol className="crew-slots">
+          {Array.from({ length: groupLimit }, (_, i) => (
+            <li key={i} className={i < count ? "entered" : ""}>
+              {i < count ? <Check /> : <Circle />}
+              {i < count
+                ? "Crew " + (i + 1)
+                : group.accepting
+                  ? "Open"
+                  : "Closed"}
+            </li>
+          ))}
+        </ol>
+      </section>
+    </div>
+  );
+}
 
 function Progress({ lane }: { lane: Lane }) {
   const next = stages[lane.passed];
@@ -175,6 +241,7 @@ export function RaceWall({
   exit: () => void;
 }) {
   const { board } = wall;
+  const group = useLineup(board);
   const url = puzzleLink(board.incident, id);
   const local = localServer || onLoopback(location.hostname);
   const best = board.best[0];
@@ -217,9 +284,11 @@ export function RaceWall({
             <img aria-hidden="true" alt="" src={asset("island.webp")} />
             <div className="wall-title">
               <div className="eyebrow">
-                {board.day
-                  ? "Daily outage · " + boardDate(board.day) + " UTC"
-                  : "Crew challenge"}
+                {group
+                  ? "Group race"
+                  : board.day
+                    ? "Daily outage · " + boardDate(board.day) + " UTC"
+                    : "Crew challenge"}
               </div>
               <h1>
                 {codename(board.incident)} <span>outage</span>
@@ -227,15 +296,17 @@ export function RaceWall({
               <dl>
                 <div>
                   <dt>Entered</dt>
-                  <dd>{board.started}</dd>
+                  <dd>{group?.count ?? board.started}</dd>
                 </div>
                 <div>
-                  <dt>Restored</dt>
-                  <dd>{board.restored}</dd>
+                  <dt>{group ? "Crew limit" : "Restored"}</dt>
+                  <dd>{group ? groupLimit : board.restored}</dd>
                 </div>
                 <div>
-                  <dt>Best time</dt>
-                  <dd>{best ? raceTime(best.spent) : "Open"}</dd>
+                  <dt>{group ? "Time limit" : "Best time"}</dt>
+                  <dd>
+                    {group ? "05:00" : best ? raceTime(best.spent) : "Open"}
+                  </dd>
                 </div>
               </dl>
             </div>
@@ -252,11 +323,19 @@ export function RaceWall({
                 />
               )}
               <div>
-                <h2>{local ? "Start a crew" : "Scan to race"}</h2>
+                <h2>
+                  {group && !group.accepting
+                    ? "Next up"
+                    : local
+                      ? "Start a crew"
+                      : "Scan to race"}
+                </h2>
                 <p>
-                  {local
-                    ? "Open the challenge in a new tab on this computer."
-                    : "One phone per crew starts the challenge. Invite teammates from your city."}
+                  {group && !group.accepting
+                    ? "Join after the group starts to race the same times."
+                    : local
+                      ? "Open the challenge in a new tab on this computer."
+                      : "One phone per crew starts the challenge. Invite teammates from your city."}
                 </p>
                 <a
                   className="primary"
@@ -264,7 +343,7 @@ export function RaceWall({
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Play challenge <ArrowUpRight />
+                  {group ? "Open race" : "Play challenge"} <ArrowUpRight />
                 </a>
               </div>
             </aside>
@@ -275,62 +354,66 @@ export function RaceWall({
               reconnects.
             </p>
           )}
-          <div className="wall-grid">
-            <Active wall={wall} connected={connected} />
-            <section className="race-wins" aria-labelledby="wins-title">
-              <div className="race-caption">
-                <h2 id="wins-title">
-                  <Trophy />
-                  Fastest deliveries
-                </h2>
-                <span>
-                  {board.restored > board.best.length
-                    ? "Top " + board.best.length
-                    : "Verified"}
-                </span>
-              </div>
-              {best ? (
-                <>
-                  <div className="result-line headings" aria-hidden="true">
-                    <span>Rank</span>
-                    <span>Crew</span>
-                    <span>Time</span>
-                  </div>
-                  <ol className="race-list">
-                    {board.best.map(({ team, size, spent }, i) => (
-                      <li className="result-line" key={team}>
-                        <span className="position">
-                          {String(i + 1).padStart(2, "0")}
-                        </span>
-                        <b>
-                          Crew {team}
-                          <small
-                            role="img"
-                            aria-label={
-                              size + (size === 1 ? " player" : " players")
-                            }
-                          >
-                            <Users />
-                            {size}
-                          </small>
-                        </b>
-                        <span className="race-clock">{raceTime(spent)}</span>
-                      </li>
-                    ))}
-                  </ol>
-                </>
-              ) : (
-                <div className="race-empty">
-                  <Clock3 />
-                  <h3>First place is open</h3>
-                  <p>
-                    Finish all four checks within five minutes. Each ineffective
-                    repair costs {penaltyMs / 1000} seconds.
-                  </p>
+          {group ? (
+            <StartingGrid group={group} connected={connected} />
+          ) : (
+            <div className="wall-grid">
+              <Active wall={wall} connected={connected} />
+              <section className="race-wins" aria-labelledby="wins-title">
+                <div className="race-caption">
+                  <h2 id="wins-title">
+                    <Trophy />
+                    Fastest deliveries
+                  </h2>
+                  <span>
+                    {board.restored > board.best.length
+                      ? "Top " + board.best.length
+                      : "Verified"}
+                  </span>
                 </div>
-              )}
-            </section>
-          </div>
+                {best ? (
+                  <>
+                    <div className="result-line headings" aria-hidden="true">
+                      <span>Rank</span>
+                      <span>Crew</span>
+                      <span>Time</span>
+                    </div>
+                    <ol className="race-list">
+                      {board.best.map(({ team, size, spent }, i) => (
+                        <li className="result-line" key={team}>
+                          <span className="position">
+                            {String(i + 1).padStart(2, "0")}
+                          </span>
+                          <b>
+                            Crew {team}
+                            <small
+                              role="img"
+                              aria-label={
+                                size + (size === 1 ? " player" : " players")
+                              }
+                            >
+                              <Users />
+                              {size}
+                            </small>
+                          </b>
+                          <span className="race-clock">{raceTime(spent)}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  </>
+                ) : (
+                  <div className="race-empty">
+                    <Clock3 />
+                    <h3>First place is open</h3>
+                    <p>
+                      Finish all four checks within five minutes. Each
+                      ineffective repair costs {penaltyMs / 1000} seconds.
+                    </p>
+                  </div>
+                )}
+              </section>
+            </div>
+          )}
         </main>
         <footer>
           <span>Port Meridian · Order B-417</span>

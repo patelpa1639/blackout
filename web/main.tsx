@@ -32,7 +32,12 @@ import { CrewGrid } from "./components/CrewGrid";
 import { Signals } from "./components/Signals";
 import { Designer, Scoreboard, StandingsButton } from "./components/Board";
 import { useDesigner } from "./useDesigner";
-import { isBlackout, type Blackout, type BoardId } from "../game/blackouts";
+import {
+  gathering,
+  isBlackout,
+  type Blackout,
+  type BoardId,
+} from "../game/blackouts";
 import { statusMap } from "./city/signals";
 import { City, type Display } from "./city/City";
 import {
@@ -267,11 +272,11 @@ function App() {
   function choose() {
     open("pick");
   }
-  function make(code: Blackout) {
+  function make(code: Blackout, group: boolean) {
     clean();
     setIntent({ id: code, mode: "timed", rival: null });
     pendingShare.current = true;
-    void createPuzzle(code);
+    void createPuzzle(code, group ? "group" : "standard");
   }
   useEffect(() => {
     if (pendingShare.current && !loading && puzzle && !error) {
@@ -558,7 +563,7 @@ function App() {
               <Users /> <b>Invite</b> <span>{roster.length || 1}/4</span>
             </button>
           )}
-          {home && sharedAvailable && network && (
+          {home && sharedAvailable && network && !gathering(board) && (
             <button
               className="guide-link crew-link"
               aria-label="Play together"
@@ -636,9 +641,11 @@ function App() {
             <i />{" "}
             {!network
               ? "Offline"
-              : sharedAvailable
-                ? "City online"
-                : "Solo mode"}
+              : !connected
+                ? "Reconnecting"
+                : sharedAvailable
+                  ? "City online"
+                  : "Solo mode"}
           </span>
           <span className="credit">
             {portable ? (
@@ -654,6 +661,7 @@ function App() {
       {waiting && (
         <CrewRoom
           state={s}
+          board={board}
           roster={roster}
           seat={seat}
           connected={connected}
@@ -796,9 +804,13 @@ function App() {
           )}
         </main>
       )}
-      {(!connected || message) && (
+      {(!connected || message) && !loading && (
         <div className="toast" role="status">
-          {!connected ? "Reconnecting to the room…" : message}
+          {!connected
+            ? home
+              ? "Reconnecting to the board…"
+              : "Reconnecting to the room…"
+            : message}
         </div>
       )}
       {error ? (
