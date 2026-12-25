@@ -3,13 +3,11 @@ import {
   X,
   Check,
   Copy,
-  ArrowUpRight,
   Activity,
   Timer,
   Users,
   MousePointer2,
   RadioTower,
-  ShieldCheck,
   Info,
   RotateCcw,
   Bot,
@@ -22,11 +20,10 @@ import {
   callsigns,
   districts,
 } from "../../game/catalog";
-import { type Shift, type Responder, testActions } from "../../game/engine";
+import { type Responder } from "../../game/engine";
 import { echo, headStart } from "../../game/recording";
 import type { Display } from "../city/City";
-import { trialPath } from "../../lab/path";
-import { sharedAvailable, localServer, trialBase } from "../session";
+import { sharedAvailable, localServer } from "../session";
 import { personalBest } from "../storage";
 import { number, short } from "../format";
 
@@ -437,106 +434,6 @@ export function Share({
         text={url}
       />
       <p className="fine">Links expire 30 days after the room opens.</p>
-    </Modal>
-  );
-}
-export function Proof({
-  s,
-  index,
-  close,
-}: {
-  s: Shift;
-  index: number;
-  close: () => void;
-}) {
-  const [cursor, setCursor] = useState(index);
-  const turn = s.turns[cursor],
-    r = turn.report,
-    issue = r.issue;
-  const url =
-    trialBase && turn.via === "http"
-      ? trialBase + trialPath(s.incident, testActions(s, cursor))
-      : null;
-  return (
-    <Modal
-      title="Order trace"
-      kicker={briefs[s.incident].title}
-      onClose={close}
-    >
-      {s.turns.length > 1 && (
-        <div className="stepper">
-          <button disabled={!cursor} onClick={() => setCursor(cursor - 1)}>
-            Previous
-          </button>
-          <span>
-            Test {cursor + 1} / {s.turns.length}
-          </span>
-          <button
-            disabled={cursor === s.turns.length - 1}
-            onClick={() => setCursor(cursor + 1)}
-          >
-            Next
-          </button>
-        </div>
-      )}
-      <div className={"receipt-title " + (r.passed ? "ok" : "down")}>
-        <Activity />
-        <b>{r.summary}</b>
-      </div>
-      <div className="hops">
-        {r.hops.map((hop, i) => (
-          <div key={hop.stage}>
-            <b className={!r.passed && i === r.hops.length - 1 ? "down" : "ok"}>
-              {hop.status}
-            </b>
-            <code>
-              {hop.method} {hop.path}
-            </code>
-            <span>{hop.detail}</span>
-          </div>
-        ))}
-      </div>
-      {issue ? (
-        <div className="event-detail">
-          <b>Sentry · {issue.type}</b>
-          <p>{issue.message}</p>
-          <small>
-            {issue.release} · {issue.id.slice(0, 12)}
-          </small>
-          <details>
-            <summary>Event breadcrumbs</summary>
-            {issue.trail.map((t) => (
-              <code key={t}>{t}</code>
-            ))}
-            <p className="fine">
-              Captured in memory by the Sentry SDK. No external reporting.
-            </p>
-          </details>
-        </div>
-      ) : (
-        <p className="notice">
-          <ShieldCheck />
-          The test verified the stock count, charge amount and dispatch ticket.
-        </p>
-      )}
-      <p className="fine">
-        {turn.via === "http"
-          ? "Convex HTTP"
-          : turn.via === "inline"
-            ? "Convex in-process fallback"
-            : "Local in-browser fixture"}{" "}
-        · {turn.latency} ms · Test orders only
-      </p>
-      {url && (
-        <a
-          className="secondary full"
-          target="_blank"
-          rel="noreferrer"
-          href={url}
-        >
-          Run this test again <ArrowUpRight />
-        </a>
-      )}
     </Modal>
   );
 }

@@ -64,12 +64,12 @@ import {
   Settings,
   Share,
   Help,
-  Proof,
   Picker,
   Insignia,
   Wordmark,
   Modal,
 } from "./components/Common";
+import { Proof } from "./components/Proof";
 import { CompareRepairs, CompareRace, RivalRadio } from "./components/Review";
 import type { Race } from "../game/recording";
 import { Voice } from "./components/Voice";

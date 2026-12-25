@@ -348,3 +348,36 @@ test("a custom blackout has live standings, shared discoveries and separate comp
     await teammate.close();
   }
 });
+
+test("proof groups repeated issues and repeats a test without sharing a room identifier", async ({
+  page,
+  request,
+}) => {
+  await start(page);
+  await fix(page, "database");
+  await page.locator(".trace-row").click();
+  await expect(page.locator(".repeats")).toContainText("2 tests");
+  await page.getByText("Event breadcrumbs").click();
+  await expect(page.locator(".event-detail")).toContainText(
+    "payments/PaymentContractError",
+  );
+  const testUrl = await page
+    .getByRole("link", { name: "Run this test again" })
+    .getAttribute("href");
+  expect(new URL(testUrl!).pathname).toBe("/trial/checkout");
+  expect(new URL(testUrl!).search).toBe("?fix=database");
+  const response = await request.get(testUrl!);
+  expect(response.status()).toBe(500);
+  expect((await response.json()).issue.type).toBe("PaymentContractError");
+  await page.getByText("Reproduce locally").click();
+  await expect(page.locator(".reproduction code")).toHaveText(
+    "npm run reproduce -- checkout database",
+  );
+  await close(page);
+  await fix(page, "payments");
+  await player(page, "Proof").click();
+  await page.getByText("Resolved Sentry issues", { exact: false }).click();
+  await expect(page.locator(".issue-groups button")).toContainText("2 events");
+  await page.locator(".issue-groups button").click();
+  await expect(page.locator(".stepper")).toContainText("Test 2 / 3");
+});

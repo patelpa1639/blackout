@@ -2413,3 +2413,46 @@ details p.fine {
     margin-top: 6px;
   }
 }
+/* Diagnostic evidence */
+.event-detail .repeats {
+  color: var(--sun);
+  font-size: 12px;
+}
+.issue-groups {
+  margin-bottom: 17px;
+}
+.issue-groups button {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  padding: 11px 4px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+.issue-groups button span {
+  font-weight: 640;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.issue-groups button small {
+  font: 11px var(--mono);
+  color: var(--muted);
+  margin-left: auto;
+  white-space: nowrap;
+}
+.issue-groups button svg {
+  width: 14px;
+}
+.reproduction code {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  margin: 15px 0;
+  background: #060e19;
+  border-radius: 6px;
+  padding: 10px;
+}
+.reproduction .primary {
+  font-size: 13px;
+  min-height: 36px;
+  padding-block: 8px;
+}
