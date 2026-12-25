@@ -84,7 +84,52 @@
 .assembly .full + .full {
   margin-top: 9px;
 }
-.assembly .invite-note {
+.crew-links {
+  margin-top: 14px;
+}
+.link-kind {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #07121f;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  gap: 3px;
+  padding: 3px;
+  margin-bottom: 9px;
+}
+.link-kind button {
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 34px;
+  color: #b7c5d6;
+  gap: 6px;
+  border-radius: 7px;
+}
+.link-kind button[aria-pressed="true"] {
+  background: #173a41;
+  box-shadow: inset 0 0 0 1px #85ffe533;
+  color: #82ffdd;
+}
+.link-kind button:hover {
+  color: white;
+}
+.link-kind svg,
+.following svg {
+  width: 16px;
+  height: 16px;
+}
+.following {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font: 13px var(--mono);
+  color: var(--aqua);
+}
+.invite.spectator {
+  color: var(--aqua);
+  border-color: #296460;
+}
+.crew-links .invite-note {
   font-size: 11.5px;
   color: var(--muted);
   text-align: center;
@@ -267,5 +312,11 @@
   }
   .assembly .invite-note {
     margin: 0;
+  }
+  .crew-links {
+    margin-top: 7px;
+  }
+  .link-kind {
+    margin-bottom: 7px;
   }
 }

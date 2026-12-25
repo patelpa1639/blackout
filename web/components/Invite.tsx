@@ -7,9 +7,11 @@ import { onLoopback } from "../deployment";
 export function InviteOptions({
   url,
   demo = false,
+  watching = false,
 }: {
   url: string;
   demo?: boolean;
+  watching?: boolean;
 }) {
   const local = onLoopback(location.hostname);
   const [show, setShow] = useState(false);
@@ -19,7 +21,7 @@ export function InviteOptions({
       <div className="send-link">
         <a href={url} target="_blank" rel="noopener noreferrer">
           <ExternalLink />
-          Open a second seat in a new tab
+          {watching ? "Watch in a new tab" : "Open a second seat in a new tab"}
         </a>
       </div>
     ) : null;

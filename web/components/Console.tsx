@@ -25,6 +25,7 @@ import {
   MousePointer2,
   GitBranch,
   FileText,
+  Eye,
 } from "lucide-react";
 import {
   districts,
@@ -181,6 +182,7 @@ function statusText(s: Shift) {
 export function Inspector({
   state: s,
   selected,
+  spectator,
   canAct,
   onLook,
   onAct,
@@ -193,6 +195,7 @@ export function Inspector({
 }: {
   state: Shift;
   selected: District | null;
+  spectator?: { following: string | null; resume: (() => void) | null };
   canAct: boolean;
   onLook: (d: District) => void;
   onAct: (d: District) => void;
@@ -219,11 +222,13 @@ export function Inspector({
           <span className="live-dot" />
           {mystery ? "Crew challenge" : "Incident " + number(s.incident)}{" "}
           <span className="dash" />{" "}
-          {s.phase === "checking"
-            ? "Checking"
-            : s.mode === "practice"
-              ? "Practice"
-              : "Live"}
+          {spectator
+            ? "Watching"
+            : s.phase === "checking"
+              ? "Checking"
+              : s.mode === "practice"
+                ? "Practice"
+                : "Live"}
         </div>
         <h1>{briefs[s.incident].title}</h1>
         <p role="status" className={current.penalty ? "penalized" : ""}>
@@ -250,6 +255,16 @@ export function Inspector({
             <span>{reading.metric}</span>
           </div>
           <p>{reading.detail}</p>
+          {spectator &&
+            (spectator.resume ? (
+              <button className="secondary full" onClick={spectator.resume}>
+                <Eye /> Follow the crew
+              </button>
+            ) : (
+              <div className="following">
+                <Eye /> Following {spectator.following}
+              </div>
+            ))}
           {canAct && (
             <>
               <button
@@ -273,13 +288,15 @@ export function Inspector({
         <section className="first-look">
           <div className="step-title">
             <MousePointer2 />
-            <h2>Inspect a district</h2>
+            <h2>{spectator ? "Following the crew" : "Inspect a district"}</h2>
           </div>
           <p>
-            {hint
-              ? "Start with the red Payments tower. Read its report, then choose a repair."
-              : briefs[s.incident].goal +
-                " Select a landmark to see its report."}
+            {spectator
+              ? "Watch inspections here or select any service for a closer look. Only the crew can make repairs."
+              : hint
+                ? "Start with the red Payments tower. Read its report, then choose a repair."
+                : briefs[s.incident].goal +
+                  " Select a landmark to see its report."}
           </p>
           <button
             className="secondary full"
@@ -325,6 +342,7 @@ export function Outcome({
   previous,
   onBoard,
   canShare,
+  watching,
 }: {
   state: Shift;
   race: Race | null;
@@ -338,11 +356,13 @@ export function Outcome({
   previous?: () => void;
   onBoard?: () => void;
   canShare: boolean;
+  watching: boolean;
 }) {
   const won = s.phase === "won",
     practice = s.mode === "practice",
     count = s.turns.length - 1;
   const fixes = count + " repair" + (count === 1 ? "" : "s");
+  const canChallenge = canShare && won && !practice && !watching;
   const timedResult =
     !won && race
       ? "Compare with " + race.name
@@ -438,7 +458,7 @@ export function Outcome({
             <Trophy />
             Standings
           </button>
-        ) : canShare && won && !practice ? (
+        ) : canChallenge ? (
           <button className="secondary" onClick={share}>
             <Share2 /> Challenge
           </button>
@@ -465,7 +485,7 @@ export function Outcome({
             {s.rewind ? "Start over" : won ? "Try again" : "Next incident"}
           </button>
         )}
-        {onBoard || (canShare && won && !practice) ? (
+        {onBoard || canChallenge ? (
           <button onClick={proof}>
             <ShieldCheck />
             Proof

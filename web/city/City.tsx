@@ -409,17 +409,13 @@ export function City(props: Props) {
               const crew = roster.filter(
                 (person) => person.seat !== seat && person.focus === node,
               );
+              const names = crew.map((p) => callsigns[p.seat]).join(" + ");
               return (
                 <button
                   key={node}
                   ref={(el) => {
                     buttons.current[i] = el;
                   }}
-                  aria-label={[
-                    districts[node].name,
-                    ...crew.map((p) => callsigns[p.seat]),
-                    statuses[status],
-                  ].join(", ")}
                   disabled={!interactive}
                   aria-pressed={
                     designing ? status === "down" : selected === node
@@ -437,11 +433,8 @@ export function City(props: Props) {
                   ) : (
                     <TriangleAlert size={13} strokeWidth={2.5} />
                   )}
-                  {crew.length > 0 && (
-                    <small>
-                      {crew.map((p) => callsigns[p.seat]).join(" + ")}
-                    </small>
-                  )}
+                  {names && <small>{names}</small>}
+                  <span className="sr-text">{statuses[status]}</span>
                 </button>
               );
             })}

@@ -10,6 +10,7 @@ import {
   Settings2,
   HelpCircle,
   Users,
+  Eye,
   Check,
   ChevronRight,
   Radio,
@@ -24,6 +25,7 @@ import "./style.css";
 import "./board.css";
 import "./crew.css";
 import { CrewRoom } from "./components/Crew";
+import { CrewGrid } from "./components/CrewGrid";
 import { Designer, Scoreboard, StandingsButton } from "./components/Board";
 import { useDesigner } from "./useDesigner";
 import { isBlackout, type Blackout, type BoardId } from "../game/blackouts";
@@ -40,6 +42,7 @@ import {
   previousResults,
   link,
   invitation,
+  feedLink,
   sharedAvailable,
 } from "./session";
 import {
@@ -109,6 +112,7 @@ function App() {
   const pendingShare = useRef(false);
   const {
     id,
+    watchId,
     state: s,
     loading,
     seat,
@@ -155,6 +159,14 @@ function App() {
   const currentTurn =
     replay !== null && event ? event.index : (s?.turns.length ?? 0) - 1;
   const report = s?.turns[currentTurn]?.report;
+  const watching = seat < 0;
+  const watchingUrl = watchId ? feedLink(watchId, race) : null;
+  const following =
+    watching && !selected && !ended && s
+      ? roster
+          .filter((member) => member.focus && member.at >= s.changedAt)
+          .sort((a, b) => b.at - a.at)[0]
+      : null;
   const focus =
     replay !== null && event
       ? event.kind === "inspect"
@@ -162,7 +174,7 @@ function App() {
         : event.kind === "test"
           ? event.turn.node
           : null
-      : selected;
+      : (selected ?? following?.focus ?? null);
   const snapshot =
     replay !== null && event
       ? event.at + (event.kind === "test" ? event.turn.penalty : 0)
@@ -446,7 +458,17 @@ function App() {
         )}
         {visible && <Stats state={s} snapshot={snapshot} />}
         <nav aria-label="Game controls">
-          {showCrew && (
+          {showCrew && watching && (
+            <button
+              className="invite spectator"
+              aria-label="Watching, open crew activity"
+              title="Watching, open crew activity"
+              onClick={() => open("log")}
+            >
+              <Eye /> <b>Watching</b>
+            </button>
+          )}
+          {showCrew && !watching && (
             <button
               className="invite"
               title="Invite crew"
@@ -553,14 +575,14 @@ function App() {
           </span>
         </footer>
       )}
-      {waiting && id && (
+      {waiting && (
         <CrewRoom
           state={s}
           roster={roster}
           seat={seat}
           connected={connected}
           race={race}
-          url={invitation(id, race, session.rivalRoom)}
+          url={id ? invitation(id, race, session.rivalRoom) : null}
         />
       )}
       {joining && !error && (
@@ -595,7 +617,7 @@ function App() {
                   setPosition={setReplay}
                   onClose={() => setReplay(null)}
                   onProof={() => open("proof")}
-                  onShare={id ? () => open("share") : undefined}
+                  onShare={id || watchId ? () => open("share") : undefined}
                 />
               ) : (
                 <Outcome
@@ -607,10 +629,14 @@ function App() {
                   report={() => open("report")}
                   proof={() => open("proof")}
                   replay={() => setReplay(0)}
-                  canShare={!!id}
+                  canShare={!!id || !!watchId}
+                  watching={watching}
                   share={() =>
                     open(
-                      !s.contest && s.phase === "won" && s.mode === "timed"
+                      !watching &&
+                        !s.contest &&
+                        s.phase === "won" &&
+                        s.mode === "timed"
                         ? "challenge"
                         : "share",
                     )
@@ -622,7 +648,15 @@ function App() {
             ) : (
               <Inspector
                 state={s}
-                selected={selected}
+                selected={focus}
+                spectator={
+                  watching
+                    ? {
+                        following: following ? callsigns[following.seat] : null,
+                        resume: selected ? () => select(null) : null,
+                      }
+                    : undefined
+                }
                 canAct={canAct}
                 busy={sending || s.phase === "checking"}
                 onLook={inspect}
@@ -768,19 +802,25 @@ function App() {
               onClose={close}
             >
               <p>
-                {waiting
-                  ? seat === 0
-                    ? "Only you can start this incident. Keep the room link to return in this tab."
-                    : "Keep the room link to rejoin the crew."
-                  : id
-                    ? "Keep the room link to return. Other responders can keep playing."
-                    : "Leaving ends your solo session."}
+                {watching
+                  ? "Your crew can keep playing. Use the same link to watch again."
+                  : waiting
+                    ? seat === 0
+                      ? "Only you can start this incident. Keep the room link to return in this tab."
+                      : "Keep the room link to rejoin the crew."
+                    : id
+                      ? "Keep the room link to return. Other responders can keep playing."
+                      : "Leaving ends your solo session."}
                 {!waiting && s?.mode === "timed"
                   ? " The clock keeps running."
                   : ""}
               </p>
               <button className="primary full" onClick={close}>
-                {waiting ? "Stay here" : "Keep playing"}
+                {watching
+                  ? "Keep watching"
+                  : waiting
+                    ? "Stay here"
+                    : "Keep playing"}
               </button>
               <button className="soft" onClick={menu}>
                 {waiting ? "Leave room" : "Leave drill"}
@@ -790,7 +830,7 @@ function App() {
           {(dialog === "invite" ||
             dialog === "challenge" ||
             dialog === "share") &&
-            id && (
+            (id || watchingUrl) && (
               <Share
                 seat={seat}
                 roster={roster}
@@ -802,9 +842,11 @@ function App() {
                       : "race"
                 }
                 url={
-                  dialog === "challenge"
-                    ? link("challenge", id)
-                    : invitation(id, race, session.rivalRoom)
+                  !id
+                    ? watchingUrl!
+                    : dialog === "challenge"
+                      ? link("challenge", id)
+                      : invitation(id, race, session.rivalRoom)
                 }
                 close={close}
               />
@@ -861,6 +903,7 @@ function App() {
               onClose={close}
             >
               {race && <RivalStatus race={race} state={s} />}
+              {watching && <CrewGrid roster={roster} seat={seat} />}
               <div className="event-list">
                 {frames
                   .slice()

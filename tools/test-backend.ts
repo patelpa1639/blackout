@@ -323,3 +323,53 @@ assert.equal(
 console.log(
   "Crew room · host only, no early evidence and one clock for two start requests",
 );
+
+// A watch link is a separate read-only handle. It never reveals the room ID,
+// joins a seat or authenticates a command, even with a valid player's key.
+await assert.rejects(
+  client.mutation(api.shifts.openFeed, { id: lobby, key: viewer }),
+  /Join this room/,
+);
+const [feed, same] = await Promise.all(
+  [host, fox].map((key) =>
+    new ConvexHttpClient(origin, { logger: false }).mutation(
+      api.shifts.openFeed,
+      {
+        id: lobby,
+        key,
+      },
+    ),
+  ),
+);
+assert.equal(feed, same);
+assert.notEqual(feed, lobby);
+const time = await client.mutation(api.shifts.tuneIn, { id: feed });
+assert.ok(time && Math.abs(Date.now() - time) < 5000);
+const watched = await client.query(api.shifts.watch, { id: feed });
+const people = await client.query(api.shifts.roster, { id: feed });
+assert.deepEqual(watched, started);
+assert.deepEqual(people, crew);
+for (const privateValue of [host, fox, lobby]) {
+  assert.ok(!JSON.stringify([watched, people]).includes(privateValue));
+}
+const wrongKind = feed as unknown as Id<"shifts">;
+for (const attempt of [
+  () => client.mutation(api.shifts.join, { id: wrongKind, key: viewer }),
+  () => client.mutation(api.shifts.launch, { id: wrongKind, key: host }),
+  () =>
+    client.mutation(api.shifts.act, {
+      id: wrongKind,
+      key: host,
+      node: "gateway",
+      revision: 1,
+    }),
+])
+  await assert.rejects(
+    attempt,
+    /ArgumentValidationError|validator|expected|id\("shifts"\)/i,
+  );
+assert.equal((await client.query(api.shifts.roster, { id: lobby })).length, 2);
+assert.deepEqual(await ready(lobby), started);
+console.log(
+  "Watch link · one shared feed, no seat, no room ID and no play commands",
+);

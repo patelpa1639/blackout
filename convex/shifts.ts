@@ -38,6 +38,7 @@ import { slotCount, limitMs } from "../game/catalog";
 
 type Room = Id<"shifts">;
 const room = { id: v.id("shifts") };
+const readable = { id: v.union(v.id("shifts"), v.id("feeds")) };
 const identity = { ...room, key: v.string() };
 const command = { ...identity, node, revision: v.number() };
 const limits = new RateLimiter(components.rateLimiter, {
@@ -54,6 +55,20 @@ function members(ctx: QueryCtx, id: Room) {
     .query("members")
     .withIndex("by_shift", (q) => q.eq("shift", id))
     .take(slotCount);
+}
+// Keep play and watch links separate. Only the server can turn a read-only
+// feed into a room ID. The roster and state never include that ID or seat keys.
+function feedFor(ctx: QueryCtx, id: Room) {
+  return ctx.db
+    .query("feeds")
+    .withIndex("by_shift", (q) => q.eq("shift", id))
+    .unique();
+}
+async function readRoom(ctx: QueryCtx, id: Room | Id<"feeds">) {
+  const direct = ctx.db.normalizeId("shifts", id);
+  if (direct) return direct;
+  const feed = ctx.db.normalizeId("feeds", id);
+  return feed ? (await ctx.db.get("feeds", feed))?.shift : null;
 }
 async function authorize(ctx: MutationCtx, id: Room, key: string) {
   validateKey(key);
@@ -140,12 +155,13 @@ export const compete = mutation({
   },
 });
 export const branch = mutation({
-  args: { ...identity, index: v.number() },
+  args: { ...readable, key: v.string(), index: v.number() },
   returns: newRoom,
   handler: async (ctx, { id, index, key }) => {
     // Any replay viewer can practice independently. The server reconstructs
     // the original checkpoint. No client-authored action history is accepted.
-    const original = await ctx.db.get("shifts", id);
+    const target = await readRoom(ctx, id);
+    const original = target && (await ctx.db.get("shifts", target));
     const state = original && rewind(original.state, index, Date.now());
     if (!state)
       throw new ConvexError("Choose a failed test in a completed replay.");
@@ -177,22 +193,46 @@ export const join = mutation({
     return { seat, now };
   },
 });
-export const watch = query({
-  args: room,
-  returns: v.union(v.null(), shift),
+export const openFeed = mutation({
+  args: identity,
+  returns: v.id("feeds"),
+  handler: async (ctx, { id, key }) => {
+    await authorize(ctx, id, key);
+    const prior = await feedFor(ctx, id);
+    if (prior) return prior._id;
+    return ctx.db.insert("feeds", { shift: id });
+  },
+});
+// Return a fresh clock sample on each connection, without reserving a seat.
+export const tuneIn = mutation({
+  args: { id: v.id("feeds") },
+  returns: v.union(v.null(), v.number()),
   handler: async (ctx, { id }) =>
-    (await ctx.db.get("shifts", id))?.state ?? null,
+    (await ctx.db.get("feeds", id)) ? Date.now() : null,
+});
+export const watch = query({
+  args: readable,
+  returns: v.union(v.null(), shift),
+  handler: async (ctx, { id }) => {
+    const target = await readRoom(ctx, id);
+    return target
+      ? ((await ctx.db.get("shifts", target))?.state ?? null)
+      : null;
+  },
 });
 export const roster = query({
-  args: room,
+  args: readable,
   returns: v.array(v.object(responder)),
-  handler: async (ctx, { id }) =>
-    (await members(ctx, id)).map(({ seat, focus, at, ready }) => ({
+  handler: async (ctx, { id }) => {
+    const target = await readRoom(ctx, id);
+    if (!target) return [];
+    return (await members(ctx, target)).map(({ seat, focus, at, ready }) => ({
       ...(ready === undefined ? {} : { ready }),
       seat,
       focus,
       at,
-    })),
+    }));
+  },
 });
 export const signalReady = mutation({
   args: { ...identity, ready: v.boolean() },
@@ -320,6 +360,8 @@ export const remove = internalMutation({
   handler: async (ctx, { id }) => {
     for (const m of await members(ctx, id))
       await ctx.db.delete("members", m._id);
+    const feed = await feedFor(ctx, id);
+    if (feed) await ctx.db.delete("feeds", feed._id);
     await ctx.db.delete("shifts", id);
   },
 });

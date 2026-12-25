@@ -4,9 +4,8 @@ import { Check, Play, Users, Eye, LoaderCircle } from "lucide-react";
 import { type Shift } from "../../game/engine";
 import { type Race } from "../../game/recording";
 import { briefs } from "../../game/catalog";
-import { CopyButton } from "./Common";
-import { InviteOptions } from "./Invite";
-import { crewAction, localServer } from "../session";
+import { CrewLinks } from "./Common";
+import { crewAction } from "../session";
 
 export function CrewRoom({
   state,
@@ -19,7 +18,7 @@ export function CrewRoom({
   state: Shift;
   connected: boolean;
   race: Race | null;
-  url: string;
+  url: string | null;
 }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -64,7 +63,7 @@ export function CrewRoom({
           </p>
           <p>
             {watching
-              ? "All four seats are taken. You can watch the crew play."
+              ? "You’re watching the crew. Their inspections and repairs will appear here."
               : host
                 ? "Invite your crew. The incident starts when you say go."
                 : "Let Kite know you’re ready. Everyone starts together."}
@@ -97,13 +96,7 @@ export function CrewRoom({
               {message}
             </p>
           )}
-          <CopyButton label="Copy room link" text={url} secondary />
-          <InviteOptions url={url} demo />
-          <p className="fine invite-note">
-            {localServer
-              ? "Local game. This link works on this computer."
-              : "Anyone with this link can join. Extra players can watch."}
-          </p>
+          {!watching && url && <CrewLinks url={url} />}
         </section>
       </div>
     </main>

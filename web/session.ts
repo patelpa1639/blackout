@@ -45,9 +45,11 @@ import {
 import { check } from "../lab/check";
 
 type RoomId = Id<"shifts">;
+type FeedId = Id<"feeds">;
 type Source = "room" | "solo";
 type Snapshot = {
   id: RoomId | null;
+  watchId: FeedId | null;
   state: Shift | null;
   loading: boolean;
   connected: boolean;
@@ -80,6 +82,7 @@ function client() {
 }
 const empty: Snapshot = {
   id: null,
+  watchId: null,
   state: null,
   loading: false,
   connected: true,
@@ -233,19 +236,19 @@ function onState(state: Shift) {
   emit({ state, loading: false, error: "" });
 }
 function follow(
-  id: RoomId,
-  seat: number,
+  target: { id: RoomId; seat: number } | { watchId: FeedId },
   when: number,
   requestTime: number,
   e: number,
 ) {
   if (e !== epoch) return;
   const c = client();
+  const id = "id" in target ? target.id : target.watchId;
   offset = Math.round(when - (requestTime + Date.now()) / 2);
   emit({
-    id,
-    seat,
-    previous: read("from:" + id, true),
+    ...("id" in target
+      ? { ...target, previous: read("from:" + id, true) }
+      : { ...target, seat: -1 }),
     connected: c.connectionState().isWebSocketConnected,
   });
   const fail = (error: Error) => {
@@ -315,7 +318,8 @@ function startSolo(state: Shift, e: number) {
 }
 // The parent link stays in this tab, never in a shared room or invite URL.
 export async function practiceFrom(index: number) {
-  const { state, id, source } = view;
+  const { state, source } = view;
+  const id = view.id ?? view.watchId;
   const originalHash = location.hash;
   const guard = epoch;
   if (!state || view.loading) return false;
@@ -337,7 +341,7 @@ export async function practiceFrom(index: number) {
   write("from:" + result.id, originalHash, true);
   emit({ loading: true });
   address("#room/" + result.id);
-  follow(result.id, 0, result.now, requestTime, e);
+  follow({ id: result.id, seat: 0 }, result.now, requestTime, e);
   return true;
 }
 export function previousResults() {
@@ -411,7 +415,7 @@ export async function start(
             ? "?beat=" + challengeId
             : ""),
     );
-    follow(result.id, 0, result.now, requestTime, e);
+    follow({ id: result.id, seat: 0 }, result.now, requestTime, e);
   } catch (error) {
     if (e === epoch) setError(error);
   }
@@ -459,6 +463,31 @@ async function loadHash() {
       watchBoard(id as BoardId, e, true);
       return;
     }
+    if (kind === "watch") {
+      const watchId = id as FeedId;
+      const requestTime = Date.now();
+      const now = await timeout(
+        client().mutation(api.shifts.tuneIn, { id: watchId }),
+      );
+      if (e !== epoch) return;
+      if (!now) {
+        setError(null);
+        return;
+      }
+      follow({ watchId }, now, requestTime, e);
+      if (params.has("echo")) {
+        const state = await timeout(
+          client().query(api.shifts.watch, { id: watchId }),
+        );
+        if (
+          e === epoch &&
+          state?.mode === "timed" &&
+          isIncident(state.incident)
+        )
+          emit({ race: echo(state.incident) });
+      }
+      return;
+    }
     const room = id as RoomId;
     if (kind === "challenge") {
       const state = await timeout(
@@ -485,7 +514,7 @@ async function loadHash() {
       setError(null);
       return;
     }
-    follow(room, response.seat, response.now, requestTime, e);
+    follow({ id: room, seat: response.seat }, response.now, requestTime, e);
     const other = params.get("beat") ?? "";
     if (params.has("echo") || validId(other)) {
       const state = await timeout(
@@ -513,6 +542,17 @@ async function loadHash() {
   }
 }
 // Rebuild an invitation from known state. Drop all incidental page parameters.
+export function feedLink(id: FeedId, race: Race | null) {
+  return baseUrl() + "#watch/" + id + (race?.name === "Echo" ? "?echo" : "");
+}
+export async function openFeed() {
+  const { id, race, seat, connected } = view;
+  if (!id || !connected || seat < 0) throw Error("No active seat.");
+  const feed = await timeout(
+    client().mutation(api.shifts.openFeed, { id, key: sessionKey() }),
+  );
+  return feedLink(feed, race);
+}
 export function invitation(
   id: RoomId,
   race: Race | null,

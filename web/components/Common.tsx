@@ -16,12 +16,14 @@ import {
   RotateCcw,
   Bot,
   ChevronRight,
+  Eye,
+  LoaderCircle,
 } from "lucide-react";
 import { incidentIds, briefs, type Incident } from "../../game/catalog";
 import { type Responder } from "../../game/engine";
 import { echo, headStart } from "../../game/recording";
 import type { Display } from "../city/City";
-import { sharedAvailable, localServer } from "../session";
+import { sharedAvailable, localServer, openFeed } from "../session";
 import { personalBest } from "../storage";
 import { number, short } from "../format";
 
@@ -388,6 +390,63 @@ export function CopyButton({
     </>
   );
 }
+export function CrewLinks({ url }: { url: string }) {
+  const [watching, setWatching] = useState(false);
+  const [feed, setFeed] = useState("");
+  const [pending, setPending] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const active = watching ? feed : url;
+  async function create() {
+    setWatching(true);
+    if (feed || pending) return;
+    setFailed(false);
+    setPending(true);
+    try {
+      setFeed(await openFeed());
+    } catch {
+      setFailed(true);
+    } finally {
+      setPending(false);
+    }
+  }
+  return (
+    <div className="crew-links">
+      <div className="link-kind" role="group" aria-label="Link access">
+        <button aria-pressed={!watching} onClick={() => setWatching(false)}>
+          <Users /> Join crew
+        </button>
+        <button aria-pressed={watching} onClick={create}>
+          {watching && pending ? <LoaderCircle className="spin" /> : <Eye />}
+          Watch only
+        </button>
+      </div>
+      {active && (
+        <>
+          <CopyButton
+            key={active}
+            label={watching ? "Copy watch link" : "Copy room link"}
+            text={active}
+            secondary
+          />
+          <InviteOptions
+            key={"options" + active}
+            url={active}
+            demo
+            watching={watching}
+          />
+        </>
+      )}
+      <p className="fine invite-note" role="status">
+        {watching && failed
+          ? "No watch link yet. Check your connection and try Watch only again."
+          : watching
+            ? "Viewers follow live and can replay. All seats stay available."
+            : "Up to four players can join. Extra people can watch."}
+        {localServer ? " Local links work on this computer." : ""}
+      </p>
+    </div>
+  );
+}
 export function Share({
   roster,
   seat,
@@ -413,32 +472,32 @@ export function Share({
       kicker="Room link"
       onClose={close}
     >
-      <p>
-        {type === "join"
-          ? "Anyone with the link can play in this room. The first four people can act. Others can watch."
-          : type === "race"
-            ? "Your friend gets a fresh copy of this incident with your time to beat."
-            : "Anyone with this link can review your crew’s decisions."}
-      </p>
-      {type === "join" && <CrewGrid roster={roster} seat={seat} />}
-      {localServer && (
-        <p className="notice">
-          <Info />
-          Local build. Open this link in another tab or browser on this
-          computer.
-        </p>
+      {type === "join" ? (
+        <>
+          <CrewGrid roster={roster} seat={seat} />
+          <CrewLinks url={url} />
+        </>
+      ) : (
+        <>
+          <p>
+            {type === "race"
+              ? "Your friend gets a fresh copy of this incident with your time to beat."
+              : "Anyone with this link can review your crew’s decisions."}
+          </p>
+          {localServer && (
+            <p className="notice">
+              <Info />
+              Local build. Open this link in another tab or browser on this
+              computer.
+            </p>
+          )}
+          <CopyButton
+            label={type === "race" ? "Copy challenge link" : "Copy replay link"}
+            text={url}
+          />
+          <InviteOptions url={url} />
+        </>
       )}
-      <CopyButton
-        label={
-          type === "join"
-            ? "Copy room link"
-            : type === "race"
-              ? "Copy challenge link"
-              : "Copy replay link"
-        }
-        text={url}
-      />
-      <InviteOptions url={url} demo={type === "join"} />
       <p className="fine">Links expire 30 days after the room opens.</p>
     </Modal>
   );

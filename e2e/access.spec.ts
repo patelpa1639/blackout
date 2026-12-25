@@ -128,3 +128,32 @@ test("daily standings and the timed crew setup", async ({ page }) => {
   await expect(page.locator(".assembly")).toBeVisible();
   await audit(page, "Daily ready room");
 });
+
+test("read-only links, live inspection and the spectator log", async ({
+  page,
+  context,
+}) => {
+  const press = (name: string) =>
+    page.getByRole("button", { name, exact: true }).click();
+  await page.goto("./");
+  await press("Play together");
+  await page.locator(".mission-row").nth(4).click();
+  await press("Watch only");
+  const watch = page.getByRole("link", { name: "Watch in a new tab" });
+  await expect(watch).toBeVisible();
+  await audit(page, "Watch invitation");
+  const [viewer] = await Promise.all([
+    context.waitForEvent("page"),
+    watch.click(),
+  ]);
+  await viewer.setViewportSize({ width: 390, height: 844 });
+  await expect(viewer.locator(".spectate")).toBeVisible();
+  await audit(viewer, "Spectator in the ready room");
+  await press("Start together");
+  await page.locator("[data-node=database]").click();
+  await expect(viewer.locator(".following")).toContainText("Kite");
+  await audit(viewer, "Live spectator");
+  await viewer.locator(".spectator").click();
+  await expect(viewer.locator("dialog .event-list")).toBeVisible();
+  await audit(viewer, "Crew activity");
+});
