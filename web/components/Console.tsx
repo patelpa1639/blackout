@@ -161,6 +161,12 @@ export function momentText(moment: Moment) {
 function statusText(s: Shift) {
   const t = s.turns.at(-1)!;
   if (!t.node && s.rewind) {
+    if (s.rewind.lesson !== undefined)
+      return (
+        "You took over at test " +
+        s.rewind.test +
+        ". Try your own repair, then compare it with Echo’s."
+      );
     const first = s.rewind.original[0];
     return (
       "Rewound to test " +
@@ -498,7 +504,9 @@ export function Outcome({
         ) : previous ? (
           <button onClick={previous}>
             <RotateCcw />
-            Previous results
+            {s.rewind?.lesson !== undefined
+              ? "Back to guide"
+              : "Previous results"}
           </button>
         ) : (
           <button onClick={won || s.rewind ? retry : next}>

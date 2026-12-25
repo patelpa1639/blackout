@@ -184,3 +184,19 @@ test("crew messages can be read on the map and in the activity log", async ({
   await expect(page.locator("dialog .crew-calls button")).toHaveCount(2);
   await audit(page, "All active crew signals");
 });
+
+test("the interactive guide and a service report support keyboard and screen reader navigation", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("./#demo");
+  await expect(page.locator(".lesson-note")).toBeVisible();
+  await audit(page, "Guided overview");
+  await page.locator("[data-node=cache]").click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await audit(page, "Service snapshot");
+  await page.getByRole("button", { name: "Close dialog" }).click();
+  await page.getByRole("slider").press("End");
+  await expect(page.locator(".pin.ok")).toHaveCount(5);
+  await audit(page, "Lesson completion");
+});

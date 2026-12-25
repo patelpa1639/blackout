@@ -102,7 +102,10 @@ export function CompareRepairs({
         </span>
       </div>
       <div className="comparisons">
-        <Route title="Original" steps={base.original} />
+        <Route
+          title={base.lesson !== undefined ? "Echo" : "Original"}
+          steps={base.original}
+        />
         <Route title="This run" steps={pathAfter(state)} />
       </div>
       <p className="fine">
@@ -112,7 +115,7 @@ export function CompareRepairs({
       {previous && (
         <button className="secondary full" onClick={previous}>
           <RotateCcw />
-          Previous results
+          {base.lesson !== undefined ? "Back to guide" : "Previous results"}
         </button>
       )}
       <button className="primary full" onClick={close}>
@@ -198,6 +201,16 @@ export function CompareRace({
           Mastra recorded {race.source} on a DGX Spark. Echo's times include the
           head start. Its messages came from that run.
         </p>
+      )}
+      {echo && (
+        <a
+          className="secondary full"
+          href={"#demo/" + state.incident}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <Bot /> Watch Echo on the map
+        </a>
       )}
       <button className="primary full" onClick={close}>
         Done <Check />

@@ -25,6 +25,7 @@ import "./style.css";
 import "./board.css";
 import "./crew.css";
 import { CrewRoom } from "./components/Crew";
+import { GuidedDrill } from "./components/Lesson";
 import { CrewGrid } from "./components/CrewGrid";
 import { Signals } from "./components/Signals";
 import { Designer, Scoreboard, StandingsButton } from "./components/Board";
@@ -35,6 +36,7 @@ import { City, type Display } from "./city/City";
 import {
   useSession,
   createPuzzle,
+  openLesson,
   leave,
   start,
   send,
@@ -151,7 +153,7 @@ function App() {
   const prev = useRef<Shift | null>(null);
   const busy = useRef(false);
   const network = useOnline();
-  const home = !s && !loading && !draft;
+  const home = !s && !loading && !draft && !session.lesson;
   const waiting = s?.phase === "waiting";
   const ended = !!s && finished(s);
   // Custom cases use Echo as a reference. Keep its decisions hidden until
@@ -372,6 +374,7 @@ function App() {
   useEffect(() => {
     function key(e: KeyboardEvent) {
       if (
+        session.lesson ||
         e.altKey ||
         e.metaKey ||
         e.ctrlKey ||
@@ -429,6 +432,26 @@ function App() {
         : "play";
   const joining = loading || (!home && !draft && !report && !waiting);
   const showCrew = visible && source === "room" && !ended;
+  function toggleSound() {
+    setSound(!audio);
+    listen(!audio);
+  }
+  if (session.lesson) {
+    const { incident } = session.lesson.state;
+    return (
+      <GuidedDrill
+        lesson={session.lesson}
+        display={display}
+        motion={motion}
+        audio={audio}
+        toggleSound={toggleSound}
+        exit={menu}
+        play={() =>
+          play(incident, "timed", isIncident(incident) ? "echo" : null)
+        }
+      />
+    );
+  }
   return (
     <div
       className={
@@ -524,10 +547,7 @@ function App() {
             aria-label={audio ? "Mute sound" : "Enable sound"}
             title={audio ? "Mute sound" : "Enable sound"}
             className="circle audio"
-            onClick={() => {
-              setSound(!audio);
-              listen(!audio);
-            }}
+            onClick={toggleSound}
           >
             {audio ? <Volume2 /> : <VolumeX />}
           </button>
@@ -779,7 +799,19 @@ function App() {
               close={close}
             />
           )}
-          {dialog === "help" && <Help close={close} />}
+          {dialog === "help" && (
+            <Help
+              close={close}
+              guide={
+                home && !puzzle && !challengeState
+                  ? () => {
+                      clean();
+                      openLesson();
+                    }
+                  : undefined
+              }
+            />
+          )}
           {dialog === "settings" && (
             <Settings
               close={close}

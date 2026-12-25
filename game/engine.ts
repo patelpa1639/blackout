@@ -34,6 +34,8 @@ export type PathStep = {
   progress: boolean;
 };
 export type Rewind = {
+  // Local tutorial branches return to the exact recorded decision.
+  lesson?: number;
   setup: District[];
   test: number;
   original: PathStep[];

@@ -44,6 +44,8 @@ function valid(s: Shift | null): s is Shift {
   if (
     s.rewind &&
     (s.mode !== "practice" ||
+      (s.rewind.lesson !== undefined &&
+        (!Number.isSafeInteger(s.rewind.lesson) || s.rewind.lesson < 0)) ||
       !Array.isArray(s.rewind.setup) ||
       !s.rewind.setup.every(isDistrict) ||
       !Array.isArray(s.rewind.original) ||
@@ -109,7 +111,8 @@ export function parentHash() {
   return last ? soloHash(last.echo) : null;
 }
 export function saveParent(state: Shift, echo: boolean) {
-  const stack = state.rewind ? parents() : [];
+  const stack =
+    state.rewind && state.rewind.lesson === undefined ? parents() : [];
   // Preserve the first scored run even through long chains of practice.
   if (stack.length === maxParents) stack.splice(1, 1);
   stack.push({ state, echo });

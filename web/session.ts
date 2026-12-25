@@ -9,6 +9,7 @@ import {
   type District,
   type Scenario,
   isIncident,
+  isScenario,
   limitMs,
 } from "../game/catalog";
 import {
@@ -33,6 +34,7 @@ import {
   type BoardId,
 } from "../game/blackouts";
 import { challenge, echo, type Race } from "../game/recording";
+import { loadLesson, lessonFrame, type Lesson } from "../game/lesson";
 import { read, write, recordBest, sessionKey } from "./storage";
 import {
   loadSolo,
@@ -51,6 +53,7 @@ type Source = "room" | "solo";
 type Snapshot = {
   id: RoomId | null;
   watchId: FeedId | null;
+  lesson: Lesson | null;
   state: Shift | null;
   loading: boolean;
   connected: boolean;
@@ -84,6 +87,7 @@ function client() {
 const empty: Snapshot = {
   id: null,
   watchId: null,
+  lesson: null,
   state: null,
   loading: false,
   connected: true,
@@ -302,7 +306,12 @@ function startSolo(state: Shift, e: number) {
   address(soloHash(view.race?.name === "Echo"));
   emit({
     source: "solo",
-    previous: state.rewind ? parentHash() : null,
+    previous:
+      state.rewind?.lesson !== undefined
+        ? "#demo/" + state.incident + "?step=" + state.rewind.lesson
+        : state.rewind
+          ? parentHash()
+          : null,
     roster: [{ seat: 0, focus: null, at: Date.now() }],
   });
   updateSolo(expire(state, Date.now()));
@@ -316,6 +325,20 @@ function startSolo(state: Shift, e: number) {
       updateSolo(expire(s, Date.now()));
   }, 250);
   stops.push(() => clearInterval(timer));
+}
+export function openLesson(incident: Scenario = "replica") {
+  if (view.loading) return;
+  address("#demo/" + incident);
+  void loadHash();
+}
+export function takeOver(step: number) {
+  const example = view.lesson?.state;
+  if (!example || !Number.isSafeInteger(step) || step < 0) return;
+  const frame = lessonFrame(example, step);
+  const copy = rewind(example, frame.test, Date.now());
+  if (!copy?.rewind || step > frame.last) return;
+  copy.rewind.lesson = step;
+  startSolo(copy, reset());
 }
 // The parent link stays in this tab, never in a shared room or invite URL.
 export async function practiceFrom(index: number) {
@@ -348,7 +371,12 @@ export async function practiceFrom(index: number) {
 export function previousResults() {
   const { previous, state, source } = view;
   if (!previous || !state?.rewind || !finished(state)) return;
-  if (source === "solo" && !restoreParent()) return;
+  if (
+    source === "solo" &&
+    state.rewind.lesson === undefined &&
+    !restoreParent()
+  )
+    return;
   address(previous);
   void loadHash();
 }
@@ -432,6 +460,12 @@ async function loadHash() {
   const params = new URLSearchParams(query);
   emit({ loading: true });
   try {
+    const example = id || "replica";
+    if (kind === "demo" && isScenario(example)) {
+      const lesson = await loadLesson(example, params.get("step"));
+      if (e === epoch) emit({ loading: false, lesson });
+      return;
+    }
     if (kind === "solo") {
       const state = loadSolo();
       if (!state) {

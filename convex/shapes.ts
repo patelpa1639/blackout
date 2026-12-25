@@ -72,6 +72,7 @@ export const shift = v.object({
   contest: v.optional(v.object({ id: v.id("boards"), team: v.number() })),
   rewind: v.optional(
     v.object({
+      lesson: v.optional(v.number()),
       setup: v.array(node),
       test: v.number(),
       original: v.array(

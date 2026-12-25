@@ -17,6 +17,7 @@ import {
   Bot,
   ChevronRight,
   Eye,
+  Play,
   LoaderCircle,
 } from "lucide-react";
 import { incidentIds, briefs, type Incident } from "../../game/catalog";
@@ -109,7 +110,13 @@ export function Modal({
     </dialog>
   );
 }
-export function Help({ close }: { close: () => void }) {
+export function Help({
+  close,
+  guide,
+}: {
+  close: () => void;
+  guide?: () => void;
+}) {
   const connected = useOnline();
   return (
     <Modal title="Bring back the lights" kicker="How to play" onClose={close}>
@@ -163,6 +170,11 @@ export function Help({ close }: { close: () => void }) {
       <button className="primary full" onClick={close}>
         Got it <Check />
       </button>
+      {guide && (
+        <button className="secondary full" onClick={guide}>
+          <Play /> Watch a guided drill
+        </button>
+      )}
     </Modal>
   );
 }
