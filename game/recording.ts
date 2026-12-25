@@ -1,4 +1,5 @@
-import { type District, type Incident } from "./catalog";
+import type { District, Scenario } from "./catalog";
+import { recording } from "./echo";
 import type { Shift } from "./engine";
 export type RadioMove = {
   kind: "inspect" | "repair";
@@ -13,7 +14,7 @@ export type RivalMove = RadioMove & {
 export type Recording = {
   model: string;
   recorded: string;
-  incident: Incident;
+  incident: Scenario;
   moves: RivalMove[];
   solved: boolean;
   spent: number;
@@ -55,22 +56,16 @@ export function challenge(shift: Shift): Race {
   };
 }
 
-import checkout from "./echo/checkout.json";
-import stock from "./echo/stock.json";
-import queue from "./echo/queue.json";
-import detour from "./echo/detour.json";
-import replica from "./echo/replica.json";
-import midnight from "./echo/midnight.json";
-
 // A single, explicit head start. The recording itself keeps wall timings.
 export const headStart = 20_000;
-const takes = { checkout, stock, queue, detour, replica, midnight };
-export function echo(incident: Incident): Race {
-  const take = takes[incident] as Recording;
+export const echoPace = (incident: Scenario) =>
+  recording(incident).spent + headStart;
+export function echo(incident: Scenario): Race {
+  const take = recording(incident);
   return {
     name: "Echo",
     source: take.model,
-    spent: take.spent + headStart,
+    spent: echoPace(incident),
     moves: take.moves.map((m) => ({ ...m, at: m.at + headStart })),
     solved: take.solved,
   };

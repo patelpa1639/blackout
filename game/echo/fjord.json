@@ -1,0 +1,25 @@
+{
+  "model": "Qwen4-35B-FP8",
+  "recorded": "2026-12-25T03:21:59.274Z",
+  "incident": "fjord",
+  "moves": [
+    {
+      "kind": "inspect",
+      "node": "payments",
+      "radio": "Inspecting payments for the missing amountCents error.",
+      "duration": 833,
+      "at": 833,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "payments",
+      "radio": "Roll back payments. Restore the previous payment release.",
+      "duration": 797,
+      "at": 1630,
+      "penalty": 0
+    }
+  ],
+  "spent": 1630,
+  "solved": true
+}

@@ -1,0 +1,49 @@
+{
+  "model": "Qwen4-35B-FP8",
+  "recorded": "2026-12-25T03:22:37.481Z",
+  "incident": "opal",
+  "moves": [
+    {
+      "kind": "inspect",
+      "node": "gateway",
+      "radio": "Checking the entrance.",
+      "duration": 759,
+      "at": 759,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "gateway",
+      "radio": "Switch route. Move incoming traffic to the standby entrance.",
+      "duration": 830,
+      "at": 1589,
+      "penalty": 0
+    },
+    {
+      "kind": "inspect",
+      "node": "workers",
+      "radio": "Checking dispatch for connection errors.",
+      "duration": 856,
+      "at": 2445,
+      "penalty": 0
+    },
+    {
+      "kind": "inspect",
+      "node": "database",
+      "radio": "Checking database connection pool status.",
+      "duration": 857,
+      "at": 3302,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "workers",
+      "radio": "Restart workers. Close idle sessions and reconnect the dispatch crew.",
+      "duration": 881,
+      "at": 4183,
+      "penalty": 0
+    }
+  ],
+  "spent": 4183,
+  "solved": true
+}

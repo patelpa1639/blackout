@@ -122,6 +122,8 @@ test("daily standings and the timed crew setup", async ({ page }) => {
   await audit(page, "Daily outage");
   await page.getByRole("button", { name: "Standings", exact: true }).click();
   await expect(page.locator(".standings")).toBeVisible();
+  await page.locator(".echo-pace summary").click();
+  await expect(page.locator(".echo-pace p")).toBeVisible();
   await audit(page, "Daily standings");
   await page.getByRole("button", { name: "Close dialog" }).click();
   await page.getByRole("button", { name: "Play together" }).click();

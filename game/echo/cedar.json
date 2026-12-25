@@ -1,0 +1,25 @@
+{
+  "model": "Qwen4-35B-FP8",
+  "recorded": "2026-12-25T03:21:50.417Z",
+  "incident": "cedar",
+  "moves": [
+    {
+      "kind": "inspect",
+      "node": "gateway",
+      "radio": "Checking the entrance.",
+      "duration": 748,
+      "at": 748,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "gateway",
+      "radio": "Switch route. Move incoming traffic to the standby entrance.",
+      "duration": 784,
+      "at": 1532,
+      "penalty": 0
+    }
+  ],
+  "spent": 1532,
+  "solved": true
+}

@@ -1,0 +1,25 @@
+{
+  "model": "Qwen4-35B-FP8",
+  "recorded": "2026-12-25T03:21:45.380Z",
+  "incident": "alder",
+  "moves": [
+    {
+      "kind": "inspect",
+      "node": "cache",
+      "radio": "Checking the catalog copy for stale data.",
+      "duration": 829,
+      "at": 829,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "cache",
+      "radio": "Refresh cache. Replace the saved catalog with a fresh database read.",
+      "duration": 878,
+      "at": 1707,
+      "penalty": 0
+    }
+  ],
+  "spent": 1707,
+  "solved": true
+}

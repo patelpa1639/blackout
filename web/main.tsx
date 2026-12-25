@@ -1,7 +1,7 @@
 import { useOnline } from "./connectivity";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -80,7 +80,7 @@ import {
 import { Proof } from "./components/Proof";
 import Report from "./components/Report";
 import { CompareRepairs, CompareRace, RivalRadio } from "./components/Review";
-import type { Race } from "../game/recording";
+import { echo, type Race } from "../game/recording";
 import { Voice } from "./components/Voice";
 import { read, write } from "./storage";
 import { setSound, cue } from "./audio";
@@ -154,6 +154,16 @@ function App() {
   const home = !s && !loading && !draft;
   const waiting = s?.phase === "waiting";
   const ended = !!s && finished(s);
+  // Custom cases use Echo as a reference. Keep its decisions hidden until
+  // the crew has finished, and never create a leaderboard row for it.
+  const opponent = useMemo(
+    () =>
+      race ??
+      (ended && s?.mode === "timed" && isBlackout(s.incident)
+        ? echo(s.incident)
+        : null),
+    [race, ended, s?.mode, s?.incident],
+  );
   const frames = s ? timeline(s) : [];
   const position = replay ?? frames.length - 1;
   const event = frames[position];
@@ -623,7 +633,7 @@ function App() {
               ) : (
                 <Outcome
                   state={s}
-                  race={race}
+                  race={opponent}
                   previous={previous}
                   onBoard={s.contest ? () => open("board") : undefined}
                   compare={() => open("compare")}
@@ -858,13 +868,13 @@ function App() {
           {dialog === "compare" && s && s.rewind && (
             <CompareRepairs state={s} previous={previous} close={close} />
           )}
-          {dialog === "compare" && s && race && (
-            <CompareRace state={s} race={race} close={close} />
+          {dialog === "compare" && s && opponent && (
+            <CompareRace state={s} race={opponent} close={close} />
           )}
           {dialog === "report" && s && ended && (
             <Report
               state={s}
-              race={race}
+              race={opponent}
               close={close}
               proof={() => open("proof")}
             />

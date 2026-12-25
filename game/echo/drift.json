@@ -1,0 +1,41 @@
+{
+  "model": "Qwen4-35B-FP8",
+  "recorded": "2026-12-25T03:21:51.954Z",
+  "incident": "drift",
+  "moves": [
+    {
+      "kind": "inspect",
+      "node": "gateway",
+      "radio": "Checking the entrance.",
+      "duration": 596,
+      "at": 596,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "gateway",
+      "radio": "Switch route. Move incoming traffic to the standby entrance.",
+      "duration": 641,
+      "at": 1237,
+      "penalty": 0
+    },
+    {
+      "kind": "inspect",
+      "node": "cache",
+      "radio": "Checking the catalog cache for stale data.",
+      "duration": 842,
+      "at": 2079,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "cache",
+      "radio": "Refresh cache.",
+      "duration": 723,
+      "at": 2802,
+      "penalty": 0
+    }
+  ],
+  "spent": 2802,
+  "solved": true
+}

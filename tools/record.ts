@@ -3,26 +3,17 @@
 import { writeFile, mkdir } from "node:fs/promises";
 import { createWorkflow, createStep } from "@mastra/core/workflows";
 import { z } from "zod";
+import { blackouts } from "../game/blackouts";
 import {
-  briefs,
   districtIds,
-  districts,
   incidentIds,
-  isIncident,
-  limitMs,
-  type Incident,
+  isScenario,
+  type Scenario,
 } from "../game/catalog";
-import {
-  begin,
-  inspect,
-  submit,
-  settle,
-  latest,
-  pendingActions,
-  type Shift,
-} from "../game/engine";
+import type { Shift } from "../game/engine";
+import { observation } from "./observation";
 import type { Recording, RivalMove } from "../game/recording";
-import { check } from "../lab/check";
+import { startRecording, applyRecordedMove } from "../game/playback";
 
 const model = process.env.BLACKOUT_MODEL;
 const base = process.env.BLACKOUT_MODEL_URL;
@@ -45,7 +36,7 @@ const command = z
   })
   .strict();
 const frame = z.object({
-  incident: z.enum(incidentIds),
+  incident: z.enum([...incidentIds, ...blackouts] as const),
   state: z.custom<Shift>(),
   moves: z.array(z.custom<RivalMove>()),
 });
@@ -58,33 +49,8 @@ const pick = createStep({
   inputSchema: frame,
   outputSchema: choice,
   execute: async ({ inputData }) => {
-    const { state, incident, moves } = inputData;
-    const report = latest(state)!;
-    const open = new Set(
-      moves.filter((m) => m.kind === "inspect").map((m) => m.node),
-    );
-    const board = districtIds.map((node) => ({
-      node,
-      status: report.readings[node].status,
-      job: districts[node].role,
-      ...(open.has(node)
-        ? {
-            report: report.readings[node].detail,
-            repair: districts[node].action + ". " + districts[node].effect,
-          }
-        : {}),
-    }));
-    const input = {
-      incident: briefs[incident].alert,
-      goal: briefs[incident].goal,
-      board,
-      trace: report.hops,
-      history: moves.map((m) => ({
-        kind: m.kind,
-        node: m.node,
-        penalty: m.penalty,
-      })),
-    };
+    const { state, moves } = inputData;
+    const input = observation(state, moves);
     const start = performance.now();
     const result = await fetch(url, {
       method: "POST",
@@ -116,8 +82,6 @@ const pick = createStep({
       .replace(/^\x60\x60\x60(?:json)?\s*/, "")
       .replace(/\s*\x60\x60\x60$/, "");
     const move = command.parse(JSON.parse(text));
-    if (move.kind === "repair" && !open.has(move.node))
-      throw Error("Inspection required before a repair.");
     return { ...inputData, move, duration };
   },
 });
@@ -127,22 +91,11 @@ const apply = createStep({
   outputSchema: frame,
   execute: async ({ inputData }) => {
     const { state, move, duration, incident, moves } = inputData;
-    const at = state.spent + duration;
-    if (at >= limitMs) throw Error("Model exceeded the drill clock.");
-    const now = state.changedAt + duration;
-    let next: Shift;
-    if (move.kind === "inspect") {
-      next = {
-        ...inspect(state, move.node, 0, state.turns.length, now),
-        spent: at,
-        changedAt: now,
-      };
-    } else {
-      const p = submit(state, move.node, 0, state.turns.length, now);
-      const report = await check(incident, pendingActions(p));
-      next = settle(p, p.turns.length, report, "local", now);
-    }
-    const beat = { ...move, duration, at, penalty: next.spent - at };
+    const { state: next, beat } = await applyRecordedMove(
+      state,
+      move,
+      duration,
+    );
     return { state: next, incident, moves: [...moves, beat] };
   },
 });
@@ -155,15 +108,9 @@ const workflow = createWorkflow({
   .then(apply)
   .commit();
 
-async function record(incident: Incident) {
+async function record(incident: Scenario) {
   const recorded = new Date().toISOString();
-  let state = settle(
-    begin(incident, "timed", 0),
-    0,
-    await check(incident, []),
-    "local",
-    0,
-  );
+  let state = await startRecording(incident);
   let moves: RivalMove[] = [];
   for (let i = 0; i < 14 && state.phase === "live"; i++) {
     const run = await workflow.createRun();
@@ -192,8 +139,10 @@ async function record(incident: Incident) {
     JSON.stringify(recording, null, 2) + "\n",
   );
 }
-const requests = process.argv.slice(2);
+const requests = process.argv
+  .slice(2)
+  .flatMap((id) => (id === "--custom" ? [...blackouts] : [id]));
 for (const incident of requests.length ? requests : incidentIds) {
-  if (!isIncident(incident)) throw Error("Unknown drill.");
+  if (!isScenario(incident)) throw Error("Unknown drill.");
   await record(incident);
 }

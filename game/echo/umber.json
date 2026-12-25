@@ -1,0 +1,57 @@
+{
+  "model": "Qwen4-35B-FP8",
+  "recorded": "2026-12-25T03:23:08.490Z",
+  "incident": "umber",
+  "moves": [
+    {
+      "kind": "inspect",
+      "node": "gateway",
+      "radio": "Checking the entrance.",
+      "duration": 741,
+      "at": 741,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "gateway",
+      "radio": "Switch route. Move incoming traffic to the standby entrance.",
+      "duration": 765,
+      "at": 1506,
+      "penalty": 0
+    },
+    {
+      "kind": "inspect",
+      "node": "payments",
+      "radio": "Checking the charge district for the missing amount.",
+      "duration": 789,
+      "at": 2295,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "payments",
+      "radio": "Roll back payments. Restore the previous payment release.",
+      "duration": 799,
+      "at": 3094,
+      "penalty": 0
+    },
+    {
+      "kind": "inspect",
+      "node": "workers",
+      "radio": "Checking the dispatch district for the 503.",
+      "duration": 954,
+      "at": 4048,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "workers",
+      "radio": "Restart workers. Close idle sessions and reconnect the dispatch crew.",
+      "duration": 862,
+      "at": 4910,
+      "penalty": 0
+    }
+  ],
+  "spent": 4910,
+  "solved": true
+}

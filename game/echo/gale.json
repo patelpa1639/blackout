@@ -1,0 +1,41 @@
+{
+  "model": "Qwen4-35B-FP8",
+  "recorded": "2026-12-25T03:22:00.910Z",
+  "incident": "gale",
+  "moves": [
+    {
+      "kind": "inspect",
+      "node": "cache",
+      "radio": "Checking the catalog copy for missing items.",
+      "duration": 807,
+      "at": 807,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "cache",
+      "radio": "Refresh cache. Replace the saved catalog with a fresh database read.",
+      "duration": 752,
+      "at": 1559,
+      "penalty": 0
+    },
+    {
+      "kind": "inspect",
+      "node": "payments",
+      "radio": "Checking the payment district for the error.",
+      "duration": 799,
+      "at": 2358,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "payments",
+      "radio": "Roll back payments. Restore the previous payment release.",
+      "duration": 804,
+      "at": 3162,
+      "penalty": 0
+    }
+  ],
+  "spent": 3162,
+  "solved": true
+}

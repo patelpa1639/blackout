@@ -1,0 +1,41 @@
+{
+  "model": "Qwen4-35B-FP8",
+  "recorded": "2026-12-25T03:22:24.686Z",
+  "incident": "mist",
+  "moves": [
+    {
+      "kind": "inspect",
+      "node": "cache",
+      "radio": "Checking the catalog copy for missing items.",
+      "duration": 782,
+      "at": 782,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "cache",
+      "radio": "Refresh cache. Replace the saved catalog with a fresh database read.",
+      "duration": 816,
+      "at": 1598,
+      "penalty": 0
+    },
+    {
+      "kind": "inspect",
+      "node": "workers",
+      "radio": "Checking dispatch for connection failure.",
+      "duration": 825,
+      "at": 2423,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "workers",
+      "radio": "Restart workers. Close idle sessions and reconnect the dispatch crew.",
+      "duration": 831,
+      "at": 3254,
+      "penalty": 0
+    }
+  ],
+  "spent": 3254,
+  "solved": true
+}

@@ -1,0 +1,73 @@
+{
+  "model": "Qwen4-35B-FP8",
+  "recorded": "2026-12-25T03:22:46.543Z",
+  "incident": "quartz",
+  "moves": [
+    {
+      "kind": "inspect",
+      "node": "gateway",
+      "radio": "Checking the entrance.",
+      "duration": 750,
+      "at": 750,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "gateway",
+      "radio": "Switch route. Move incoming traffic to the standby entrance.",
+      "duration": 780,
+      "at": 1530,
+      "penalty": 0
+    },
+    {
+      "kind": "inspect",
+      "node": "cache",
+      "radio": "Checking cache for stale catalog data.",
+      "duration": 802,
+      "at": 2332,
+      "penalty": 0
+    },
+    {
+      "kind": "inspect",
+      "node": "database",
+      "radio": "Checking the database source for inventory.",
+      "duration": 797,
+      "at": 3129,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "database",
+      "radio": "Read from primary.",
+      "duration": 763,
+      "at": 3892,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "cache",
+      "radio": "Refresh cache. Replace the saved catalog with a fresh database read.",
+      "duration": 818,
+      "at": 4710,
+      "penalty": 0
+    },
+    {
+      "kind": "inspect",
+      "node": "workers",
+      "radio": "Checking dispatch workers for connection issue.",
+      "duration": 885,
+      "at": 5595,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "workers",
+      "radio": "Restart workers. Close idle sessions and reconnect the dispatch crew.",
+      "duration": 916,
+      "at": 6511,
+      "penalty": 0
+    }
+  ],
+  "spent": 6511,
+  "solved": true
+}

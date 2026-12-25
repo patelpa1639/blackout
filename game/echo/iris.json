@@ -1,0 +1,41 @@
+{
+  "model": "Qwen4-35B-FP8",
+  "recorded": "2026-12-25T03:22:08.799Z",
+  "incident": "iris",
+  "moves": [
+    {
+      "kind": "inspect",
+      "node": "gateway",
+      "radio": "Checking the entrance.",
+      "duration": 743,
+      "at": 743,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "gateway",
+      "radio": "Switch route. Move incoming traffic to the standby entrance.",
+      "duration": 789,
+      "at": 1532,
+      "penalty": 0
+    },
+    {
+      "kind": "inspect",
+      "node": "payments",
+      "radio": "Checking the payment service for the fault.",
+      "duration": 779,
+      "at": 2311,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "payments",
+      "radio": "Roll back payments. Restore the previous payment release.",
+      "duration": 804,
+      "at": 3115,
+      "penalty": 0
+    }
+  ],
+  "spent": 3115,
+  "solved": true
+}

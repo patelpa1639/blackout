@@ -1,0 +1,73 @@
+{
+  "model": "Qwen4-35B-FP8",
+  "recorded": "2026-12-25T03:22:16.651Z",
+  "incident": "kelp",
+  "moves": [
+    {
+      "kind": "inspect",
+      "node": "gateway",
+      "radio": "Checking the entrance.",
+      "duration": 734,
+      "at": 734,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "gateway",
+      "radio": "Switch route. Move incoming traffic to the standby entrance.",
+      "duration": 788,
+      "at": 1522,
+      "penalty": 0
+    },
+    {
+      "kind": "inspect",
+      "node": "cache",
+      "radio": "Checking the cache for stale catalog data.",
+      "duration": 818,
+      "at": 2340,
+      "penalty": 0
+    },
+    {
+      "kind": "inspect",
+      "node": "database",
+      "radio": "Checking the database source for inventory.",
+      "duration": 832,
+      "at": 3172,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "database",
+      "radio": "Read from primary.",
+      "duration": 757,
+      "at": 3929,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "cache",
+      "radio": "Refresh cache.",
+      "duration": 701,
+      "at": 4630,
+      "penalty": 0
+    },
+    {
+      "kind": "inspect",
+      "node": "payments",
+      "radio": "Checking the payment service for the error.",
+      "duration": 873,
+      "at": 5503,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "payments",
+      "radio": "Roll back payments. Restore the previous payment release.",
+      "duration": 795,
+      "at": 6298,
+      "penalty": 0
+    }
+  ],
+  "spent": 6298,
+  "solved": true
+}

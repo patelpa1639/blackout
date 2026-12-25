@@ -1,0 +1,57 @@
+{
+  "model": "Qwen4-35B-FP8",
+  "recorded": "2026-12-25T03:22:11.924Z",
+  "incident": "jade",
+  "moves": [
+    {
+      "kind": "inspect",
+      "node": "gateway",
+      "radio": "Checking the entrance.",
+      "duration": 719,
+      "at": 719,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "gateway",
+      "radio": "Switch route. Move incoming traffic to the standby entrance.",
+      "duration": 813,
+      "at": 1532,
+      "penalty": 0
+    },
+    {
+      "kind": "inspect",
+      "node": "cache",
+      "radio": "Checking cache for stale catalog data.",
+      "duration": 757,
+      "at": 2289,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "cache",
+      "radio": "Refresh cache. Replace the saved catalog with a fresh database read.",
+      "duration": 813,
+      "at": 3102,
+      "penalty": 0
+    },
+    {
+      "kind": "inspect",
+      "node": "payments",
+      "radio": "Checking the charge stage for missing amount.",
+      "duration": 823,
+      "at": 3925,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "payments",
+      "radio": "Roll back payments. Restore the previous payment release.",
+      "duration": 791,
+      "at": 4716,
+      "penalty": 0
+    }
+  ],
+  "spent": 4716,
+  "solved": true
+}

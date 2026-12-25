@@ -1,0 +1,57 @@
+{
+  "model": "Qwen4-35B-FP8",
+  "recorded": "2026-12-25T03:21:54.767Z",
+  "incident": "elm",
+  "moves": [
+    {
+      "kind": "inspect",
+      "node": "gateway",
+      "radio": "Checking the entrance.",
+      "duration": 726,
+      "at": 726,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "gateway",
+      "radio": "Switch route. Move incoming traffic to the standby entrance.",
+      "duration": 786,
+      "at": 1512,
+      "penalty": 0
+    },
+    {
+      "kind": "inspect",
+      "node": "cache",
+      "radio": "Checking the cache for stale catalog data.",
+      "duration": 757,
+      "at": 2269,
+      "penalty": 0
+    },
+    {
+      "kind": "inspect",
+      "node": "database",
+      "radio": "Checking the database source for inventory.",
+      "duration": 792,
+      "at": 3061,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "database",
+      "radio": "Read from primary.",
+      "duration": 718,
+      "at": 3779,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "cache",
+      "radio": "Refresh cache.",
+      "duration": 715,
+      "at": 4494,
+      "penalty": 0
+    }
+  ],
+  "spent": 4494,
+  "solved": true
+}

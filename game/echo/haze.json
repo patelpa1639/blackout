@@ -1,0 +1,57 @@
+{
+  "model": "Qwen4-35B-FP8",
+  "recorded": "2026-12-25T03:22:04.079Z",
+  "incident": "haze",
+  "moves": [
+    {
+      "kind": "inspect",
+      "node": "cache",
+      "radio": "Checking the catalog copy for stale data.",
+      "duration": 840,
+      "at": 840,
+      "penalty": 0
+    },
+    {
+      "kind": "inspect",
+      "node": "database",
+      "radio": "Checking the database source for stale data.",
+      "duration": 795,
+      "at": 1635,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "database",
+      "radio": "Read from primary.",
+      "duration": 700,
+      "at": 2335,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "cache",
+      "radio": "Refresh cache.",
+      "duration": 706,
+      "at": 3041,
+      "penalty": 0
+    },
+    {
+      "kind": "inspect",
+      "node": "payments",
+      "radio": "Checking the payment service for errors.",
+      "duration": 831,
+      "at": 3872,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "payments",
+      "radio": "Roll back payments. Restore the previous payment release.",
+      "duration": 838,
+      "at": 4710,
+      "penalty": 0
+    }
+  ],
+  "spent": 4710,
+  "solved": true
+}

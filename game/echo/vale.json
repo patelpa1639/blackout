@@ -1,0 +1,73 @@
+{
+  "model": "Qwen4-35B-FP8",
+  "recorded": "2026-12-25T03:23:13.412Z",
+  "incident": "vale",
+  "moves": [
+    {
+      "kind": "inspect",
+      "node": "gateway",
+      "radio": "Checking the entrance.",
+      "duration": 749,
+      "at": 749,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "gateway",
+      "radio": "Switch route. Move incoming traffic to the standby entrance.",
+      "duration": 767,
+      "at": 1516,
+      "penalty": 0
+    },
+    {
+      "kind": "inspect",
+      "node": "cache",
+      "radio": "Checking the cache for stale catalog data.",
+      "duration": 836,
+      "at": 2352,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "cache",
+      "radio": "Refresh cache. Replace the saved catalog with a fresh database read.",
+      "duration": 811,
+      "at": 3163,
+      "penalty": 0
+    },
+    {
+      "kind": "inspect",
+      "node": "payments",
+      "radio": "Checking payments for the missing amount.",
+      "duration": 778,
+      "at": 3941,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "payments",
+      "radio": "Roll back payments. Restore the previous payment release.",
+      "duration": 789,
+      "at": 4730,
+      "penalty": 0
+    },
+    {
+      "kind": "inspect",
+      "node": "workers",
+      "radio": "Checking dispatch workers for the 503 error.",
+      "duration": 872,
+      "at": 5602,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "workers",
+      "radio": "Restart workers. Close idle sessions and reconnect the dispatch crew.",
+      "duration": 920,
+      "at": 6522,
+      "penalty": 0
+    }
+  ],
+  "spent": 6522,
+  "solved": true
+}

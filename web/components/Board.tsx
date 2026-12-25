@@ -2,6 +2,7 @@ import { InviteOptions } from "./Invite";
 import { useOnline } from "../connectivity";
 import {
   ArrowRight,
+  Bot,
   Check,
   ChevronRight,
   Dices,
@@ -26,6 +27,7 @@ import {
   type Failures,
 } from "../../game/blackouts";
 import { districtIds, districts, type District } from "../../game/catalog";
+import { echoPace, headStart } from "../../game/recording";
 import type { Report } from "../../lab/check";
 import { icons } from "../icons";
 import { boardDate, raceTime } from "../format";
@@ -213,6 +215,19 @@ export function Scoreboard({
           Standings are unavailable. You can still review this run.
         </p>
       )}
+      <details className="echo-pace">
+        <summary>
+          <Bot /> Recorded Echo
+          <time>{raceTime(echoPace(incident))}</time>
+          <ChevronRight />
+        </summary>
+        <p>
+          Mastra recorded an AI solving this case with the same hidden reports.
+          This time includes a {headStart / 1000}-second head start for you.
+          Compare both paths after you play. Only player crews count in the
+          standings.
+        </p>
+      </details>
       {(localServer ||
         location.hostname === "localhost" ||
         location.hostname === "127.0.0.1") && (
@@ -276,7 +291,11 @@ export function StandingsButton({
       <span className="rival-text">
         <b>
           Crew {team} ·{" "}
-          {leader ? "Beat " + raceTime(leader.spent) : "Set the pace"}
+          {leader
+            ? "Beat " + raceTime(leader.spent)
+            : board
+              ? "Echo " + raceTime(echoPace(board.incident))
+              : "Set the pace"}
         </b>
         <small>
           {board?.day ? "Daily · " + boardDate(board.day) : "Live standings"}

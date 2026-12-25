@@ -1,0 +1,41 @@
+{
+  "model": "Qwen4-35B-FP8",
+  "recorded": "2026-12-25T03:21:47.111Z",
+  "incident": "birch",
+  "moves": [
+    {
+      "kind": "inspect",
+      "node": "cache",
+      "radio": "Checking the catalog copy for missing items.",
+      "duration": 856,
+      "at": 856,
+      "penalty": 0
+    },
+    {
+      "kind": "inspect",
+      "node": "database",
+      "radio": "Checking the database source for stale data.",
+      "duration": 774,
+      "at": 1630,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "database",
+      "radio": "Read from primary.",
+      "duration": 767,
+      "at": 2397,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "cache",
+      "radio": "Refresh cache.",
+      "duration": 711,
+      "at": 3108,
+      "penalty": 0
+    }
+  ],
+  "spent": 3108,
+  "solved": true
+}

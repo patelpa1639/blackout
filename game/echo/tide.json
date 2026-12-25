@@ -1,0 +1,73 @@
+{
+  "model": "Qwen4-35B-FP8",
+  "recorded": "2026-12-25T03:23:02.107Z",
+  "incident": "tide",
+  "moves": [
+    {
+      "kind": "inspect",
+      "node": "cache",
+      "radio": "Checking the catalog copy for stale data.",
+      "duration": 745,
+      "at": 745,
+      "penalty": 0
+    },
+    {
+      "kind": "inspect",
+      "node": "database",
+      "radio": "Checking the database source for stale data.",
+      "duration": 788,
+      "at": 1533,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "database",
+      "radio": "Read from primary.",
+      "duration": 717,
+      "at": 2250,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "cache",
+      "radio": "Refresh cache.",
+      "duration": 730,
+      "at": 2980,
+      "penalty": 0
+    },
+    {
+      "kind": "inspect",
+      "node": "payments",
+      "radio": "Checking the payment service for the error.",
+      "duration": 780,
+      "at": 3760,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "payments",
+      "radio": "Roll back payments. Restore the previous payment release.",
+      "duration": 781,
+      "at": 4541,
+      "penalty": 0
+    },
+    {
+      "kind": "inspect",
+      "node": "workers",
+      "radio": "Checking dispatch workers for the connection fault.",
+      "duration": 965,
+      "at": 5506,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "workers",
+      "radio": "Restart workers. Close idle sessions and reconnect the dispatch crew.",
+      "duration": 864,
+      "at": 6370,
+      "penalty": 0
+    }
+  ],
+  "spent": 6370,
+  "solved": true
+}

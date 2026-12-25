@@ -1,0 +1,25 @@
+{
+  "model": "Qwen4-35B-FP8",
+  "recorded": "2026-12-25T03:22:22.965Z",
+  "incident": "lunar",
+  "moves": [
+    {
+      "kind": "inspect",
+      "node": "workers",
+      "radio": "Dispatch returned 503; inspecting workers district.",
+      "duration": 864,
+      "at": 864,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "workers",
+      "radio": "Restart workers. Close idle sessions and reconnect the dispatch crew.",
+      "duration": 852,
+      "at": 1716,
+      "penalty": 0
+    }
+  ],
+  "spent": 1716,
+  "solved": true
+}

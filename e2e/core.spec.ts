@@ -298,6 +298,8 @@ test("a custom blackout has live standings, shared discoveries and separate comp
   await expect(page.locator(".standings")).toContainText(
     "No successful deliveries",
   );
+  await expect(page.locator(".echo-pace")).toContainText("Recorded Echo");
+  await expect(page.locator(".standings li")).toHaveCount(0);
   const link = page.url();
   const playerOne = await browser.newPage({ reducedMotion: "reduce" });
   const teammate = await browser.newPage({ reducedMotion: "reduce" });
@@ -326,6 +328,8 @@ test("a custom blackout has live standings, shared discoveries and separate comp
     await fix(playerOne, "payments");
     await expect(page.locator(".standings li")).toContainText("2 players");
     await expect(page.locator(".board-stats")).toContainText("1 restored");
+    await expect(page.locator(".standings li")).toHaveCount(1);
+    await expect(page.locator(".standings li")).not.toContainText("Echo");
     await player(playerOne, "Standings").click();
     await expect(playerOne.locator(".standings .mine")).toContainText("Crew 1");
     await player(playerOne, "Copy result and challenge").click();

@@ -1,0 +1,41 @@
+{
+  "model": "Qwen4-35B-FP8",
+  "recorded": "2026-12-25T03:22:53.069Z",
+  "incident": "reef",
+  "moves": [
+    {
+      "kind": "inspect",
+      "node": "payments",
+      "radio": "Checking the payments district for the fault.",
+      "duration": 786,
+      "at": 786,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "payments",
+      "radio": "Roll back payments. Restore the previous payment release.",
+      "duration": 819,
+      "at": 1605,
+      "penalty": 0
+    },
+    {
+      "kind": "inspect",
+      "node": "workers",
+      "radio": "Checking dispatch for the connection error.",
+      "duration": 844,
+      "at": 2449,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "workers",
+      "radio": "Restart workers. Close idle sessions and reconnect the dispatch crew.",
+      "duration": 861,
+      "at": 3310,
+      "penalty": 0
+    }
+  ],
+  "spent": 3310,
+  "solved": true
+}

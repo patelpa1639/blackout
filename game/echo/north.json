@@ -1,0 +1,97 @@
+{
+  "model": "Qwen4-35B-FP8",
+  "recorded": "2026-12-25T03:22:27.945Z",
+  "incident": "north",
+  "moves": [
+    {
+      "kind": "inspect",
+      "node": "cache",
+      "radio": "Checking the catalog copy for missing items.",
+      "duration": 822,
+      "at": 822,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "cache",
+      "radio": "Refresh cache. Replace the saved catalog with a fresh database read.",
+      "duration": 985,
+      "at": 1807,
+      "penalty": 30000
+    },
+    {
+      "kind": "inspect",
+      "node": "database",
+      "radio": "Checking the database source for stale data.",
+      "duration": 808,
+      "at": 32615,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "database",
+      "radio": "Read from primary.",
+      "duration": 803,
+      "at": 33418,
+      "penalty": 0
+    },
+    {
+      "kind": "inspect",
+      "node": "workers",
+      "radio": "Checking order delivery to the docks.",
+      "duration": 893,
+      "at": 34311,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "workers",
+      "radio": "Restart workers. Close idle sessions and reconnect the dispatch crew.",
+      "duration": 881,
+      "at": 35192,
+      "penalty": 0
+    },
+    {
+      "kind": "inspect",
+      "node": "gateway",
+      "radio": "Checking the entrance for routing issues.",
+      "duration": 850,
+      "at": 36042,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "gateway",
+      "radio": "Switch route. Move incoming traffic to the standby entrance.",
+      "duration": 858,
+      "at": 36900,
+      "penalty": 30000
+    },
+    {
+      "kind": "inspect",
+      "node": "payments",
+      "radio": "Checking payments district for hidden faults.",
+      "duration": 867,
+      "at": 67767,
+      "penalty": 0
+    },
+    {
+      "kind": "inspect",
+      "node": "payments",
+      "radio": "Checking payment processing district.",
+      "duration": 881,
+      "at": 68648,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "cache",
+      "radio": "Refresh cache.",
+      "duration": 871,
+      "at": 69519,
+      "penalty": 0
+    }
+  ],
+  "spent": 69519,
+  "solved": true
+}
