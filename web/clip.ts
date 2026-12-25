@@ -8,6 +8,8 @@ const choices = challenge.querySelector<HTMLElement>(".clip-end")!;
 const answer = challenge.querySelector<HTMLButtonElement>(".clip-answer")!;
 const replay = challenge.querySelector<HTMLButtonElement>(".clip-replay")!;
 const waiting = challenge.querySelector<HTMLElement>(".clip-wait")!;
+const progress = waiting.querySelector("progress")!;
+const percent = waiting.querySelector("strong")!;
 const problem = challenge.querySelector<HTMLElement>(".clip-error")!;
 const retry = challenge.querySelector<HTMLButtonElement>(".clip-retry")!;
 const enter = challenge.querySelector<HTMLAnchorElement>(".clip-try")!;
@@ -19,6 +21,37 @@ const cache = new Map<Part, File>();
 let local: Record<Part, File> | undefined;
 let part: Part = "fault";
 let busy = false;
+
+async function readMovie(response: Response, id: Part) {
+  const length = Number(
+    response.headers.get("Content-Length") ??
+      document.querySelector<HTMLMetaElement>(
+        'meta[name="blackout-' + id + '-bytes"]',
+      )?.content,
+  );
+  if (!response.body || !Number.isFinite(length) || length <= 0) {
+    return new Blob([await response.arrayBuffer()], { type: "video/mp4" });
+  }
+  const reader = response.body.getReader();
+  const chunks: BlobPart[] = [];
+  let received = 0;
+  try {
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      chunks.push(value);
+      received += value.byteLength;
+      const next = Math.min(99, Math.floor((received / length) * 100));
+      if (next !== progress.value) {
+        progress.value = next;
+        percent.textContent = next + "%";
+      }
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  return new Blob(chunks, { type: "video/mp4" });
+}
 
 async function load(id: Part): Promise<File> {
   if (embedded) {
@@ -36,7 +69,7 @@ async function load(id: Part): Promise<File> {
     signal: AbortSignal.timeout(30000),
   });
   if (!response.ok) throw Error("Clip not available");
-  const movie = new Blob([await response.arrayBuffer()], { type: "video/mp4" });
+  const movie = await readMovie(response, id);
   const result = {
     movie: URL.createObjectURL(movie),
     captions: path + ".vtt",
@@ -68,6 +101,8 @@ async function play(id: Part) {
   part = id;
   busy = true;
   choices.hidden = watch.hidden = problem.hidden = true;
+  progress.removeAttribute("value");
+  percent.textContent = "";
   waiting.hidden = false;
   waiting.focus({ preventScroll: true });
   try {

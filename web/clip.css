@@ -42,9 +42,33 @@ body {
   z-index: 4;
   display: grid;
   place-items: center;
-  font: 14px var(--mono);
+  align-content: center;
+  gap: 14px;
+  padding: 12px;
+  text-align: center;
+  font: 450 clamp(12px, 6cqw, 14px) / 1.3 var(--mono);
   color: #fdf5e6;
-  background: #07101be8;
+  background: #07101bf2;
+}
+#challenge .clip-wait progress {
+  display: block;
+  width: min(100%, 180px);
+  height: 7px;
+  accent-color: var(--clip-amber);
+}
+#challenge .clip-wait p {
+  font:
+    450 clamp(12px, 5cqw, 15px) / 1.45 "Inter Variable",
+    system-ui,
+    sans-serif;
+  color: var(--clip-dim);
+  max-width: 17ch;
+  text-wrap: balance;
+}
+#challenge .clip-wait strong {
+  display: inline-block;
+  color: var(--clip-amber);
+  font-weight: 550;
 }
 #challenge {
   min-height: 100vh;

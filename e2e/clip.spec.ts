@@ -97,3 +97,53 @@ test("a missing clip does not block a takeover", async ({ page }) => {
   await page.getByRole("button", { name: "Take over here" }).click();
   await expect(page.locator(".brief")).toContainText("test 2");
 });
+
+test("a slow download shows its actual progress and still offers the playable order", async ({
+  page,
+}) => {
+  // Pause after delivering a known portion of the actual film. The local
+  // Convex server sends a chunked response with no Content-Length.
+  await page.addInitScript(() => {
+    const original = window.fetch.bind(window);
+    window.fetch = async (...args) => {
+      const response = await original(...args);
+      if (!response.url.endsWith("/film/fault.mp4")) return response;
+      const data = new Uint8Array(await response.arrayBuffer());
+      const portion = Math.ceil(data.length / 4);
+      return new Response(
+        new ReadableStream({
+          start(controller) {
+            controller.enqueue(data.subarray(0, portion));
+            window.addEventListener(
+              "continue-clip",
+              () => controller.enqueue(data.subarray(portion, portion * 3)),
+              { once: true },
+            );
+            window.addEventListener(
+              "interrupt-clip",
+              () => controller.error(new Error("Connection lost")),
+              { once: true },
+            );
+          },
+        }),
+        { headers: response.headers },
+      );
+    };
+  });
+  await page.goto("./echo.html");
+  await page.getByRole("button", { name: /Watch 0:10/ }).click();
+  const meter = page.getByRole("progressbar", { name: "Video download" });
+  await expect(meter).toHaveJSProperty("value", 25);
+  await expect(page.locator(".clip-wait")).toContainText("25%");
+  await page.setViewportSize({ width: 568, height: 320 });
+  await page.evaluate(() => window.dispatchEvent(new Event("continue-clip")));
+  await expect(meter).toHaveJSProperty("value", 75);
+  await expect(page.getByText("75%", { exact: true })).toBeVisible();
+  await page.evaluate(() => window.dispatchEvent(new Event("interrupt-clip")));
+  const retry = page.getByRole("button", { name: "Try video again" });
+  await expect(retry).toBeFocused();
+  await retry.click();
+  await expect(meter).toHaveJSProperty("value", 25);
+  await page.getByRole("link", { name: "Play Echo’s mistake" }).click();
+  await expect(page.locator(".lesson-note")).toContainText("30 seconds");
+});

@@ -143,8 +143,10 @@
                   Replay mistake
                 </button>
               </div>
-              <div class="clip-wait" tabindex="-1" role="status" hidden>
-                Loading clip…
+              <div class="clip-wait" tabindex="-1" hidden>
+                <span>Loading <strong aria-hidden="true"></strong></span>
+                <progress max="100" aria-label="Video download"></progress>
+                <p>You can start the repair now.</p>
               </div>
               <div class="clip-error" role="status" hidden>
                 <p>This browser could not play the clip.</p>

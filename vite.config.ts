@@ -1,6 +1,6 @@
 import { defineConfig, type Plugin } from "vite";
 import { join } from "node:path";
-import { writeFile, readFile } from "node:fs/promises";
+import { writeFile, readFile, stat } from "node:fs/promises";
 import { brotliCompressSync, constants } from "node:zlib";
 import { finishRelease } from "./hosting/release";
 import { sharingTags } from "./hosting/sharing";
@@ -24,8 +24,24 @@ function releaseFiles(): Plugin {
     configResolved({ env }) {
       cloudUrl = env.VITE_CONVEX_URL;
     },
-    transformIndexHtml(_html, context) {
-      return sharingTags(cloudUrl, context.path === "/echo.html");
+    async transformIndexHtml(_html, context) {
+      const clip = context.path === "/echo.html";
+      const tags = sharingTags(cloudUrl, clip);
+      // Convex can send chunked video responses. Report the real byte counts
+      // even when there is no Content-Length, without fetching either movie.
+      if (clip) {
+        for (const part of ["fault", "answer"]) {
+          const { size } = await stat(join("public/film", part + ".mp4"));
+          tags.push({
+            tag: "meta",
+            attrs: {
+              name: "blackout-" + part + "-bytes",
+              content: String(size),
+            },
+          });
+        }
+      }
+      return tags;
     },
     async writeBundle({ dir }, files) {
       if (!dir) return;
