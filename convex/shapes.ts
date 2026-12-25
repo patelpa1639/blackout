@@ -37,6 +37,11 @@ const hop = v.object({
   path: v.string(),
   status: v.number(),
   detail: v.string(),
+  // Only the fixture's own messages belong here. Earlier saved rooms
+  // contain the outcome only and stay playable until they expire.
+  exchange: v.optional(
+    v.object({ sent: v.optional(v.string()), received: v.string() }),
+  ),
 });
 export const report = v.object({
   passed: v.boolean(),

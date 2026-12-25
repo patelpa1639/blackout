@@ -5,7 +5,8 @@ import {
   ShieldCheck,
   ChevronRight,
 } from "lucide-react";
-import { briefs } from "../../game/catalog";
+import { briefs, type District } from "../../game/catalog";
+import { OrderSteps } from "./OrderSteps";
 import { type Shift, testActions } from "../../game/engine";
 import { issuesThrough, reproduceCommand } from "../../game/evidence";
 import { trialPath } from "../../lab/path";
@@ -16,10 +17,12 @@ export function Proof({
   s,
   index,
   close,
+  inspect,
 }: {
   s: Shift;
   index: number;
   close: () => void;
+  inspect?: (node: District) => void;
 }) {
   const [cursor, setCursor] = useState(index);
   const turn = s.turns[cursor],
@@ -60,19 +63,16 @@ export function Proof({
         <Activity />
         <b>{r.summary}</b>
       </div>
-      <div className="hops">
-        {r.hops.map((hop, i) => (
-          <div key={hop.stage}>
-            <b className={!r.passed && i === r.hops.length - 1 ? "down" : "ok"}>
-              {hop.status}
-            </b>
-            <code>
-              {hop.method} {hop.path}
-            </code>
-            <span>{hop.detail}</span>
-          </div>
-        ))}
-      </div>
+      <OrderSteps
+        key={"order-" + cursor}
+        report={r}
+        previous={s.turns[cursor - 1]?.report}
+        inspect={
+          cursor === s.turns.length - 1 && s.phase === "live"
+            ? inspect
+            : undefined
+        }
+      />
       {issue ? (
         <div className="event-detail">
           <b>Sentry · {issue.type}</b>
@@ -140,7 +140,7 @@ export function Proof({
         </a>
       )}
       {command && (
-        <details className="reproduction" key={cursor}>
+        <details className="reproduction" key={"command-" + cursor}>
           <summary>Reproduce locally</summary>
           <p className="fine">
             After installing the game dependencies, run this command in the

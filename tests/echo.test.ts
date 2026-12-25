@@ -41,7 +41,11 @@ for (const id of [...incidentIds, ...blackouts])
 test("a custom run exposes the trace but no unopened service status or repair", async () => {
   const start = await startRecording("willow");
   const before = observation(start, []);
-  assert.deepEqual(before.trace, latest(start)?.hops);
+  assert.deepEqual(
+    before.trace,
+    latest(start)?.hops.map(({ exchange: _exchange, ...hop }) => hop),
+  );
+  assert(!JSON.stringify(before.trace).includes("exchange"));
   assert(!JSON.stringify(before).includes("willow"));
   assert(
     before.board.every(

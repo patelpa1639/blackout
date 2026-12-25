@@ -1567,19 +1567,6 @@ input[type="checkbox"] {
 .receipt-title svg {
   width: 18px;
 }
-.hops > div {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: 10px;
-  font-size: 12px;
-  border-top: 1px solid var(--line);
-  padding: 11px 0;
-}
-.hops span {
-  color: #b5c8db;
-  text-align: right;
-}
 code,
 .hops b {
   font: 12px var(--mono);
@@ -2161,13 +2148,6 @@ details p.fine {
   }
   .switches svg {
     width: 15px;
-  }
-  .hops > div {
-    font-size: 11px;
-    gap: 6px;
-  }
-  .hops code {
-    font-size: 11px;
   }
 }
 @media (max-width: 370px) {

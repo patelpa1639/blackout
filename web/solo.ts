@@ -28,6 +28,7 @@ function valid(s: Shift | null): s is Shift {
       (d) =>
         d?.seat === 0 &&
         isDistrict(d.node) &&
+        Number.isFinite(d.at) &&
         Number.isInteger(d.turn) &&
         d.turn >= 1 &&
         d.turn <= s.turns.length,
@@ -44,12 +45,20 @@ function valid(s: Shift | null): s is Shift {
   if (
     s.rewind &&
     (s.mode !== "practice" ||
+      !Number.isSafeInteger(s.rewind.test) ||
+      s.rewind.test < 1 ||
       (s.rewind.lesson !== undefined &&
         (!Number.isSafeInteger(s.rewind.lesson) || s.rewind.lesson < 0)) ||
       !Array.isArray(s.rewind.setup) ||
       !s.rewind.setup.every(isDistrict) ||
       !Array.isArray(s.rewind.original) ||
-      !s.rewind.original.every((step) => isDistrict(step?.node)))
+      !s.rewind.original.every(
+        (step) =>
+          isDistrict(step?.node) &&
+          typeof step.summary === "string" &&
+          typeof step.progress === "boolean" &&
+          typeof step.passed === "boolean",
+      ))
   )
     return false;
   return s.turns.every(
@@ -59,19 +68,45 @@ function valid(s: Shift | null): s is Shift {
       t.via === "local" &&
       Number.isFinite(t.at) &&
       Number.isFinite(t.penalty) &&
+      Number.isFinite(t.latency) &&
+      typeof t.progress === "boolean" &&
       t.report?.passed === (s.phase === "won" && i === s.turns.length - 1) &&
       typeof t.report.summary === "string" &&
       Array.isArray(t.report.hops) &&
       t.report.hops.length > 0 &&
+      t.report.hops.length <= 4 &&
       t.report.hops.every(
-        (h) => isDistrict(h?.district) && Number.isInteger(h.status),
+        (h) =>
+          isDistrict(h?.district) &&
+          Number.isInteger(h.status) &&
+          typeof h.detail === "string" &&
+          typeof h.path === "string" &&
+          (h.method === "GET" || h.method === "POST") &&
+          ["entrance", "catalog", "charge", "dispatch"].includes(h.stage) &&
+          (h.exchange === undefined ||
+            (typeof h.exchange?.received === "string" &&
+              (h.exchange.sent === undefined ||
+                typeof h.exchange.sent === "string"))),
       ) &&
       (t.report.issue === null ||
         (typeof t.report.issue?.id === "string" &&
-          Array.isArray(t.report.issue.trail))) &&
-      districtIds.every(
-        (node) => typeof t.report.readings?.[node]?.summary === "string",
-      ),
+          typeof t.report.issue.message === "string" &&
+          typeof t.report.issue.type === "string" &&
+          typeof t.report.issue.release === "string" &&
+          typeof t.report.issue.fingerprint === "string" &&
+          Array.isArray(t.report.issue.trail) &&
+          t.report.issue.trail.every(
+            (message) => typeof message === "string",
+          ))) &&
+      districtIds.every((node) => {
+        const value = t.report.readings?.[node];
+        return (
+          typeof value?.summary === "string" &&
+          typeof value.metric === "string" &&
+          typeof value.detail === "string" &&
+          ["down", "ok", "warning"].includes(value.status)
+        );
+      }),
   );
 }
 

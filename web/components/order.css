@@ -1,0 +1,151 @@
+.hops {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+}
+.hops li {
+  border-top: 1px solid var(--line);
+}
+button.hop {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto auto 1fr auto;
+  gap: 9px;
+  align-items: center;
+  text-align: left;
+  font-size: 12px;
+  padding: 12px 0;
+  border-radius: 4px;
+}
+.hop:hover,
+.hop[aria-expanded="true"] {
+  color: white;
+}
+.hop span:not(.sr-text) {
+  color: #b5c8db;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.hop b,
+.hop-body header,
+.go-inspect {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.hop > svg,
+.go-inspect svg {
+  width: 15px;
+  height: 15px;
+}
+.hop > svg {
+  color: var(--muted);
+}
+.hop[aria-expanded="true"] > svg {
+  transform: rotate(180deg);
+}
+.hop:hover > svg,
+.hop[aria-expanded="true"] > svg {
+  color: var(--aqua);
+}
+.hop b svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.7;
+}
+.hop-body {
+  border: 1px solid #2b455e;
+  border-radius: 9px;
+  background: #0a1525;
+  margin: 0 0 12px;
+  padding: 13px;
+  font-size: 13px;
+}
+.hop-body header {
+  justify-content: space-between;
+}
+.hop-body small {
+  color: #acbfd3;
+  font: 11px var(--mono);
+}
+.hop-body .different {
+  color: var(--aqua);
+}
+.modal-inner .hop-body p {
+  font-size: 13px;
+  line-height: 1.45;
+  margin: 5px 0 0;
+  color: #c4d4e7;
+}
+.exchange {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 5px 10px;
+  font: 12px/1.55 var(--mono);
+  color: #afbed0;
+  margin: 10px 0 0;
+}
+.exchange dd {
+  min-width: 0;
+  margin: 0;
+}
+.exchange code {
+  color: #b2f9f0;
+  overflow-wrap: anywhere;
+  margin: 0;
+  line-height: inherit;
+}
+.exchange code span {
+  display: inline-block;
+  max-width: 100%;
+}
+.hop-body details {
+  border-top: 1px solid var(--line);
+  margin-top: 10px;
+  padding-top: 9px;
+}
+.hop-body summary {
+  font-size: 12px;
+}
+.hop-body .go-inspect {
+  margin: 9px 0 -4px;
+  padding: 5px 0;
+  color: var(--aqua);
+  font-weight: 650;
+}
+.hop-body .go-inspect:hover {
+  color: white;
+}
+@media (max-width: 500px) {
+  button.hop {
+    font-size: 11px;
+    gap: 6px;
+  }
+  .hops code,
+  .hops b,
+  .exchange {
+    font-size: 11px;
+  }
+  .hop b {
+    gap: 3px;
+  }
+  .hop-body {
+    padding: 11px;
+  }
+}
+@media (max-width: 365px) {
+  .hop span:not(.sr-text) {
+    grid-column: 2 / span 2;
+    text-align: left;
+  }
+  .hop > svg {
+    grid-column: 4;
+    grid-row: 1 / span 2;
+  }
+  .hop code {
+    grid-column: 2 / span 2;
+  }
+  button.hop {
+    row-gap: 2px;
+  }
+}

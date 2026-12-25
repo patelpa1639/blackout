@@ -25,7 +25,9 @@ export function observation(state: Shift, moves: RivalMove[]) {
     incident: briefs[incident].alert,
     goal: briefs[incident].goal,
     board,
-    trace: report.hops,
+    // Keep the original recording protocol even when the evidence viewer
+    // learns to display more diagnostic material.
+    trace: report.hops.map(({ exchange: _exchange, ...hop }) => hop),
     history: moves.map((m) => ({
       kind: m.kind,
       node: m.node,

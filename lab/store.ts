@@ -127,6 +127,7 @@ export type Hop = {
   path: string;
   status: number;
   detail: string;
+  exchange?: { sent?: string; received: string };
 };
 export type CustomerResult = {
   hops: Hop[];
@@ -219,18 +220,22 @@ export async function purchase(c: Configuration): Promise<CustomerResult> {
     data?: object,
   ) {
     const method = data ? "POST" : "GET";
+    // The only bodies are created here by this synthetic customer and the
+    // four isolated handlers above. Never copy a room request or its headers.
+    const sent = data ? JSON.stringify(data) : undefined;
     const response = await handle(
       new Request("https://fixture.invalid" + path, {
         method,
-        ...(data
+        ...(sent
           ? {
-              body: JSON.stringify(data),
+              body: sent,
               headers: { "Content-Type": "application/json" },
             }
           : {}),
       }),
     );
-    const payload = (await response.json()) as Record<string, unknown>;
+    const received = await response.text();
+    const payload = JSON.parse(received) as Record<string, unknown>;
     const hop: Hop = {
       stage,
       district,
@@ -238,6 +243,7 @@ export async function purchase(c: Configuration): Promise<CustomerResult> {
       path,
       status: response.status,
       detail: String(payload.error ?? ""),
+      exchange: sent ? { sent, received } : { received },
     };
     hops.push(hop);
     return { payload, hop };

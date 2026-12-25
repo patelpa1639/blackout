@@ -75,7 +75,8 @@ export async function captureFailure(
       category: "http",
       message: hop.method + " " + hop.path + " · " + hop.status,
       data: { status_code: hop.status },
-      level: hop.status >= 400 ? "error" : "info",
+      // The last check also fails on a successful but empty catalog reply.
+      level: hop === failed || hop.status >= 400 ? "error" : "info",
     });
   }
   scope.captureException(error);

@@ -4,7 +4,8 @@ import { setTimeout as wait } from "node:timers/promises";
 import { api } from "../convex/_generated/api";
 import type { Id } from "../convex/_generated/dataModel";
 import { incidentIds, type Incident, type District } from "../game/catalog";
-import { latest, finished } from "../game/engine";
+import { latest, finished, testActions } from "../game/engine";
+import { check } from "../lab/check";
 import { dailyOutage } from "../game/daily";
 
 // Intentionally fixed to local development. These checks create test rooms.
@@ -111,6 +112,16 @@ for (const incident of incidentIds) {
     s.turns.every((t) => t.via === "http"),
     "Verify CONVEX_SITE_URL for HTTP actions",
   );
+  // A watch process can miss an edit outside convex/. Verify the observed
+  // storefront responses against the exact fixture in this checkout.
+  for (const [i, turn] of s.turns.entries()) {
+    const local = await check(incident, testActions(s, i));
+    assert.deepEqual(
+      turn.report.hops,
+      local.hops,
+      "Backend fixture is out of date",
+    );
+  }
   latencies.push(...s.turns.map((t) => t.latency));
   console.log(
     incident,

@@ -919,7 +919,19 @@ function App() {
             />
           )}
           {dialog === "proof" && s && report && (
-            <Proof s={s} index={currentTurn} close={close} />
+            <Proof
+              s={s}
+              index={currentTurn}
+              close={close}
+              inspect={(node) => {
+                flushSync(() => inspect(node));
+                const target = document.querySelector<HTMLButtonElement>(
+                  canAct ? ".repair" : "[data-node=" + node + "]",
+                );
+                target?.focus({ preventScroll: true });
+                target?.scrollIntoView({ block: "nearest" });
+              }}
+            />
           )}
           {dialog === "services" && report && (
             <Modal
