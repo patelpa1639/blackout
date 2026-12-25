@@ -381,3 +381,48 @@ test("the player can step through the failed and working branches without changi
     useInnerText: true,
   });
 });
+
+test("a lost 3D context can still show the delivery, even with one missing shot", async ({
+  page,
+}) => {
+  const requests: string[] = [];
+  page.on("request", (r) => {
+    if (/island-(checkout|market|docks|departure)/.test(r.url()))
+      requests.push(new URL(r.url()).pathname);
+  });
+  await page.route("**/island-market-down.webp", (route) => route.abort());
+  await page.goto("./#call");
+  for (const turn of turns) {
+    await phase(page, "first");
+    await pick(page, 0);
+    await phase(page, "final");
+    await pick(page, 1);
+    await phase(page, "reveal");
+    await forward(page, turn);
+  }
+  expect(requests).toEqual([]);
+  await button(page, "Watch delivery").click();
+  await page.locator(".city canvas").evaluate((el) => {
+    const gl = (el as HTMLCanvasElement).getContext("webgl2");
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
+  });
+  await expect(page.locator(".city")).toHaveAttribute("data-engine", "flat");
+  const still = page.locator(".delivery-still");
+  await expect(still).toBeVisible();
+  await expect(still).toHaveAttribute("src", /island-checkout-down\.webp$/);
+  await page.locator(".delivery-sequence button").nth(2).click();
+  await expect(still).toHaveAttribute("src", /island-market-down\.webp$/);
+  await expect(still).toHaveJSProperty("complete", true);
+  await expect(still).toBeHidden();
+  await expect(page.locator(".still")).toHaveCSS("opacity", "1");
+  await expect(page.locator(".still svg path")).toHaveCount(2);
+  await expect(page.locator(".delivery-caption h2")).toHaveText("Still empty");
+  await button(page, "Departure").click();
+  await expect(still).toBeVisible();
+  await expect(still).toHaveAttribute("src", /island-departure\.webp$/);
+  await expect(still).toHaveJSProperty("naturalWidth", 1120);
+  await button(page, "Close replay").click();
+  await expect(still).toHaveCount(0);
+  await expect(page.locator(".still svg path")).toHaveCount(3);
+  expect(requests).toHaveLength(3);
+});

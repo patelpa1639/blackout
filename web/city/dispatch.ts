@@ -5,6 +5,15 @@ import type { View } from "./renderer";
 
 export const shippingLane = 84;
 export const buoyRadius = (index: number) => (index === 1 ? 62 : 54);
+export const closeups = [
+  "island-checkout-down.webp",
+  "island-checkout-up.webp",
+  "island-market-down.webp",
+  "island-market-up.webp",
+  "island-docks-down.webp",
+  "island-docks-up.webp",
+  "island-departure.webp",
+] as const;
 
 // The final shot tracks the freighter along the east quay. The first
 // derivative is zero at departure. The hull eases away before turning.

@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { closeups } from "../web/city/dispatch";
 
 const button = (page: Page, name: string) =>
   page.getByRole("button", { name, exact: true });
@@ -41,6 +42,7 @@ test("save, cold-start offline, win against Echo, reload and remove only the gam
   expect(saved.paths).toContain("/sound/harbor.mp3");
   expect(saved.paths).toContain("/sound/print.mp3");
   expect(saved.paths).toContain("/island-phone.webp");
+  for (const name of closeups) expect(saved.paths).toContain("/" + name);
   expect(saved.paths.some((x) => x.includes("/code/sentry-"))).toBe(true);
   expect(
     saved.paths.filter((path) =>
@@ -48,7 +50,10 @@ test("save, cold-start offline, win against Echo, reload and remove only the gam
     ),
   ).toEqual([]);
   expect(
-    saved.paths.some((x) => x.includes("trial") || x.endsWith(".br")),
+    saved.paths.some(
+      (x) =>
+        x.includes("trial") || x.startsWith("/order/") || x.endsWith(".br"),
+    ),
   ).toBe(false);
   await button(page, "Done").click();
   const base = page.url();

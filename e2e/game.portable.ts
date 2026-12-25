@@ -255,6 +255,13 @@ test("an offline report can undo a wasted repair and still return to the origina
 test("Make the call and the opposite shipment work entirely in the offline file", async ({
   page,
 }) => {
+  await page.addInitScript(() => {
+    try {
+      localStorage.setItem("blackout:v2:display", "flat");
+    } catch {
+      /* file origins may not have storage */
+    }
+  });
   const observed = await disconnected(page);
   await press(page, "Make the call");
   await expect(page.getByRole("button", { name: "Host a vote" })).toHaveCount(
@@ -287,6 +294,13 @@ test("Make the call and the opposite shipment work entirely in the offline file"
     await press(page, "Watch delivery");
     await expect(page.locator(".delivery-sequence button")).toHaveCount(7);
     await press(page, "Departure");
+    if (await page.locator(".city[data-engine=flat]").count()) {
+      await expect(page.locator(".delivery-still")).toBeVisible();
+      await expect(page.locator(".delivery-still")).toHaveJSProperty(
+        "naturalWidth",
+        1120,
+      );
+    }
     await expect(page.locator(".delivery-caption h2")).toHaveText(
       "Order shipped.",
     );

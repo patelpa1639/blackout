@@ -23,7 +23,8 @@ import { followStop, framing, placeLabels, type Box } from "./layout";
 import type { Harbor, Pin, Quality, View } from "./renderer";
 import { Still } from "./Still";
 import { reportRoute, type Route } from "./route";
-import { dispatchShot, type ReplayFocus } from "./dispatch";
+import { closeups, dispatchShot, type ReplayFocus } from "./dispatch";
+import { asset } from "../assets";
 import { roofs } from "./poster.json";
 import { icons } from "../icons";
 export type Display = "auto" | "high" | "low" | "flat";
@@ -441,6 +442,19 @@ export function City(props: Props) {
         report={fallback ? route : undefined}
       />
       <canvas ref={canvas} aria-hidden="true" />
+      {fallback && props.replay && (
+        <img
+          key={props.replay.index}
+          className="delivery-still"
+          src={asset(closeups[props.replay.index])}
+          alt=""
+          width={1120}
+          height={784}
+          onLoad={(e) => {
+            e.currentTarget.dataset.loaded = "true";
+          }}
+        />
+      )}
       <div className="grade" />
       <div ref={bounds} className="bounds" aria-hidden="true" />
       {props.spotlight && (
