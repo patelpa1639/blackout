@@ -1,13 +1,14 @@
 import {
   ArrowRight,
   ChevronRight,
+  CirclePlay,
   Lightbulb,
   LayoutGrid,
   Radio,
 } from "lucide-react";
 import { calls, choices, letter } from "../../game/calls";
 import { audienceLimit } from "../../game/audience";
-import { openCall, openVote, allModes } from "../session";
+import { openCall, openVote, allModes, playIntro } from "../session";
 import { repeatedTap } from "../calls/taps";
 import { Wordmark } from "./Common";
 import "./opening.css";
@@ -42,6 +43,13 @@ export function Opening({ seed, online }: { seed: number; online: boolean }) {
               <Radio /> Host a vote <span>1–{audienceLimit}</span>
             </button>
           )}
+          <button
+            className="open-intro"
+            onClick={() => playIntro(seed)}
+            aria-label="Play intro, 6 seconds"
+          >
+            <CirclePlay /> Intro <span>0:06</span>
+          </button>
           <button onClick={allModes}>
             <LayoutGrid />
             All modes

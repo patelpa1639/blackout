@@ -50,6 +50,7 @@ import {
   parseSailing,
   parseOrderInvite,
   parseShipment,
+  sailingName,
 } from "../game/shipment";
 import { callCount, type Choice } from "../game/calls";
 import { readVoteRoute, voteHash, type VoteRoute } from "./calls/routing";
@@ -73,7 +74,7 @@ type Snapshot = {
   watchId: FeedId | null;
   review: { id: RoomId | FeedId; position: number } | null;
   lesson: Lesson | null;
-  film: "intro" | "demo" | null;
+  film: { mode: "intro" | "demo"; seed: number | null; play: boolean } | null;
   opening: number | null;
   call: { seed: number; visit: number } | null;
   vote: VoteRoute | null;
@@ -469,6 +470,19 @@ export function showFilm(full = false) {
   address(baseUrl() + (full && !portable ? "#film/demo" : "#film"));
   void loadHash();
 }
+// This transition follows a deliberate Play tap. Pasting or refreshing
+// the same link preserves the mystery and always starts paused.
+export function playIntro(seed: number) {
+  reset();
+  address("#film/" + sailingName(seed));
+  emit({ film: { mode: "intro", seed, play: true } });
+}
+export function exitFilm() {
+  const seed = view.film?.seed;
+  if (seed == null) return leave();
+  address("#start/" + sailingName(seed));
+  void loadHash();
+}
 export function callLink(seed: number) {
   return baseUrl() + orderInvite(seed);
 }
@@ -653,8 +667,17 @@ async function loadHash() {
     emit(empty);
     return;
   }
-  if (route === "film" || route === "film/demo") {
-    emit({ film: route === "film/demo" && !portable ? "demo" : "intro" });
+  const filmSeed = route.startsWith("film/")
+    ? parseSailing(route.slice(5))
+    : null;
+  if (route === "film" || route === "film/demo" || filmSeed !== null) {
+    emit({
+      film: {
+        mode: route === "film/demo" && !portable ? "demo" : "intro",
+        seed: filmSeed,
+        play: false,
+      },
+    });
     return;
   }
   if (!route || route === "start" || route.startsWith("start/")) {

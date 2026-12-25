@@ -20,6 +20,42 @@ async function player(page: Page) {
   });
 }
 
+test("one tap plays the short intro for this order and a shared link waits for consent", async ({
+  page,
+}) => {
+  const files = listen(page);
+  await page.goto("./#start/lantern");
+  await expect(page.locator(".open-intro")).toBeVisible();
+  expect(files).toEqual([]);
+  await pick(page, "Play intro, 6 seconds").click();
+  await expect(page).toHaveURL(/#film\/lantern$/);
+  const supported = await player(page);
+  if (supported) {
+    await expect
+      .poll(() =>
+        page
+          .locator(".cinema-frame video")
+          .evaluate((v: HTMLVideoElement) => v.currentTime),
+      )
+      .toBeGreaterThan(0.03);
+    expect(files).toEqual(["/film/pay.mp4"]);
+  }
+  await pick(page, "Back to Blackout").click();
+  await expect(page).toHaveURL(/#start\/lantern$/);
+  await expect(pick(page, "Charge again")).toBeVisible();
+  await page.goto("./#film/lantern");
+  await expect(start(page)).toBeVisible();
+  expect(
+    await page.locator(".cinema-frame video").getAttribute("src"),
+  ).toBeNull();
+  await page.keyboard.press("b");
+  await expect(page.locator(".call-clue")).toContainText("No charge posted");
+  await expect(page.locator(".call-choice.prior")).toHaveAttribute(
+    "data-fix",
+    "1",
+  );
+});
+
 test("the intro stops before the solution and passes the viewer’s pick to the real order", async ({
   page,
 }) => {

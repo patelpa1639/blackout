@@ -519,8 +519,8 @@ function App() {
   if (session.film) {
     return (
       <Film
-        key={session.film}
-        mode={session.film}
+        key={session.film.mode + session.film.seed}
+        {...session.film}
         online={network && sharedAvailable}
         shortcuts={shortcuts}
       />

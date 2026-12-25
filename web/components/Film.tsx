@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { asset, portable } from "../assets";
 import { focusFilm } from "../audio";
-import { openCall, openVote, showFilm, leave } from "../session";
+import { openCall, openVote, showFilm, exitFilm } from "../session";
 import { Wordmark } from "./Common";
 import { OpeningChoices } from "./Opening";
 import transcript from "../../public/film/blackout.vtt?raw";
@@ -43,10 +43,14 @@ type State = "ready" | "loading" | "playing" | "ended" | "error";
 
 export function Film({
   mode,
+  seed,
+  play,
   online,
   shortcuts,
 }: {
   mode: "intro" | "demo";
+  seed: number | null;
+  play: boolean;
   online: boolean;
   shortcuts: boolean;
 }) {
@@ -81,12 +85,12 @@ export function Film({
       )
         return;
       if (e.key === "Escape") {
-        leave();
+        exitFilm();
         return;
       }
       if (!shortcuts || full || !/^[ab12]$/i.test(e.key)) return;
       e.preventDefault();
-      openCall(0, /^[a1]$/i.test(e.key) ? 0 : 1);
+      openCall(seed ?? 0, /^[a1]$/i.test(e.key) ? 0 : 1);
     }
     window.addEventListener("keydown", key);
     document.addEventListener("visibilitychange", hide);
@@ -99,7 +103,11 @@ export function Film({
       window.removeEventListener("keydown", key);
       document.removeEventListener("visibilitychange", hide);
     };
-  }, [full, shortcuts]);
+  }, [full, shortcuts, seed]);
+
+  useEffect(() => {
+    if (play) start();
+  }, [play]);
 
   function start(t = 0) {
     const el = movie.current!;
@@ -115,8 +123,9 @@ export function Film({
       .then(() => {
         if (serial === requested.current) setState("playing");
       })
-      .catch(() => {
-        if (serial === requested.current) setState("error");
+      .catch((error) => {
+        if (serial === requested.current)
+          setState(error?.name === "NotAllowedError" ? "ready" : "error");
       });
   }
   function jump(t: number) {
@@ -135,7 +144,7 @@ export function Film({
     <main className="cinema" aria-label="Blackout film" data-mode={mode}>
       <div className="cinema-inner">
         <div className="cinema-top">
-          <button onClick={leave} aria-label="Back to Blackout">
+          <button onClick={exitFilm} aria-label="Back to Blackout">
             <ArrowLeft />
             <Wordmark />
           </button>
@@ -250,7 +259,7 @@ export function Film({
                   A customer tapped Pay for $12.99. The screen froze. No receipt
                   came back.
                 </p>
-                <OpeningChoices seed={0} />
+                <OpeningChoices seed={seed ?? 0} />
                 <p className="cinema-tip">
                   One clue follows. Only your final call counts.
                 </p>
