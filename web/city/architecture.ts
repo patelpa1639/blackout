@@ -1,4 +1,4 @@
-import { positions, region, rng, tau, type Point } from "./atlas";
+import { positions, region, rng, tau } from "./atlas";
 import { Batch, lamp, metal, tower, glass, accent } from "./geometry";
 
 const turquoise = 0x51ecdf,

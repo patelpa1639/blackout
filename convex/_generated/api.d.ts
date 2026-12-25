@@ -10,7 +10,6 @@
 
 import type * as http from "../http.js";
 import type * as probes from "../probes.js";
-import type * as rooms from "../rooms.js";
 import type * as shapes from "../shapes.js";
 import type * as shifts from "../shifts.js";
 
@@ -23,7 +22,6 @@ import type {
 declare const fullApi: ApiFromModules<{
   http: typeof http;
   probes: typeof probes;
-  rooms: typeof rooms;
   shapes: typeof shapes;
   shifts: typeof shifts;
 }>;

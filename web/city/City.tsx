@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import {
   Focus,
   RotateCcw,
@@ -71,7 +71,7 @@ export function City(props: Props) {
   const code = districtIds
     .map((id) => report?.readings[id].status ?? "ok")
     .join(",");
-  useEffect(() => {
+  useLayoutEffect(() => {
     const mount = root.current!,
       frame = canvas.current!,
       area = bounds.current!;
@@ -323,7 +323,18 @@ export function City(props: Props) {
         phase = 0;
         request();
       },
-      refresh: measure,
+      refresh: () => {
+        // A room change remounts the controls. Resolve their hit areas before
+        // the first paint, even with the frame loop paused for reduced motion.
+        measure();
+        if (
+          renderer &&
+          projected.length &&
+          selectedHome === current.current.home
+        ) {
+          pins(projected);
+        } else still();
+      },
     };
     area.addEventListener("pointerdown", down);
     area.addEventListener("pointermove", move);
@@ -346,12 +357,14 @@ export function City(props: Props) {
       renderer?.dispose();
     };
   }, [display]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     controls.current?.refresh();
-  }, [code, home, motion, showMap]);
+  }, [code, home, motion, showMap, display]);
   return (
     <div
       ref={root}
+      role="region"
+      aria-label="Port Meridian city map"
       className={"city" + (ready ? " ready" : "") + (fallback ? " flat" : "")}
       data-engine={ready ? "webgl" : fallback ? "flat" : "loading"}
     >
@@ -391,7 +404,11 @@ export function City(props: Props) {
                   ref={(el) => {
                     buttons.current[i] = el;
                   }}
-                  aria-label={districts[node].name + ", " + statuses[status]}
+                  aria-label={[
+                    districts[node].name,
+                    ...crew.map((p) => callsigns[p.seat]),
+                    statuses[status],
+                  ].join(", ")}
                   disabled={!interactive}
                   aria-pressed={selected === node}
                   onClick={() => onSelect(node)}

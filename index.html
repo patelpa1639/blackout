@@ -1,37 +1,22 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" href="data:," />
-    <title>Blackout • Incident simulator</title>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#070d18" />
+    <meta
+      name="description"
+      content="Five minutes to restore a city. Inspect a failed order, coordinate repairs with friends and watch Port Meridian light up again."
+    />
+    <link rel="icon" type="image/svg+xml" href="./mark.svg" />
+    <title>Blackout • Save Port Meridian</title>
   </head>
   <body>
-    <header>
-      <strong
-        ><svg width="26" height="30" viewBox="0 0 26 30">
-          <path fill="#ffbf45" d="M12 0H24L14 12H24L4 30L10 17H1Z" />
-        </svg>
-        BLACKOUT</strong
-      ><span>INCIDENT SIMULATOR</span
-      ><button id="invite">Copy room link ↗</button>
-    </header>
-    <main>
-      <section id="map">
-        <canvas></canvas>
-        <div id="pins"></div>
-        <div id="legend">● Online　<b>● Offline</b></div>
-        <small>SECTOR 01　/　METRO</small>
-      </section>
-      <aside>
-        <div id="brief"></div>
-        <div id="panel"></div>
-      </aside>
-    </main>
-    <footer>
-      <div>EVENT LOG</div>
-      <section id="log" aria-live="polite"></section>
-    </footer>
-    <script type="module" src="/main.js"></script>
+    <div id="root"></div>
+    <noscript>Enable JavaScript to play Blackout.</noscript>
+    <script type="module" src="./web/main.tsx"></script>
   </body>
 </html>

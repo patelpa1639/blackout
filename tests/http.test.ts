@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { serveTrial, trialPath } from "../lab/http";
+import { serveTrial } from "../lab/http";
+import { trialPath } from "../lab/path";
 const trial = (path: string) =>
   serveTrial(new Request("https://fixture.invalid" + path));
 test("the published trial route reproduces both checkout releases", async () => {

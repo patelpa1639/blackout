@@ -1,0 +1,381 @@
+import { useSyncExternalStore } from "react";
+import { ConvexClient } from "convex/browser";
+import { ConvexError } from "convex/values";
+import { api } from "../convex/_generated/api";
+import type { Id } from "../convex/_generated/dataModel";
+import {
+  type District,
+  type Incident,
+  isIncident,
+  limitMs,
+} from "../game/catalog";
+import {
+  begin,
+  elapsed,
+  expire,
+  finished,
+  inspect,
+  pendingActions,
+  settle,
+  submit,
+  type Shift,
+  type Responder,
+  type Mode,
+} from "../game/engine";
+import { challenge, echo, type Race } from "../game/recording";
+import { read, write, recordBest, sessionKey } from "./storage";
+
+type RoomId = Id<"shifts">;
+type Source = "room" | "solo";
+type Snapshot = {
+  id: RoomId | null;
+  state: Shift | null;
+  loading: boolean;
+  connected: boolean;
+  error: string;
+  seat: number;
+  roster: Responder[];
+  source: Source;
+  race: Race | null;
+  rivalRoom: RoomId | null;
+  challengeId: RoomId | null;
+  challengeState: Shift | null;
+};
+const endpoint = import.meta.env.VITE_CONVEX_URL as string | undefined;
+const onLoopback = (host: string) =>
+  ["localhost", "127.0.0.1", "[::1]"].includes(host);
+export const sharedAvailable =
+  !!endpoint &&
+  (!onLoopback(new URL(endpoint).hostname) || onLoopback(location.hostname));
+export const localServer = !!endpoint && onLoopback(new URL(endpoint).hostname);
+export const trialBase = import.meta.env.VITE_CONVEX_SITE_URL as
+  string | undefined;
+let convex: ConvexClient | undefined;
+function client() {
+  if (!sharedAvailable)
+    throw new Error("Shared rooms need a Convex connection.");
+  return (convex ??= new ConvexClient(endpoint!, {
+    unsavedChangesWarning: false,
+  }));
+}
+const empty: Snapshot = {
+  id: null,
+  state: null,
+  loading: false,
+  connected: true,
+  error: "",
+  seat: 0,
+  roster: [],
+  source: "room",
+  race: null,
+  rivalRoom: null,
+  challengeId: null,
+  challengeState: null,
+};
+const listeners = new Set<() => void>();
+let view = empty,
+  epoch = 0,
+  offset = 0;
+const stops: Array<() => void> = [];
+function emit(values: Partial<Snapshot>) {
+  view = { ...view, ...values };
+  for (const fn of listeners) fn();
+}
+function subscribe(fn: () => void) {
+  listeners.add(fn);
+  return () => {
+    listeners.delete(fn);
+  };
+}
+export function useSession() {
+  return useSyncExternalStore(subscribe, () => view);
+}
+export const serverTime = () => Date.now() + offset;
+function reset() {
+  epoch++;
+  while (stops.length) stops.pop()!();
+  offset = 0;
+  view = empty;
+  return epoch;
+}
+function timeout<T>(promise: Promise<T>, ms = 8000) {
+  let token: number;
+  return Promise.race([
+    promise,
+    new Promise<never>((_, reject) => {
+      token = window.setTimeout(
+        () => reject(Error("The room did not respond.")),
+        ms,
+      );
+    }),
+  ]).finally(() => window.clearTimeout(token));
+}
+const validId = (id: string): id is RoomId => /^[a-z0-9]{24,48}$/.test(id);
+function baseUrl() {
+  return location.origin + location.pathname;
+}
+export function link(kind: "room" | "challenge", id: RoomId) {
+  return baseUrl() + "#" + kind + "/" + id;
+}
+function address(hash = "") {
+  history.replaceState(null, "", location.pathname + location.search + hash);
+}
+function setError(error: unknown) {
+  emit({
+    loading: false,
+    error:
+      error instanceof ConvexError
+        ? String(error.data)
+        : "We couldn’t reach this room. Check the link or try a solo drill.",
+  });
+}
+export function leave() {
+  reset();
+  address();
+  emit(empty);
+}
+export function clearError() {
+  emit({ error: "" });
+}
+function onState(state: Shift) {
+  if (view.seat >= 0) recordBest(state);
+  emit({ state, loading: false });
+}
+function follow(
+  id: RoomId,
+  seat: number,
+  when: number,
+  requestTime: number,
+  e: number,
+) {
+  if (e !== epoch) return;
+  const c = client();
+  offset = Math.round(when - (requestTime + Date.now()) / 2);
+  emit({ id, seat, connected: c.connectionState().isWebSocketConnected });
+  const fail = (error: Error) => {
+    if (epoch === e) setError(error);
+  };
+  const cancel = window.setTimeout(() => {
+    if (epoch === e && view.loading) setError(null);
+  }, 10000);
+  stops.push(
+    () => clearTimeout(cancel),
+    c.onUpdate(
+      api.shifts.watch,
+      { id },
+      (s) => {
+        if (e !== epoch) return;
+        clearTimeout(cancel);
+        if (!s) {
+          setError(null);
+          return;
+        }
+        onState(s);
+      },
+      fail,
+    ),
+    c.onUpdate(
+      api.shifts.roster,
+      { id },
+      (roster) => {
+        if (e === epoch) emit({ roster });
+      },
+      fail,
+    ),
+    c.subscribeToConnectionState(({ isWebSocketConnected }) => {
+      if (e === epoch && isWebSocketConnected !== view.connected)
+        emit({ connected: isWebSocketConnected });
+    }),
+  );
+}
+async function resolveSolo(s: Shift, e: number) {
+  if (e !== epoch) return;
+  const { check } = await import("../lab/check");
+  const report = await check(s.incident, pendingActions(s));
+  if (e !== epoch) return;
+  updateSolo(settle(s, s.turns.length, report, "local", Date.now()));
+}
+function updateSolo(state: Shift) {
+  write("solo", JSON.stringify(state), true);
+  onState(state);
+}
+function startSolo(state: Shift, e: number) {
+  address("#solo" + (view.race ? "?echo" : ""));
+  emit({ source: "solo", roster: [{ seat: 0, focus: null, at: Date.now() }] });
+  updateSolo(expire(state, Date.now()));
+  if (state.phase === "checking") void resolveSolo(state, e).catch(setError);
+  const timer = window.setInterval(() => {
+    const s = view.state;
+    if (s && s.phase === "live" && elapsed(s, Date.now()) >= limitMs)
+      updateSolo(expire(s, Date.now()));
+  }, 250);
+  stops.push(() => clearInterval(timer));
+}
+export async function start(
+  incident: Incident,
+  mode: Mode,
+  rival: "echo" | "friend" | null = null,
+  solo = false,
+) {
+  if (view.loading) return;
+  const challengeId =
+    rival === "friend" ? (view.challengeId ?? view.rivalRoom) : null;
+  const race =
+    mode === "practice"
+      ? null
+      : rival === "echo"
+        ? echo(incident)
+        : rival === "friend"
+          ? view.challengeState
+            ? challenge(view.challengeState)
+            : view.race
+          : null;
+  const e = reset();
+  emit({ loading: true, race, rivalRoom: challengeId });
+  try {
+    if (solo || !sharedAvailable) {
+      startSolo(begin(incident, mode, Date.now()), e);
+      return;
+    }
+    const requestTime = Date.now();
+    const result = await timeout(
+      client().mutation(api.shifts.create, {
+        incident,
+        mode,
+        key: sessionKey(),
+      }),
+    );
+    if (e !== epoch) return;
+    address(
+      "#room/" +
+        result.id +
+        (rival === "echo"
+          ? "?echo"
+          : challengeId
+            ? "?beat=" + challengeId
+            : ""),
+    );
+    follow(result.id, 0, result.now, requestTime, e);
+  } catch (error) {
+    if (e === epoch) setError(error);
+  }
+}
+async function loadHash() {
+  const e = reset();
+  const [route, query] = location.hash.slice(1).split("?");
+  if (!route) {
+    emit(empty);
+    return;
+  }
+  const [kind, id] = route.split("/");
+  const params = new URLSearchParams(query);
+  emit({ loading: true });
+  try {
+    if (kind === "solo") {
+      const state = JSON.parse(read("solo", true) ?? "null") as Shift | null;
+      if (
+        !state ||
+        !isIncident(state.incident) ||
+        !Array.isArray(state.turns)
+      ) {
+        leave();
+        return;
+      }
+      if (params.has("echo")) emit({ race: echo(state.incident) });
+      startSolo(state, e);
+      return;
+    }
+    if (!validId(id ?? "") || !sharedAvailable) {
+      setError(null);
+      return;
+    }
+    const room = id as RoomId;
+    if (kind === "challenge") {
+      const state = await timeout(
+        client().query(api.shifts.watch, { id: room }),
+      );
+      if (e !== epoch) return;
+      if (!state || state.mode !== "timed" || state.phase !== "won") {
+        setError(null);
+        return;
+      }
+      emit({ loading: false, challengeId: room, challengeState: state });
+      return;
+    }
+    if (kind !== "room") {
+      setError(null);
+      return;
+    }
+    const requestTime = Date.now();
+    const response = await timeout(
+      client().mutation(api.shifts.join, { id: room, key: sessionKey() }),
+    );
+    if (e !== epoch) return;
+    if (!response) {
+      setError(null);
+      return;
+    }
+    follow(room, response.seat, response.now, requestTime, e);
+    const other = params.get("beat") ?? "";
+    if (params.has("echo") || validId(other)) {
+      const state = await timeout(
+        client().query(api.shifts.watch, { id: room }),
+      );
+      if (e !== epoch || !state || state.mode !== "timed") return;
+      if (params.has("echo")) emit({ race: echo(state.incident) });
+      else if (validId(other)) {
+        const target = await timeout(
+          client().query(api.shifts.watch, { id: other }),
+        );
+        if (
+          e === epoch &&
+          target?.incident === state.incident &&
+          target.phase === "won" &&
+          target.mode === "timed"
+        )
+          emit({ race: challenge(target), rivalRoom: other });
+      }
+    }
+  } catch (error) {
+    if (e === epoch) setError(error);
+  }
+}
+export async function send(
+  kind: "look" | "act",
+  node: District,
+  revision: number,
+) {
+  const { state, id, source, seat, connected } = view;
+  if (
+    !state ||
+    finished(state) ||
+    state.phase !== "live" ||
+    seat < 0 ||
+    revision !== state.turns.length ||
+    !connected
+  )
+    return false;
+  if (source === "solo") {
+    const next = (kind === "look" ? inspect : submit)(
+      state,
+      node,
+      seat,
+      revision,
+      Date.now(),
+    );
+    updateSolo(next);
+    if (next.phase === "checking") await resolveSolo(next, epoch);
+    return true;
+  }
+  if (!id) return false;
+  return timeout(
+    client().mutation(api.shifts[kind], {
+      id,
+      node,
+      key: sessionKey(),
+      revision,
+    }),
+  );
+}
+window.addEventListener("hashchange", loadHash);
+void loadHash();

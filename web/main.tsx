@@ -1,0 +1,671 @@
+import { flushSync } from "react-dom";
+import { createRoot } from "react-dom/client";
+import { useEffect, useRef, useState } from "react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Volume2,
+  VolumeX,
+  Settings2,
+  HelpCircle,
+  Users,
+  Check,
+  ChevronRight,
+  Radio,
+  LoaderCircle,
+  Maximize,
+  Minimize,
+} from "lucide-react";
+import "@fontsource/anton/latin-400.css";
+import "@fontsource/ibm-plex-mono/latin-400.css";
+import "./style.css";
+import { City, type Display } from "./city/City";
+import {
+  useSession,
+  leave,
+  start,
+  send,
+  clearError,
+  link,
+  sharedAvailable,
+} from "./session";
+import {
+  districtIds,
+  districts,
+  incidentIds,
+  briefs,
+  callsigns,
+  type District,
+  type Incident,
+} from "../game/catalog";
+import { finished, timeline, type Shift, type Mode } from "../game/engine";
+import { clock } from "./format";
+import { Home } from "./components/Home";
+import {
+  Inspector,
+  Outcome,
+  Replay,
+  Stats,
+  RaceBar,
+  momentText,
+} from "./components/Console";
+import {
+  Settings,
+  Share,
+  Help,
+  Proof,
+  Picker,
+  Insignia,
+  Wordmark,
+  Modal,
+} from "./components/Common";
+import { Voice } from "./components/Voice";
+import { read, write } from "./storage";
+import { setSound, cue } from "./audio";
+import { icons } from "./icons";
+
+type Dialog =
+  | "help"
+  | "settings"
+  | "pick"
+  | "echo"
+  | "leave"
+  | "invite"
+  | "challenge"
+  | "share"
+  | "proof"
+  | "services"
+  | "log"
+  | "voice";
+function App() {
+  const session = useSession();
+  const {
+    id,
+    state: s,
+    loading,
+    seat,
+    roster,
+    connected,
+    source,
+    error,
+    race,
+    challengeState,
+  } = session;
+  const [dialog, open] = useState<Dialog | null>(null);
+  const [selected, select] = useState<District | null>(null);
+  const [sending, lock] = useState(false);
+  const [replay, setReplay] = useState<number | null>(null);
+  const [audio, listen] = useState(false);
+  const [message, notify] = useState("");
+  const [intent, setIntent] = useState<{
+    id: Incident;
+    mode: Mode;
+    rival: "echo" | "friend" | null;
+  }>({ id: "checkout", mode: "timed", rival: null });
+  const [shortcuts, setShortcuts] = useState(() => read("shortcuts") !== "no");
+  const [motion, setMotion] = useState(() =>
+    read("motion") !== null
+      ? read("motion") === "yes"
+      : !matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+  const [display, setDisplay] = useState<Display>(
+    () => (read("display") as Display) ?? "auto",
+  );
+  const [full, setFull] = useState(!!document.fullscreenElement);
+  const prev = useRef<Shift | null>(null);
+  const busy = useRef(false);
+  const home = !s && !loading;
+  const ended = !!s && finished(s);
+  const frames = s ? timeline(s) : [];
+  const position = replay ?? frames.length - 1;
+  const event = frames[position];
+  const currentTurn =
+    replay !== null && event ? event.index : (s?.turns.length ?? 0) - 1;
+  const report = s?.turns[currentTurn]?.report;
+  const focus =
+    replay !== null && event
+      ? event.kind === "inspect"
+        ? event.discovery.node
+        : event.kind === "test"
+          ? event.turn.node
+          : null
+      : selected;
+  const canAct = seat >= 0 && connected;
+  const visible = !!s && !!report && !loading;
+  const close = () => open(null);
+  function clean() {
+    window.scrollTo(0, 0);
+    busy.current = false;
+    lock(false);
+    setReplay(null);
+    close();
+    select(null);
+    notify("");
+    prev.current = null;
+  }
+  function menu() {
+    clean();
+    leave();
+  }
+  function play(
+    id: Incident,
+    mode: Mode = "timed",
+    rival: "echo" | "friend" | null = null,
+    solo = false,
+  ) {
+    clean();
+    setIntent({ id, mode, rival });
+    void start(id, mode, rival, solo);
+  }
+  function choose() {
+    open("pick");
+  }
+  function launch() {
+    if (challengeState) play(challengeState.incident, "timed", "friend");
+    else play("checkout");
+  }
+  function retry() {
+    if (!s) return;
+    play(
+      s.incident,
+      s.mode,
+      race ? (race.name === "Echo" ? "echo" : "friend") : null,
+      source === "solo",
+    );
+  }
+  function next() {
+    if (!s) return;
+    const n = incidentIds.indexOf(s.incident) + 1;
+    if (n === incidentIds.length) choose();
+    else
+      play(
+        incidentIds[n],
+        s.mode,
+        race?.name === "Echo" ? "echo" : null,
+        source === "solo",
+      );
+  }
+  function inspect(node: District) {
+    if (!s || ended || !report) return;
+    close();
+    select(node);
+    cue("focus");
+    if (canAct && s.phase === "live") {
+      void send("look", node, s.turns.length).catch(() =>
+        notify("Report opened locally. Crew update failed."),
+      );
+    }
+  }
+  async function act(node: District) {
+    if (busy.current || !s || !canAct || s.phase !== "live") return;
+    busy.current = true;
+    lock(true);
+    close();
+    try {
+      const accepted = await send("act", node, s.turns.length);
+      if (!accepted) notify("The room changed. Check the latest test.");
+    } catch {
+      notify("No reply from the room. Check the latest test before retrying.");
+    } finally {
+      busy.current = false;
+      lock(false);
+    }
+  }
+  useEffect(() => {
+    if (!s) {
+      prev.current = null;
+      if (loading) clean();
+      return;
+    }
+    const p = prev.current;
+    if (s.turns.length && s.turns.length !== (p?.turns.length ?? 0)) {
+      const t = s.turns.at(-1)!;
+      if (t.node === null && !finished(s)) cue("trip");
+      else if (s.phase === "won" && p) cue("restore");
+      else if (t.penalty) cue("miss");
+      else if (p) cue("focus");
+      if (p && s.turns.length > 1 && !finished(s)) select(null);
+    }
+    if (finished(s) && !finishedOrEmpty(p)) {
+      window.scrollTo(0, 0);
+      close();
+      select(null);
+      if (s.phase === "lost") cue("miss");
+    }
+    prev.current = s;
+  }, [s, loading]);
+  useEffect(() => {
+    if (!message) return;
+    const t = window.setTimeout(() => notify(""), 4200);
+    return () => clearTimeout(t);
+  }, [message]);
+  useEffect(() => {
+    const change = () => setFull(!!document.fullscreenElement);
+    document.addEventListener("fullscreenchange", change);
+    return () => document.removeEventListener("fullscreenchange", change);
+  }, []);
+  useEffect(() => {
+    function key(e: KeyboardEvent) {
+      if (
+        e.altKey ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.repeat ||
+        e.isComposing ||
+        e.defaultPrevented ||
+        (e.target instanceof HTMLElement &&
+          (e.target.isContentEditable ||
+            e.target.matches("input, select, textarea, a"))) ||
+        (!shortcuts && e.key !== "Escape") ||
+        dialog ||
+        error ||
+        loading ||
+        document.querySelector("dialog[open]")
+      )
+        return;
+      if (e.key === "?") {
+        open("help");
+        return;
+      }
+      if (e.key === "Escape") {
+        if (replay !== null) setReplay(null);
+        else if (selected) select(null);
+        else if (s) ended ? menu() : open("leave");
+        return;
+      }
+      if (e.key === "Enter" && !(e.target instanceof HTMLButtonElement)) {
+        if (home) launch();
+        else if (selected) void act(selected);
+        return;
+      }
+      if (!s || ended) return;
+      if (/^[1-5]$/.test(e.key)) {
+        // Move keyboard focus with the selection. A following Enter should
+        // activate this repair, even after a different button had focus.
+        flushSync(() => inspect(districtIds[Number(e.key) - 1]));
+        document.querySelector<HTMLButtonElement>(".repair")?.focus();
+      }
+      if (e.key.toLowerCase() === "v" && canAct) open("voice");
+    }
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  });
+  const phase = home
+    ? "home"
+    : ended
+      ? replay !== null
+        ? "review"
+        : s!.phase
+      : "play";
+  const joining = loading || (!home && !report);
+  const showCrew = visible && source === "room" && !ended;
+  return (
+    <div className={"app " + phase + (motion ? "" : " no-motion")}>
+      <City
+        home={home}
+        report={report}
+        selected={focus}
+        onSelect={inspect}
+        display={display}
+        motion={motion}
+        roster={ended ? [] : roster}
+        seat={seat}
+        interactive={visible && !ended}
+      />
+      <header className="header">
+        {home ? (
+          <div className="brand">
+            <Insignia />
+            <span>PORT MERIDIAN</span>
+          </div>
+        ) : (
+          <button
+            className="back"
+            aria-label="Blackout, back to menu"
+            onClick={() => (ended || loading ? menu() : open("leave"))}
+          >
+            <ArrowLeft />
+            <Wordmark />
+          </button>
+        )}
+        {visible && <Stats state={s} />}
+        <nav aria-label="Game controls">
+          {showCrew && (
+            <button
+              className="invite"
+              title="Invite crew"
+              aria-description="Invite crew members"
+              onClick={() => open("invite")}
+            >
+              <Users /> <b>Invite</b> <span>{roster.length || 1}/4</span>
+            </button>
+          )}
+          {home && (
+            <button
+              className="guide-link"
+              aria-label="How to play"
+              onClick={() => open("help")}
+            >
+              <HelpCircle /> <span>How to play</span>
+            </button>
+          )}
+          <button
+            aria-label={audio ? "Mute sound" : "Enable sound"}
+            title={audio ? "Mute sound" : "Enable sound"}
+            className="circle audio"
+            onClick={() => {
+              setSound(!audio);
+              listen(!audio);
+            }}
+          >
+            {audio ? <Volume2 /> : <VolumeX />}
+          </button>
+          <button
+            aria-label="Settings"
+            title="Settings"
+            className="circle"
+            onClick={() => open("settings")}
+          >
+            <Settings2 />
+          </button>
+          {document.fullscreenEnabled && (
+            <button
+              className="circle fullscreen"
+              aria-label={full ? "Exit fullscreen" : "Fullscreen"}
+              title={full ? "Exit fullscreen" : "Fullscreen"}
+              onClick={() =>
+                void (
+                  full
+                    ? document.exitFullscreen()
+                    : document.documentElement.requestFullscreen()
+                ).catch(() =>
+                  notify("Fullscreen is unavailable in this window."),
+                )
+              }
+            >
+              {full ? <Minimize /> : <Maximize />}
+            </button>
+          )}
+        </nav>
+      </header>
+      {home && (
+        <Home
+          challenge={challengeState}
+          onChoose={choose}
+          onEcho={() => open("echo")}
+          onStart={launch}
+          onExit={menu}
+        />
+      )}
+      {home && (
+        <footer className="footer-home">
+          <span className="health">
+            <i /> {sharedAvailable ? "City online" : "Solo mode"}
+          </span>
+          <span className="credit">
+            Powered by <strong>Convex</strong>
+          </span>
+        </footer>
+      )}
+      {joining && !error && (
+        <div className="joining" role="status">
+          <LoaderCircle className="spin" />
+          Preparing the test order…
+        </div>
+      )}
+      {visible && (
+        <main className="operation">
+          <div className="rail">
+            {ended ? (
+              replay !== null ? (
+                <Replay
+                  state={s}
+                  position={replay}
+                  setPosition={setReplay}
+                  onClose={() => setReplay(null)}
+                  onProof={() => open("proof")}
+                  onShare={id ? () => open("share") : undefined}
+                />
+              ) : (
+                <Outcome
+                  state={s}
+                  race={race}
+                  proof={() => open("proof")}
+                  replay={() => setReplay(0)}
+                  canShare={!!id}
+                  share={() =>
+                    open(
+                      s.phase === "won" && s.mode === "timed"
+                        ? "challenge"
+                        : "share",
+                    )
+                  }
+                  retry={retry}
+                  next={next}
+                />
+              )
+            ) : (
+              <Inspector
+                state={s}
+                selected={selected}
+                canAct={canAct}
+                busy={sending || s.phase === "checking"}
+                onLook={inspect}
+                onAct={act}
+                onProof={() => open("proof")}
+                onGuide={() => open("services")}
+                onVoice={() => open("voice")}
+                voice={dialog === "voice"}
+                showVoice={true}
+              />
+            )}
+          </div>
+          {!ended && race && (
+            <RaceBar state={s} race={race} onLog={() => open("log")} />
+          )}
+          {!ended && (
+            <button
+              className="history"
+              onClick={() => open("log")}
+              title="Open activity log"
+              aria-description="Open activity log"
+            >
+              <Radio />{" "}
+              <span>
+                {source === "solo"
+                  ? "Solo"
+                  : seat < 0
+                    ? "Watching"
+                    : callsigns[seat]}
+              </span>
+              <i />
+              <b>{event ? momentText(event) : "Waiting"}</b>
+              <ChevronRight />
+            </button>
+          )}
+          {ended && (
+            <div
+              className={"result-banner " + (s.phase === "won" ? "ok" : "down")}
+            >
+              {replay !== null ? (
+                "REPLAY"
+              ) : s.phase === "won" ? (
+                <>
+                  <Check />
+                  All services online
+                </>
+              ) : (
+                "Incident unresolved"
+              )}
+            </div>
+          )}
+        </main>
+      )}
+      {(!connected || message) && (
+        <div className="toast" role="status">
+          {!connected ? "Reconnecting to the room…" : message}
+        </div>
+      )}
+      {error ? (
+        <Modal title="Room unavailable" onClose={menu}>
+          <p>{error}</p>
+          <button
+            className="primary full"
+            onClick={() => {
+              clearError();
+              play(
+                intent.id,
+                intent.mode,
+                intent.rival === "echo" ? "echo" : null,
+                true,
+              );
+            }}
+          >
+            Play solo <ArrowRight />
+          </button>
+          <button className="soft" onClick={menu}>
+            Back to menu
+          </button>
+        </Modal>
+      ) : (
+        <>
+          {dialog === "help" && <Help close={close} />}
+          {dialog === "settings" && (
+            <Settings
+              close={close}
+              display={display}
+              motion={motion}
+              shortcuts={shortcuts}
+              setShortcuts={(value) => {
+                write("shortcuts", value ? "yes" : "no");
+                setShortcuts(value);
+              }}
+              setDisplay={(value) => {
+                write("display", value);
+                setDisplay(value);
+              }}
+              setMotion={(value) => {
+                write("motion", value ? "yes" : "no");
+                setMotion(value);
+              }}
+            />
+          )}
+          {(dialog === "pick" || dialog === "echo") && (
+            <Picker
+              initial={dialog === "echo" ? "echo" : (s?.mode ?? "timed")}
+              onPlay={play}
+              close={close}
+            />
+          )}
+          {dialog === "leave" && (
+            <Modal title="Leave this drill?" onClose={close}>
+              <p>
+                {id
+                  ? "Keep the room link to return. Other responders can keep playing."
+                  : "Leaving ends your solo session."}
+                {s?.mode === "timed" ? " The clock keeps running." : ""}
+              </p>
+              <button className="primary full" onClick={close}>
+                Keep playing
+              </button>
+              <button className="soft" onClick={menu}>
+                Leave drill
+              </button>
+            </Modal>
+          )}
+          {(dialog === "invite" ||
+            dialog === "challenge" ||
+            dialog === "share") &&
+            id && (
+              <Share
+                seat={seat}
+                roster={roster}
+                type={
+                  dialog === "invite"
+                    ? "join"
+                    : dialog === "share"
+                      ? "replay"
+                      : "race"
+                }
+                url={
+                  dialog === "challenge" ? link("challenge", id) : location.href
+                }
+                close={close}
+              />
+            )}
+          {dialog === "proof" && s && report && (
+            <Proof s={s} index={currentTurn} close={close} />
+          )}
+          {dialog === "services" && report && (
+            <Modal
+              title="All services"
+              kicker="Select to inspect"
+              onClose={close}
+            >
+              <div className="choices services">
+                {districtIds.map((node, i) => {
+                  const Icon = icons[node],
+                    reading = report.readings[node];
+                  return (
+                    <button
+                      key={node}
+                      className="mission-row"
+                      onClick={() => inspect(node)}
+                    >
+                      <Icon className={reading.status} />
+                      <span>
+                        <b>{districts[node].name}</b>
+                        <small>{districts[node].role}</small>
+                      </span>
+                      <kbd>{i + 1}</kbd>
+                      <ChevronRight />
+                    </button>
+                  );
+                })}
+              </div>
+            </Modal>
+          )}
+          {dialog === "log" && s && (
+            <Modal
+              title="Activity log"
+              kicker={briefs[s.incident].title}
+              onClose={close}
+            >
+              <div className="event-list">
+                {frames
+                  .slice()
+                  .reverse()
+                  .map((ev, i) => (
+                    <div key={frames.length - i}>
+                      <time>+{clock(ev.at)}</time>
+                      <section>
+                        <b>{momentText(ev)}</b>
+                        {ev.kind === "test" && (
+                          <small>{ev.turn.report.summary}</small>
+                        )}
+                      </section>
+                    </div>
+                  ))}
+              </div>
+              <button className="secondary full" onClick={() => open("proof")}>
+                See order trace <ArrowRight />
+              </button>
+            </Modal>
+          )}
+          {dialog === "voice" && (
+            <Voice
+              close={close}
+              confirm={(cmd) =>
+                cmd.kind === "look" ? inspect(cmd.node) : void act(cmd.node)
+              }
+            />
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+function finishedOrEmpty(s: Shift | null) {
+  return !s || finished(s);
+}
+createRoot(document.getElementById("root")!).render(<App />);

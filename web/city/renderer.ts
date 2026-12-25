@@ -1,3 +1,4 @@
+import { pose } from "./camera";
 import {
   Group,
   LinearFilter,
@@ -183,28 +184,7 @@ export function createScene(
   function render(view: View, dt: number) {
     elapsed += dt;
     u.time.value = elapsed;
-    camera.aspect = width / height;
-    const distance = Math.max(116, Math.min(246, view.width * 1.47));
-    camera.fov =
-      (2 * Math.atan(view.width / (2 * camera.aspect * distance)) * 180) /
-      Math.PI;
-    const radial = distance * Math.cos(view.tilt);
-    const heightAtCenter = 4.9;
-    camera.position.set(
-      radial * Math.sin(view.yaw),
-      heightAtCenter + distance * Math.sin(view.tilt),
-      radial * Math.cos(view.yaw),
-    );
-    camera.lookAt(0, heightAtCenter, 0);
-    camera.setViewOffset(
-      width,
-      height,
-      width * (0.5 - view.cx),
-      height * (0.5 - view.cy),
-      width,
-      height,
-    );
-    camera.updateMatrixWorld();
+    const distance = pose(camera, view, width, height);
     u.depth.value = distance;
     u.scale.value = (main.width * distance) / view.width;
     const old = power.slice();
@@ -228,7 +208,7 @@ export function createScene(
       ship.rotation.x = Math.sin(elapsed * 1.19 + i) * 0.037;
     });
     // Reflect the actual skyline in the harbor before drawing the water surface.
-    if (level !== "low" || frame % 3 === 0) {
+    if (level !== "low" || frame % 3 === 0 || dt === 0) {
       world.scale.y = -1;
       water.visible = false;
       u.scale.value *= mirror.width / main.width;

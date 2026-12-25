@@ -1,18 +1,6 @@
-import {
-  isDistrict,
-  isIncident,
-  type Incident,
-  type District,
-} from "../game/catalog";
+import { isDistrict, isIncident } from "../game/catalog";
 import { check } from "./check";
 
-// Share a reproducible test, never a room key. A fixed set of operations against
-// the throwaway fixture is the entire input. There is no URL or code parameter.
-export function trialPath(incident: Incident, actions: readonly District[]) {
-  return (
-    "/trial/" + incident + (actions.length ? "?fix=" + actions.join(",") : "")
-  );
-}
 export async function serveTrial(request: Request): Promise<Response> {
   const url = new URL(request.url);
   const name = url.pathname.slice("/trial/".length);

@@ -3,7 +3,7 @@ import { internal } from "./_generated/api";
 import { env, internalAction, type ActionCtx } from "./_generated/server";
 import { job } from "./shapes";
 import { check, type Report } from "../lab/check";
-import { trialPath } from "../lab/http";
+import { trialPath } from "../lab/path";
 
 const jobArgs = v.object(job);
 type Job = Infer<typeof jobArgs>;
