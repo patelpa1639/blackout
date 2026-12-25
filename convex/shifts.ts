@@ -22,6 +22,8 @@ import {
   via,
 } from "./shapes";
 import {
+  assemble,
+  launchCrew,
   begin,
   expire,
   finished,
@@ -71,13 +73,18 @@ async function save(ctx: MutationCtx, id: Room, previous: Shift, state: Shift) {
   await ctx.db.patch("shifts", id, { state });
 }
 const newRoom = v.object({ id: v.id("shifts"), now: v.number() });
-async function openRoom(ctx: MutationCtx, state: Shift, key: string) {
+async function openRoom(
+  ctx: MutationCtx,
+  state: Shift,
+  key: string,
+  waiting = false,
+) {
   validateKey(key);
   if (!(await limits.limit(ctx, "create")).ok)
     throw new ConvexError("All rooms are busy. Try solo practice.");
   const now = state.changedAt;
   const id = await ctx.db.insert("shifts", {
-    state,
+    state: waiting ? assemble(state) : state,
   });
   await ctx.db.insert("members", {
     shift: id,
@@ -86,7 +93,7 @@ async function openRoom(ctx: MutationCtx, state: Shift, key: string) {
     focus: null,
     at: now,
   });
-  await scheduleTest(ctx, id, 0);
+  if (!waiting) await scheduleTest(ctx, id, 0);
   await ctx.scheduler.runAfter(
     30 * 24 * 60 * 60 * 1000,
     internal.shifts.remove,
@@ -95,22 +102,32 @@ async function openRoom(ctx: MutationCtx, state: Shift, key: string) {
   return { id, now };
 }
 export const create = mutation({
-  args: { incident, mode, key: v.string() },
+  args: { incident, mode, key: v.string(), waiting: v.optional(v.boolean()) },
   returns: newRoom,
   handler: (ctx, args) =>
-    openRoom(ctx, begin(args.incident, args.mode, Date.now()), args.key),
+    openRoom(
+      ctx,
+      begin(args.incident, args.mode, Date.now()),
+      args.key,
+      args.waiting,
+    ),
 });
 export const compete = mutation({
-  args: { id: v.id("boards"), key: v.string() },
+  args: {
+    id: v.id("boards"),
+    key: v.string(),
+    waiting: v.optional(v.boolean()),
+  },
   returns: newRoom,
-  handler: async (ctx, { id, key }) => {
+  handler: async (ctx, { id, key, waiting }) => {
     validateKey(key);
     const contest = await ctx.db.get("boards", id);
     const now = Date.now();
     if (!contest || contest.expires <= now)
       throw new ConvexError("This challenge has expired.");
-    const team = contest.started + 1;
-    await ctx.db.patch("boards", id, { started: team });
+    // A staged crew receives a number only when it actually starts.
+    const team = waiting ? 0 : contest.started + 1;
+    if (!waiting) await ctx.db.patch("boards", id, { started: team });
     return openRoom(
       ctx,
       {
@@ -118,6 +135,7 @@ export const compete = mutation({
         contest: { id, team },
       },
       key,
+      waiting,
     );
   },
 });
@@ -169,11 +187,50 @@ export const roster = query({
   args: room,
   returns: v.array(v.object(responder)),
   handler: async (ctx, { id }) =>
-    (await members(ctx, id)).map(({ seat, focus, at }) => ({
+    (await members(ctx, id)).map(({ seat, focus, at, ready }) => ({
+      ...(ready === undefined ? {} : { ready }),
       seat,
       focus,
       at,
     })),
+});
+export const signalReady = mutation({
+  args: { ...identity, ready: v.boolean() },
+  returns: v.boolean(),
+  handler: async (ctx, { id, key, ready }) => {
+    const member = await authorize(ctx, id, key);
+    const state = (await ctx.db.get("shifts", id))?.state;
+    if (member.seat === 0 || state?.phase !== "waiting") return false;
+    if (member.ready !== ready)
+      await ctx.db.patch("members", member._id, { ready, at: Date.now() });
+    return true;
+  },
+});
+// The creator holds seat zero. Readiness is advisory so an abandoned tab
+// cannot block everyone. The transition and any team number commit together.
+export const launch = mutation({
+  args: identity,
+  returns: v.boolean(),
+  handler: async (ctx, { id, key }) => {
+    const owner = await authorize(ctx, id, key);
+    if (owner.seat !== 0)
+      throw new ConvexError("Only the host can start this incident.");
+    const prior = (await ctx.db.get("shifts", id))?.state;
+    if (!prior || prior.phase !== "waiting") return false;
+    const now = Date.now();
+    const state = launchCrew(prior, now);
+    if (state.contest) {
+      const board = await ctx.db.get("boards", state.contest.id);
+      if (!board || board.expires <= now)
+        throw new ConvexError("This challenge has expired.");
+      const team = board.started + 1;
+      await ctx.db.patch("boards", board._id, { started: team });
+      state.contest = { id: board._id, team };
+    }
+    await save(ctx, id, prior, state);
+    await scheduleTest(ctx, id, 0);
+    return true;
+  },
 });
 export const look = mutation({
   args: command,

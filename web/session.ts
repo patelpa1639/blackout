@@ -347,6 +347,7 @@ export async function start(
   rival: "echo" | "friend" | null = null,
   solo = false,
   boardId?: BoardId,
+  waiting = false,
 ) {
   if (view.loading) return;
   const challengeId =
@@ -364,9 +365,14 @@ export async function start(
   const e = reset();
   emit({ loading: true, race, rivalRoom: challengeId });
   try {
-    if (!solo && sharedAvailable && !online() && (boardId || challengeId)) {
+    if (
+      !solo &&
+      sharedAvailable &&
+      !online() &&
+      (boardId || challengeId || waiting)
+    ) {
       throw new ConvexError(
-        "Connect before you join a competition. Solo runs do not affect standings.",
+        "Connect before you join a shared game. Solo runs do not affect standings.",
       );
     }
     if (solo || !sharedAvailable || !online()) {
@@ -378,11 +384,13 @@ export async function start(
       boardId && mode === "timed" && isBlackout(incident)
         ? client().mutation(api.shifts.compete, {
             id: boardId,
+            waiting,
             key: sessionKey(),
           })
         : client().mutation(api.shifts.create, {
             incident,
             mode,
+            waiting,
             key: sessionKey(),
           }),
     );
@@ -494,6 +502,32 @@ async function loadHash() {
     }
   } catch (error) {
     if (e === epoch) setError(error);
+  }
+}
+// Rebuild an invitation from known state. Drop all incidental page parameters.
+export function invitation(
+  id: RoomId,
+  race: Race | null,
+  rival: RoomId | null,
+) {
+  return (
+    link("room", id) +
+    (race?.name === "Echo" ? "?echo" : rival ? "?beat=" + rival : "")
+  );
+}
+export async function crewAction(ready: boolean | null) {
+  const { id, state, seat, connected } = view;
+  if (!id || state?.phase !== "waiting" || seat < 0 || !connected) return false;
+  const identity = { id, key: sessionKey() };
+  try {
+    return await timeout(
+      ready === null
+        ? client().mutation(api.shifts.launch, identity)
+        : client().mutation(api.shifts.signalReady, { ...identity, ready }),
+    );
+  } catch (error) {
+    if (error instanceof ConvexError) throw new Error(String(error.data));
+    throw error;
   }
 }
 export async function send(

@@ -1,0 +1,271 @@
+/* Join before the first order. Keep the harbor fully lit while waiting. */
+.room-intro {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #11323593;
+  border: 1px solid #235052;
+  border-radius: 7px;
+  padding: 10px 12px;
+  font-size: 13px;
+}
+.room-intro svg,
+.assembly .eyebrow,
+.assembly .eyebrow svg {
+  color: var(--aqua);
+}
+.room-intro svg {
+  width: 18px;
+  flex-shrink: 0;
+}
+.waiting .rail {
+  top: 48%;
+  overflow: auto;
+  max-height: calc(100dvh - var(--head) - 30px);
+  border-radius: 14px;
+}
+.waiting .orbit {
+  display: none;
+}
+.assembly .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.assembly .eyebrow span {
+  margin-left: auto;
+  letter-spacing: 0.04em;
+}
+.assembly .eyebrow svg {
+  width: 16px;
+  height: 16px;
+}
+.assembly h1 {
+  margin: 14px 0 3px;
+  line-height: 1.15;
+  font-size: clamp(25px, 2vw, 32px);
+}
+.assembly > p {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.assembly .crew-mode {
+  font: 12px/1.55 var(--mono);
+  color: var(--sun);
+  margin-bottom: 14px;
+}
+.assembly .crew-grid {
+  margin-block: 18px;
+}
+.assembly .crew-grid > div {
+  padding: 9px;
+  gap: 9px;
+  min-width: 0;
+  min-height: 60px;
+}
+.assembly .crew-grid b {
+  font-size: 12px;
+}
+.assembly .crew-grid small {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 1px;
+}
+.assembly .crew-grid small svg {
+  width: 11px;
+  height: 11px;
+  color: var(--aqua);
+}
+.assembly .crew-grid > div > span {
+  width: 30px;
+  height: 30px;
+}
+.assembly .full + .full {
+  margin-top: 9px;
+}
+.assembly .invite-note {
+  font-size: 11.5px;
+  color: var(--muted);
+  text-align: center;
+  margin-top: 6px;
+}
+.assembly .primary[aria-pressed="true"] {
+  color: var(--aqua);
+  background: #193d3f;
+  box-shadow: inset 0 0 0 1px #63eed44a;
+}
+.send-link,
+.spectate {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--aqua);
+  margin: 6px 0 0;
+}
+.send-link > * {
+  min-height: 40px;
+  gap: 7px;
+}
+.send-link svg,
+.spectate svg {
+  width: 15px;
+  height: 15px;
+}
+.send-link > *:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.spectate {
+  margin-bottom: 14px;
+}
+.invite-qr {
+  text-align: center;
+  margin: 5px auto 16px;
+}
+.invite-qr svg {
+  display: block;
+  margin: 0 auto 7px;
+  border-radius: 8px;
+}
+.invite-qr figcaption {
+  color: var(--text);
+  font-size: 12px;
+}
+@media (max-width: 1010px) and (min-width: 821px),
+  (max-height: 570px) and (orientation: landscape) and (min-width: 701px) {
+  .home .brand span {
+    display: none;
+  }
+  .home .header nav {
+    gap: 6px;
+  }
+  .home .guide-link {
+    padding-inline: 9px;
+  }
+  .home .maker-link {
+    margin-right: 0;
+  }
+}
+@media (max-width: 820px) and (orientation: portrait), (max-width: 700px) {
+  .home:has(.crew-link) .brand span {
+    display: none;
+  }
+  .home .guide-link.crew-link {
+    padding: 0;
+    color: var(--aqua);
+  }
+  .waiting:not(.home) {
+    --cityheight: clamp(170px, min(62vw, 30dvh), 380px);
+  }
+  .waiting .operation {
+    padding-top: calc(var(--cityheight) + 12px);
+    padding-bottom: 16px;
+  }
+  .waiting .rail {
+    top: auto;
+    max-height: none;
+    overflow: visible;
+  }
+  .assembly {
+    padding: 18px;
+  }
+  .assembly .crew-mode {
+    margin-bottom: 8px;
+  }
+  .assembly .crew-grid {
+    margin-block: 14px;
+  }
+  .assembly .crew-grid > div {
+    min-height: 54px;
+  }
+  .assembly .crew-grid > div > span {
+    width: 27px;
+    height: 27px;
+  }
+  .assembly .full {
+    min-height: 44px;
+  }
+}
+@media (max-width: 362px) {
+  .home .guide-link.crew-link {
+    width: 32px;
+    height: 32px;
+    min-height: 32px;
+  }
+  .home .guide-link.crew-link svg {
+    width: 15px;
+    height: 15px;
+  }
+  .home:has(.crew-link) .guide-link.maker-link {
+    width: 32px;
+    padding: 0;
+  }
+  .home:has(.crew-link) .maker-link span {
+    display: none;
+  }
+  .assembly .crew-grid > div {
+    gap: 6px;
+    padding: 6px;
+  }
+  .assembly .crew-grid b {
+    font-size: 11px;
+  }
+}
+@media (max-height: 570px) and (orientation: landscape) and (min-width: 701px) {
+  .waiting .rail {
+    top: 4px;
+    max-height: calc(100dvh - var(--head) - 13px);
+  }
+}
+@media (max-height: 630px) and (orientation: landscape) and (min-width: 701px) {
+  .waiting .rail {
+    top: 4px;
+    transform: none;
+    max-height: calc(100dvh - var(--head) - 13px);
+  }
+  .assembly {
+    padding: 13px 15px;
+  }
+  .assembly h1 {
+    font-size: 22px;
+    margin: 6px 0 3px;
+  }
+  .assembly .crew-mode {
+    margin-bottom: 6px;
+    font-size: 11px;
+  }
+  .assembly > p {
+    font-size: 12px;
+    line-height: 1.38;
+  }
+  .assembly .crew-grid {
+    gap: 6px;
+    margin-block: 9px;
+  }
+  .assembly .crew-grid > div {
+    padding: 5px 7px;
+    min-height: 44px;
+  }
+  .assembly .crew-grid small {
+    margin-top: 0;
+  }
+  .assembly .full {
+    min-height: 38px;
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+  .assembly .full + .full {
+    margin-top: 7px;
+  }
+  .assembly .send-link {
+    margin: 0;
+    font-size: 12px;
+  }
+  .assembly .invite-note {
+    margin: 0;
+  }
+}

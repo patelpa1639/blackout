@@ -1,3 +1,5 @@
+import { CrewGrid } from "./CrewGrid";
+import { InviteOptions } from "./Invite";
 import { Offline } from "./Offline";
 import { useOnline } from "../connectivity";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -15,13 +17,7 @@ import {
   Bot,
   ChevronRight,
 } from "lucide-react";
-import {
-  incidentIds,
-  briefs,
-  type Incident,
-  callsigns,
-  districts,
-} from "../../game/catalog";
+import { incidentIds, briefs, type Incident } from "../../game/catalog";
 import { type Responder } from "../../game/engine";
 import { echo, headStart } from "../../game/recording";
 import type { Display } from "../city/City";
@@ -176,17 +172,19 @@ type Play = (
 export function Picker({
   onPlay,
   initial = "timed",
+  together = false,
   close,
 }: {
   onPlay: Play;
+  together?: boolean;
   initial?: "timed" | "practice" | "echo";
   close: () => void;
 }) {
   const [mode, setMode] = useState(initial);
   return (
     <Modal
-      title="Choose an incident"
-      kicker="Port Meridian"
+      title={together ? "Play together" : "Choose an incident"}
+      kicker={together ? "Invite before starting" : "Port Meridian"}
       onClose={close}
       wide
     >
@@ -214,6 +212,13 @@ export function Picker({
               headStart / 1000 +
               "-second head start. Its original decision times are unchanged."}
       </p>
+      {together && (
+        <p className="room-intro">
+          <Users />
+          Pick an incident to open a ready room. Share your link before the
+          first test.
+        </p>
+      )}
       <div className="choices">
         {incidentIds.map((id) => {
           const best = personalBest(id);
@@ -336,12 +341,20 @@ export function Settings({
     </Modal>
   );
 }
-export function CopyButton({ text, label }: { text: string; label: string }) {
+export function CopyButton({
+  text,
+  label,
+  secondary = false,
+}: {
+  text: string;
+  label: string;
+  secondary?: boolean;
+}) {
   const [mode, setMode] = useState<"copy" | "copied" | "manual">("copy");
   return (
     <>
       <button
-        className="primary full"
+        className={secondary ? "secondary full" : "primary full"}
         onClick={async () => {
           try {
             await navigator.clipboard.writeText(text);
@@ -407,28 +420,7 @@ export function Share({
             ? "Your friend gets a fresh copy of this incident with your time to beat."
             : "Anyone with this link can review your crew’s decisions."}
       </p>
-      {type === "join" && (
-        <div className="crew-grid">
-          {callsigns.map((name, i) => {
-            const person = roster.find((p) => p.seat === i);
-            return (
-              <div key={name} className={person ? "occupied" : ""}>
-                <span>{person ? name[0] : "+"}</span>
-                <section>
-                  <b>
-                    {person ? name + (i === seat ? " (you)" : "") : "Open seat"}
-                  </b>
-                  {person && (
-                    <small>
-                      {person.focus ? districts[person.focus].name : "Joined"}
-                    </small>
-                  )}
-                </section>
-              </div>
-            );
-          })}
-        </div>
-      )}
+      {type === "join" && <CrewGrid roster={roster} seat={seat} />}
       {localServer && (
         <p className="notice">
           <Info />
@@ -446,6 +438,7 @@ export function Share({
         }
         text={url}
       />
+      <InviteOptions url={url} demo={type === "join"} />
       <p className="fine">Links expire 30 days after the room opens.</p>
     </Modal>
   );

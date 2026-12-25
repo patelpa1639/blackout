@@ -85,6 +85,7 @@ export const shift = v.object({
   incident,
   mode,
   phase: v.union(
+    v.literal("waiting"),
     v.literal("checking"),
     v.literal("live"),
     v.literal("won"),
@@ -109,6 +110,7 @@ export const shift = v.object({
   changedAt: v.number(),
 });
 export const responder = {
+  ready: v.optional(v.boolean()),
   seat: v.number(),
   focus: v.union(v.null(), node),
   at: v.number(),

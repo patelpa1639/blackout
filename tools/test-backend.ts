@@ -218,3 +218,83 @@ assert.deepEqual(
 console.log(
   "Challenge · four separate crews, concurrent scores and no practice entries",
 );
+
+// A score and a ticking clock both require a single, valid host action.
+const host = crypto.randomUUID(),
+  fox = crypto.randomUUID(),
+  viewer = crypto.randomUUID();
+const pending = await client.mutation(api.shifts.compete, {
+  id: board,
+  key: host,
+  waiting: true,
+});
+const lobby = pending.id;
+assert.equal((await ready(lobby)).phase, "waiting");
+assert.deepEqual(
+  await client.query(api.boards.watch, { id: board }),
+  standings,
+);
+assert.equal(
+  (await client.mutation(api.shifts.join, { id: lobby, key: fox }))?.seat,
+  1,
+);
+assert.equal(
+  await client.mutation(api.shifts.act, {
+    id: lobby,
+    key: fox,
+    node: "payments",
+    revision: 0,
+  }),
+  false,
+);
+assert.equal(
+  await client.mutation(api.shifts.look, {
+    id: lobby,
+    key: fox,
+    node: "database",
+    revision: 0,
+  }),
+  false,
+);
+assert.equal(
+  await client.mutation(api.shifts.signalReady, {
+    id: lobby,
+    key: fox,
+    ready: true,
+  }),
+  true,
+);
+const crew = await client.query(api.shifts.roster, { id: lobby });
+assert(crew.every((person) => !("key" in person)));
+assert.equal(crew.find((person) => person.seat === 1)?.ready, true);
+await assert.rejects(
+  client.mutation(api.shifts.launch, { id: lobby, key: fox }),
+  /Only the host/,
+);
+await assert.rejects(
+  client.mutation(api.shifts.launch, { id: lobby, key: viewer }),
+  /Join this room/,
+);
+const starts = await Promise.all(
+  [host, host].map((key) =>
+    client.mutation(api.shifts.launch, { id: lobby, key }),
+  ),
+);
+assert.deepEqual(starts.sort(), [false, true]);
+const started = await ready(lobby);
+assert.equal(started.phase, "live");
+assert.equal(started.turns.length, 1);
+assert.equal(started.contest?.team, 5);
+assert.equal(started.spent, 0);
+assert.equal((await client.query(api.boards.watch, { id: board }))?.started, 5);
+assert.equal(
+  await client.mutation(api.shifts.signalReady, {
+    id: lobby,
+    key: fox,
+    ready: false,
+  }),
+  false,
+);
+console.log(
+  "Crew room · host only, no early evidence and one clock for two start requests",
+);

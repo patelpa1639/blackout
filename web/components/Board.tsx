@@ -1,3 +1,4 @@
+import { InviteOptions } from "./Invite";
 import { useOnline } from "../connectivity";
 import {
   ArrowRight,
@@ -208,6 +209,7 @@ export function Scoreboard({
         </p>
       )}
       {(!id || board) && <CopyButton label="Copy challenge link" text={url} />}
+      {(!id || board) && <InviteOptions url={url} />}
       {onStart && (
         <button className="secondary full" onClick={onStart}>
           Start challenge <ArrowRight />

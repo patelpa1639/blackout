@@ -43,6 +43,13 @@ for (const viewport of [
       await modal("Settings");
       await modal("Choose incident");
       await modal("How to play");
+      await press("Play together");
+      await audit(page, "Crew picker");
+      await page.locator(".mission-row").first().click();
+      await expect(page.locator(".assembly")).toBeVisible();
+      await audit(page, "Ready room");
+      await press("Blackout, back to menu");
+      await press("Leave room");
       await press("Race Echo");
       await page.locator(".mission-row").nth(1).click();
       await expect(page.locator(".first-look")).toBeVisible();

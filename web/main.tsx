@@ -22,6 +22,8 @@ import "@fontsource/anton/latin-400.css";
 import "@fontsource/ibm-plex-mono/latin-400.css";
 import "./style.css";
 import "./board.css";
+import "./crew.css";
+import { CrewRoom } from "./components/Crew";
 import { Designer, Scoreboard, StandingsButton } from "./components/Board";
 import { useDesigner } from "./useDesigner";
 import { isBlackout, type Blackout, type BoardId } from "../game/blackouts";
@@ -37,6 +39,7 @@ import {
   practiceFrom,
   previousResults,
   link,
+  invitation,
   sharedAvailable,
 } from "./session";
 import {
@@ -82,6 +85,7 @@ type Dialog =
   | "help"
   | "settings"
   | "pick"
+  | "crew"
   | "echo"
   | "leave"
   | "invite"
@@ -141,6 +145,7 @@ function App() {
   const busy = useRef(false);
   const network = useOnline();
   const home = !s && !loading && !draft;
+  const waiting = s?.phase === "waiting";
   const ended = !!s && finished(s);
   const frames = s ? timeline(s) : [];
   const position = replay ?? frames.length - 1;
@@ -174,7 +179,7 @@ function App() {
   const signals = statusMap(
     report,
     draft,
-    mystery ? frames.slice(0, position + 1) : null,
+    mystery && !waiting ? frames.slice(0, position + 1) : null,
     focus,
   );
   const contest =
@@ -204,10 +209,11 @@ function App() {
     rival: "echo" | "friend" | null = null,
     solo = false,
     contestId?: BoardId,
+    together = false,
   ) {
     clean();
     setIntent({ id, mode, rival });
-    void start(id, mode, rival, solo, contestId);
+    void start(id, mode, rival, solo, contestId, together);
   }
   async function fork(index: number) {
     if (busy.current) return;
@@ -242,6 +248,12 @@ function App() {
       play(puzzle, "timed", null, !sharedAvailable, boardId ?? undefined);
     else if (challengeState) play(challengeState.incident, "timed", "friend");
     else play("checkout");
+  }
+  function together() {
+    if (puzzle) play(puzzle, "timed", null, false, boardId ?? undefined, true);
+    else if (challengeState)
+      play(challengeState.incident, "timed", "friend", false, undefined, true);
+    else open("crew");
   }
   function retry() {
     if (!s) return;
@@ -302,6 +314,10 @@ function App() {
       return;
     }
     const p = prev.current;
+    if (p?.phase === "waiting" && s.phase !== "waiting") {
+      window.scrollTo(0, 0);
+      close();
+    }
     if (s.turns.length && s.turns.length !== (p?.turns.length ?? 0)) {
       const t = s.turns.at(-1)!;
       if (t.node === null && !finished(s)) cue("trip");
@@ -365,7 +381,7 @@ function App() {
       }
       if (draft && /^[1-5]$/.test(e.key))
         designer.change(districtIds[Number(e.key) - 1]);
-      if (!s || ended) return;
+      if (!s || ended || !report) return;
       if (/^[1-5]$/.test(e.key)) {
         // Move keyboard focus with the selection. A following Enter should
         // activate this repair, even after a different button had focus.
@@ -386,12 +402,19 @@ function App() {
           ? "review"
           : s!.phase
         : "play";
-  const joining = loading || (!home && !draft && !report);
+  const joining = loading || (!home && !draft && !report && !waiting);
   const showCrew = visible && source === "room" && !ended;
   return (
-    <div className={"app " + phase + (motion ? "" : " no-motion")}>
+    <div
+      className={
+        "app " +
+        phase +
+        (waiting ? " waiting" : "") +
+        (motion ? "" : " no-motion")
+      }
+    >
       <City
-        home={home}
+        home={home || waiting}
         report={draft ? designer.preview : report}
         signals={signals}
         designing={!!draft}
@@ -429,6 +452,17 @@ function App() {
               onClick={() => open("invite")}
             >
               <Users /> <b>Invite</b> <span>{roster.length || 1}/4</span>
+            </button>
+          )}
+          {home && sharedAvailable && network && (
+            <button
+              className="guide-link crew-link"
+              aria-label="Play together"
+              title="Play together"
+              onClick={together}
+            >
+              <Users />
+              <span>Play together</span>
             </button>
           )}
           {home && !puzzle && !challengeState && (
@@ -516,6 +550,16 @@ function App() {
             Powered by <strong>Convex</strong>
           </span>
         </footer>
+      )}
+      {waiting && id && (
+        <CrewRoom
+          state={s}
+          roster={roster}
+          seat={seat}
+          connected={connected}
+          race={race}
+          url={invitation(id, race, session.rivalRoom)}
+        />
       )}
       {joining && !error && (
         <div className="joining" role="status">
@@ -704,26 +748,38 @@ function App() {
               }}
             />
           )}
-          {(dialog === "pick" || dialog === "echo") && (
+          {(dialog === "pick" || dialog === "echo" || dialog === "crew") && (
             <Picker
               initial={dialog === "echo" ? "echo" : (s?.mode ?? "timed")}
-              onPlay={play}
+              together={dialog === "crew"}
+              onPlay={(id, mode, rival) =>
+                play(id, mode, rival, false, undefined, dialog === "crew")
+              }
               close={close}
             />
           )}
           {dialog === "leave" && (
-            <Modal title="Leave this drill?" onClose={close}>
+            <Modal
+              title={waiting ? "Leave the ready room?" : "Leave this drill?"}
+              onClose={close}
+            >
               <p>
-                {id
-                  ? "Keep the room link to return. Other responders can keep playing."
-                  : "Leaving ends your solo session."}
-                {s?.mode === "timed" ? " The clock keeps running." : ""}
+                {waiting
+                  ? seat === 0
+                    ? "Only you can start this incident. Keep the room link to return in this tab."
+                    : "Keep the room link to rejoin the crew."
+                  : id
+                    ? "Keep the room link to return. Other responders can keep playing."
+                    : "Leaving ends your solo session."}
+                {!waiting && s?.mode === "timed"
+                  ? " The clock keeps running."
+                  : ""}
               </p>
               <button className="primary full" onClick={close}>
-                Keep playing
+                {waiting ? "Stay here" : "Keep playing"}
               </button>
               <button className="soft" onClick={menu}>
-                Leave drill
+                {waiting ? "Leave room" : "Leave drill"}
               </button>
             </Modal>
           )}
@@ -742,7 +798,9 @@ function App() {
                       : "race"
                 }
                 url={
-                  dialog === "challenge" ? link("challenge", id) : location.href
+                  dialog === "challenge"
+                    ? link("challenge", id)
+                    : invitation(id, race, session.rivalRoom)
                 }
                 close={close}
               />

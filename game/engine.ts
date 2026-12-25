@@ -11,7 +11,7 @@ import type { Report } from "../lab/check";
 
 export type Mode = "timed" | "practice";
 export type Transport = "http" | "inline" | "local";
-export type Phase = "checking" | "live" | "won" | "lost";
+export type Phase = "waiting" | "checking" | "live" | "won" | "lost";
 export type Move = { node: District | null; seat: number };
 export type Turn = Move & {
   at: number; // simulated ms at the instant a responder committed
@@ -50,7 +50,12 @@ export type Shift = {
   spent: number;
   changedAt: number;
 };
-export type Responder = { seat: number; focus: District | null; at: number };
+export type Responder = {
+  ready?: boolean;
+  seat: number;
+  focus: District | null;
+  at: number;
+};
 
 export function begin(incident: Scenario, mode: Mode, now: number): Shift {
   return {
@@ -61,6 +66,22 @@ export function begin(incident: Scenario, mode: Mode, now: number): Shift {
     turns: [],
     discoveries: [],
     spent: 0,
+    changedAt: now,
+  };
+}
+// A crew can assemble on a real room link before its first customer test.
+// No timer or pending action exists until the host releases the incident.
+export function assemble(state: Shift): Shift {
+  if (state.turns.length || state.phase !== "checking" || state.rewind)
+    throw Error("Only a fresh incident can wait for a crew.");
+  return { ...state, phase: "waiting", pending: null };
+}
+export function launchCrew(state: Shift, now: number): Shift {
+  if (state.phase !== "waiting") return state;
+  return {
+    ...state,
+    phase: "checking",
+    pending: { seat: 0, node: null },
     changedAt: now,
   };
 }
