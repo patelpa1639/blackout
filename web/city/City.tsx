@@ -1,0 +1,470 @@
+import { useEffect, useRef, useState } from "react";
+import {
+  Focus,
+  RotateCcw,
+  RotateCw,
+  MoveHorizontal,
+  Minus,
+  Plus,
+  TriangleAlert,
+} from "lucide-react";
+import {
+  districtIds,
+  districts,
+  callsigns,
+  type District,
+} from "../../game/catalog";
+import type { Report } from "../../lab/check";
+import type { Responder } from "../../game/engine";
+import { clamp, ease } from "./atlas";
+import { framing, placeLabels, type Box } from "./layout";
+import type { Harbor, Pin, Quality, View } from "./renderer";
+import { icons } from "../icons";
+export type Display = "auto" | "high" | "low" | "flat";
+type Props = {
+  home: boolean;
+  report?: Report;
+  selected: District | null;
+  onSelect: (node: District) => void;
+  motion: boolean;
+  display: Display;
+  roster: Responder[];
+  seat: number;
+  interactive: boolean;
+};
+type Control = {
+  rotate: (radians: number) => void;
+  zoom: (direction: number) => void;
+  center: () => void;
+  refresh: () => void;
+};
+const allLit = [1, 1, 1, 1, 1];
+const statuses = { ok: "Online", warning: "Degraded", down: "Offline" };
+const sceneUrl = import.meta.env.BASE_URL + "island.webp";
+
+export function City(props: Props) {
+  const {
+    home,
+    report,
+    selected,
+    onSelect,
+    display,
+    motion,
+    roster,
+    seat,
+    interactive,
+  } = props;
+  const root = useRef<HTMLDivElement>(null),
+    canvas = useRef<HTMLCanvasElement>(null);
+  const bounds = useRef<HTMLDivElement>(null),
+    flat = useRef<HTMLImageElement>(null);
+  const buttons = useRef<(HTMLButtonElement | null)[]>([]);
+  const lines = useRef<(SVGLineElement | null)[]>([]);
+  const dots = useRef<(SVGCircleElement | null)[]>([]);
+  const controls = useRef<Control | null>(null);
+  const current = useRef(props);
+  current.current = props;
+  const [ready, setReady] = useState(false);
+  const [fallback, setFallback] = useState(false);
+  const [dragged, setDragged] = useState(false);
+  const showMap = home || !!report;
+  const code = districtIds
+    .map((id) => report?.readings[id].status ?? "ok")
+    .join(",");
+  useEffect(() => {
+    const mount = root.current!,
+      frame = canvas.current!,
+      area = bounds.current!;
+    let renderer: Harbor | null = null,
+      ended = false,
+      raf = 0,
+      dirty = true;
+    let last = 0,
+      width = 0,
+      height = 0,
+      orbit = 0,
+      magnify = 1,
+      phase = 0;
+    let extents: Box = { x: 0, y: 0, w: 1, h: 1 };
+    let view: View;
+    let staticMode = display === "flat";
+    let quality: Quality =
+      display === "auto"
+        ? navigator.hardwareConcurrency <= 4
+          ? "low"
+          : "standard"
+        : display === "high"
+          ? "high"
+          : "low";
+    let frames = 0,
+      slow = 0;
+    let powerCode = "",
+      intro = true;
+    let anchor: { id: number; x: number; y: number; from: number } | null =
+      null;
+    let selectedHome = current.current.home;
+    let projected: Pin[] = [];
+    setReady(false);
+    setFallback(staticMode);
+
+    function request() {
+      dirty = true;
+      if (!ended && !raf && !document.hidden) raf = requestAnimationFrame(draw);
+    }
+    function measure() {
+      const viewport = mount.getBoundingClientRect(),
+        r = area.getBoundingClientRect();
+      const resize = width !== viewport.width || height !== viewport.height;
+      width = Math.max(1, viewport.width);
+      height = Math.max(1, viewport.height);
+      extents = {
+        x: r.left - viewport.left,
+        y: r.top - viewport.top,
+        w: Math.max(1, r.width),
+        h: Math.max(1, r.height),
+      };
+      if (resize && renderer) renderer.resize(width, height, quality);
+      request();
+    }
+    function pins(coords: Pin[]) {
+      projected = coords;
+      const first = buttons.current[0];
+      if (!first || current.current.home) return;
+      const bw = first.offsetWidth,
+        bh = first.offsetHeight;
+      const placed = placeLabels(coords, extents, bw, bh);
+      placed.forEach(({ x, y }, i) => {
+        const button = buttons.current[i],
+          line = lines.current[i],
+          dot = dots.current[i];
+        if (!button || !line || !dot) return;
+        button.style.transform =
+          "translate3d(" +
+          Math.round(x - bw / 2) +
+          "px," +
+          Math.round(y - bh / 2) +
+          "px,0)";
+        line.setAttribute("x1", String(x));
+        line.setAttribute("y1", String(y));
+        line.setAttribute("x2", String(coords[i].x));
+        line.setAttribute("y2", String(coords[i].y));
+        dot.setAttribute("cx", String(coords[i].x));
+        dot.setAttribute("cy", String(coords[i].y));
+      });
+    }
+    function still() {
+      const img = flat.current;
+      if (!img) return;
+      const w = Math.min(extents.w * 1.05, extents.h * 1.61),
+        h = w * 0.625;
+      const x = extents.x + (extents.w - w) / 2,
+        y = extents.y + (extents.h - h) / 2;
+      img.style.width = w + "px";
+      img.style.height = h + "px";
+      img.style.transform = "translate(" + x + "px," + y + "px)";
+      pins(
+        [
+          [0.217, 0.338],
+          [0.5, 0.081],
+          [0.773, 0.303],
+          [0.696, 0.617],
+          [0.37, 0.657],
+        ].map(([px, py]) => ({ x: x + w * px, y: y + h * py, depth: 0 })),
+      );
+    }
+    function draw(now: number) {
+      raf = 0;
+      if (ended || document.hidden) return;
+      const dt = last ? Math.min(0.065, (now - last) / 1000) : 1 / 60;
+      const { home, motion, report } = current.current;
+      const changed = home !== selectedHome;
+      if (changed) {
+        selectedHome = home;
+        orbit = 0;
+        magnify = 1;
+        phase = 0;
+        measure();
+      }
+      if (!renderer || staticMode) {
+        still();
+        return;
+      }
+      if (!dirty && motion && now - last < (quality === "low" ? 31 : 14)) {
+        raf = requestAnimationFrame(draw);
+        return;
+      }
+      if (!dirty && motion && last) {
+        frames++;
+        if (now - last > 46) slow++;
+        if (frames >= 80) {
+          if (display === "auto" && slow > 35 && quality !== "low") {
+            quality = "low";
+            renderer.resize(width, height, quality);
+          }
+          frames = slow = 0;
+        }
+      }
+      last = now;
+      dirty = false;
+      if (motion && home && !anchor) phase += dt * 0.165;
+      const target = framing(
+        width,
+        height,
+        extents,
+        home,
+        orbit + (motion && home ? Math.sin(phase) * 0.052 : 0),
+        magnify,
+      );
+      if (!view || !motion) view = target;
+      else
+        for (const key of Object.keys(target) as (keyof View)[]) {
+          view[key] = ease(view[key], target[key], anchor ? 23 : 6.6, dt);
+        }
+      const levels = report
+        ? districtIds.map(
+            (id) =>
+              ({ down: 0, warning: 0.38, ok: 1 })[report.readings[id].status],
+          )
+        : allLit;
+      const power = levels.join(",");
+      if (power !== powerCode || !motion) {
+        renderer.setPower(levels, !motion || intro);
+        powerCode = power;
+      }
+      const drawn = renderer.render(view, motion ? dt : 0);
+      if (!home) pins(drawn);
+      if (intro) {
+        setReady(true);
+        intro = false;
+      }
+      if (motion && !ended && !raf) raf = requestAnimationFrame(draw);
+    }
+    function fail() {
+      staticMode = true;
+      setFallback(true);
+      setReady(false);
+      request();
+    }
+    async function initialize() {
+      if (staticMode) return;
+      try {
+        const { createScene } = await import("./renderer");
+        if (ended) return;
+        renderer = createScene(frame, quality);
+        renderer.resize(width, height, quality);
+        request();
+      } catch {
+        if (!ended) fail();
+      }
+    }
+    function down(e: PointerEvent) {
+      if (!e.isPrimary || e.button !== 0) return;
+      anchor = { id: e.pointerId, x: e.clientX, y: e.clientY, from: orbit };
+      area.setPointerCapture(e.pointerId);
+    }
+    function move(e: PointerEvent) {
+      if (!anchor || anchor.id !== e.pointerId || staticMode) return;
+      const dx = e.clientX - anchor.x;
+      if (Math.abs(dx) > 4) {
+        orbit = anchor.from - (dx / Math.max(150, extents.w)) * 3.7;
+        setDragged(true);
+        request();
+      }
+    }
+    function up(e: PointerEvent) {
+      if (!anchor || anchor.id !== e.pointerId) return;
+      const dx = e.clientX - anchor.x,
+        dy = e.clientY - anchor.y;
+      anchor = null;
+      if (
+        e.type !== "pointerup" ||
+        Math.hypot(dx, dy) > 6 ||
+        !current.current.interactive
+      )
+        return;
+      const rect = mount.getBoundingClientRect();
+      const x = e.clientX - rect.left,
+        y = e.clientY - rect.top;
+      let nearest = -1,
+        dist = 1;
+      projected.forEach((p, i) => {
+        const d = Math.hypot(
+          (x - p.x) / (extents.w * 0.041),
+          (y - p.y - extents.w * 0.042) / (extents.w * 0.065),
+        );
+        if (d < dist) {
+          dist = d;
+          nearest = i;
+        }
+      });
+      if (nearest >= 0) current.current.onSelect(districtIds[nearest]);
+    }
+    function resume() {
+      last = 0;
+      request();
+    }
+    const observer = new ResizeObserver(measure);
+    observer.observe(mount);
+    observer.observe(area);
+    measure();
+    controls.current = {
+      rotate: (amount) => {
+        orbit += amount;
+        setDragged(true);
+        request();
+      },
+      zoom: (direction) => {
+        magnify = clamp(magnify + direction * 0.12, 0.82, 1.24);
+        request();
+      },
+      center: () => {
+        orbit = 0;
+        magnify = 1;
+        phase = 0;
+        request();
+      },
+      refresh: measure,
+    };
+    area.addEventListener("pointerdown", down);
+    area.addEventListener("pointermove", move);
+    area.addEventListener("pointerup", up);
+    area.addEventListener("pointercancel", up);
+    frame.addEventListener("webglcontextlost", fail);
+    document.addEventListener("visibilitychange", resume);
+    void initialize();
+    return () => {
+      ended = true;
+      cancelAnimationFrame(raf);
+      observer.disconnect();
+      area.removeEventListener("pointerdown", down);
+      area.removeEventListener("pointermove", move);
+      area.removeEventListener("pointerup", up);
+      area.removeEventListener("pointercancel", up);
+      document.removeEventListener("visibilitychange", resume);
+      frame.removeEventListener("webglcontextlost", fail);
+      controls.current = null;
+      renderer?.dispose();
+    };
+  }, [display]);
+  useEffect(() => {
+    controls.current?.refresh();
+  }, [code, home, motion, showMap]);
+  return (
+    <div
+      ref={root}
+      className={"city" + (ready ? " ready" : "") + (fallback ? " flat" : "")}
+      data-engine={ready ? "webgl" : fallback ? "flat" : "loading"}
+    >
+      <img className="still" ref={flat} src={sceneUrl} alt="" />
+      <canvas ref={canvas} aria-hidden="true" />
+      <div className="grade" />
+      <div ref={bounds} className="bounds" aria-hidden="true" />
+      {!home && showMap && (
+        <>
+          <svg className="tethers" aria-hidden="true">
+            {districtIds.map((node, i) => (
+              <g key={node} className={report?.readings[node].status}>
+                <line
+                  ref={(el) => {
+                    lines.current[i] = el;
+                  }}
+                />
+                <circle
+                  r="3.1"
+                  ref={(el) => {
+                    dots.current[i] = el;
+                  }}
+                />
+              </g>
+            ))}
+          </svg>
+          <div className="markers" role="group" aria-label="City services">
+            {districtIds.map((node, i) => {
+              const status = report?.readings[node].status ?? "ok";
+              const Icon = icons[node];
+              const crew = roster.filter(
+                (person) => person.seat !== seat && person.focus === node,
+              );
+              return (
+                <button
+                  key={node}
+                  ref={(el) => {
+                    buttons.current[i] = el;
+                  }}
+                  aria-label={districts[node].name + ", " + statuses[status]}
+                  disabled={!interactive}
+                  aria-pressed={selected === node}
+                  onClick={() => onSelect(node)}
+                  className={"pin " + status}
+                  data-node={node}
+                >
+                  <Icon size={14} />
+                  <span>{districts[node].name}</span>
+                  {status === "ok" ? (
+                    <i />
+                  ) : (
+                    <TriangleAlert size={13} strokeWidth={2.5} />
+                  )}
+                  {crew.length > 0 && (
+                    <small>
+                      {crew.map((p) => callsigns[p.seat]).join(" + ")}
+                    </small>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </>
+      )}
+      {!fallback && (
+        <div className="orbit">
+          {home && !dragged && (
+            <span>
+              <MoveHorizontal size={16} />
+              Drag to rotate
+            </span>
+          )}
+          {!home && (
+            <>
+              <button
+                aria-label="Rotate left"
+                title="Rotate left"
+                onClick={() => controls.current?.rotate(-0.38)}
+              >
+                <RotateCcw />
+              </button>
+              <button
+                aria-label="Zoom out"
+                title="Zoom out"
+                onClick={() => controls.current?.zoom(-1)}
+              >
+                <Minus />
+              </button>
+              <button
+                aria-label="Reset city view"
+                title="Reset city view"
+                onClick={() => controls.current?.center()}
+              >
+                <Focus />
+              </button>
+              <button
+                aria-label="Zoom in"
+                title="Zoom in"
+                onClick={() => controls.current?.zoom(1)}
+              >
+                <Plus />
+              </button>
+              <button
+                aria-label="Rotate right"
+                title="Rotate right"
+                onClick={() => controls.current?.rotate(0.38)}
+              >
+                <RotateCw />
+              </button>
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
