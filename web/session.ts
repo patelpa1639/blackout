@@ -1,3 +1,4 @@
+import { deployment } from "./deployment";
 import { useSyncExternalStore } from "react";
 import { ConvexClient } from "convex/browser";
 import { ConvexError } from "convex/values";
@@ -53,15 +54,12 @@ type Snapshot = {
   boardId: BoardId | null;
   board: Board | null;
 };
-const endpoint = import.meta.env.VITE_CONVEX_URL as string | undefined;
-const onLoopback = (host: string) =>
-  ["localhost", "127.0.0.1", "[::1]"].includes(host);
-export const sharedAvailable =
-  !!endpoint &&
-  (!onLoopback(new URL(endpoint).hostname) || onLoopback(location.hostname));
-export const localServer = !!endpoint && onLoopback(new URL(endpoint).hostname);
-export const trialBase = import.meta.env.VITE_CONVEX_SITE_URL as
-  string | undefined;
+const { endpoint, sharedAvailable, trialBase, localServer } = deployment(
+  import.meta.env.VITE_CONVEX_URL,
+  import.meta.env.VITE_CONVEX_SITE_URL,
+  location.hostname,
+);
+export { sharedAvailable, localServer, trialBase };
 let convex: ConvexClient | undefined;
 function client() {
   if (!sharedAvailable)

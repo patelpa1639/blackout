@@ -1,0 +1,55 @@
+// The production deploy script is separate. Refuse to upload even a test
+// build through this entrypoint unless Convex resolves both local addresses.
+import { execFileSync } from "node:child_process";
+import { dirname, resolve } from "node:path";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url);
+const convex = resolve(
+  dirname(require.resolve("convex/package.json")),
+  "bin/main.js",
+);
+const hosting = resolve(
+  dirname(require.resolve("@convex-dev/static-hosting/package.json")),
+  "dist/cli/index.js",
+);
+const env = { ...process.env, CONVEX_AGENT_MODE: "anonymous" };
+if (process.env.CONVEX_DEPLOY_KEY || process.env.CONVEX_SELF_HOSTED_ADMIN_KEY)
+  throw Error("Local staging does not use a deploy key.");
+const target = JSON.parse(
+  execFileSync(
+    process.execPath,
+    [
+      convex,
+      "run",
+      "--component",
+      "staticHosting",
+      "lib:getUrls",
+      "{}",
+      "--typecheck=disable",
+      "--codegen=disable",
+    ],
+    { env, encoding: "utf8" },
+  ),
+) as { cloudUrl: string; siteUrl: string };
+const api = new URL(target.cloudUrl),
+  site = new URL(target.siteUrl);
+if (
+  api.origin !== "http://127.0.0.1:3210" ||
+  site.origin !== "http://127.0.0.1:3211"
+)
+  throw Error(
+    "Staging requires the local Convex dev server on ports 3210 and 3211.",
+  );
+console.log("Local staging destination verified", site.origin);
+execFileSync(process.execPath, [hosting, "upload", "--build"], {
+  env,
+  stdio: "inherit",
+});
+const page = await fetch(site.origin + "/");
+if (!page.ok || (await page.text()) !== readFileSync("dist/index.html", "utf8"))
+  throw Error("The hosted page did not match the build.");
+const sample = await fetch(site.origin + "/trial/checkout?fix=payments");
+if (sample.status !== 201 || (await sample.json()).receipt !== "B-417")
+  throw Error("The test route is missing.");
+console.log("Static site and HTTP trial verified at " + site.origin);
