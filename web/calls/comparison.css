@@ -1,0 +1,266 @@
+.delivery-action:has(.compare-trigger) {
+  container-type: inline-size;
+  gap: 8px;
+}
+.compare-trigger {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  color: var(--aqua);
+  font-weight: 630;
+  font-size: 14px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.compare-trigger svg {
+  width: 18px;
+}
+.compare-trigger:hover {
+  color: white;
+}
+@container (max-width: 390px) {
+  .watch-delivery:has(+ .compare-trigger) span {
+    display: none;
+  }
+  .delivery-action:has(.compare-trigger) button {
+    width: auto;
+    gap: 5px;
+    font-size: 13px;
+    min-height: 33px;
+  }
+}
+@container (max-width: 273px) {
+  .delivery-action:has(.compare-trigger) button {
+    font-size: 12px;
+  }
+  .delivery-action:has(.compare-trigger) svg {
+    display: none;
+  }
+}
+.comparison {
+  margin-bottom: 18px;
+  color: #dae6f7;
+}
+.comparison table {
+  width: 100%;
+  table-layout: fixed;
+  font: 15px var(--mono);
+  border-collapse: collapse;
+  text-align: center;
+}
+.comparison :is(th, td) {
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+}
+.comparison th:first-child {
+  text-align: left;
+}
+.comparison tbody th {
+  font:
+    600 15px "Inter Variable",
+    system-ui,
+    sans-serif;
+}
+.comparison th svg {
+  width: 17px;
+  height: 17px;
+  vertical-align: -3px;
+  margin-right: 4px;
+}
+.comparison td:last-child {
+  font: 26px/1.05 var(--display);
+  color: white;
+}
+.comparison tbody tr:first-child td:last-child {
+  color: var(--aqua);
+}
+.comparison thead,
+.compare-order h3 {
+  font: 12px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #b4c8e0;
+}
+.comparison thead th {
+  font-weight: 400;
+}
+.both-right {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  font-size: 14px;
+  margin: 12px 0 21px;
+}
+.both-right span {
+  margin-right: auto;
+  color: #bbcee3;
+}
+.both-right b {
+  white-space: nowrap;
+}
+.compare-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 3px;
+  gap: 4px;
+  background: #091321;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+}
+.compare-tabs button {
+  color: #c5d6ea;
+  font-weight: 620;
+  font-size: 15px;
+  min-height: 39px;
+  border-radius: 6px;
+}
+.compare-tabs button:hover {
+  color: white;
+  background: #1a2c44;
+}
+.compare-tabs button[aria-pressed="true"] {
+  color: #161416;
+  background: var(--sun);
+}
+.comparison [role="region"] > p {
+  margin: 14px 0;
+  line-height: 1.4;
+}
+.compare-orders {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.compare-order {
+  border-radius: 9px;
+  border: 1px solid #32455f;
+  padding: 15px;
+  background: #0a1422;
+  display: grid;
+  grid-template-rows: auto 1fr auto auto auto;
+  gap: 9px;
+}
+.compare-order h3 {
+  margin: 0;
+}
+.compare-order p {
+  font-size: 14px;
+  line-height: 1.43;
+  margin: 0;
+  color: #dde8f7;
+}
+.compare-order strong {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 15px;
+  line-height: 1.18;
+  color: var(--aqua);
+  padding-block: 11px;
+  border-block: 1px dashed #445970;
+}
+.compare-order strong b {
+  font: 14px var(--mono);
+  padding: 3px 6px;
+  background: #0c393b;
+  border-radius: 3px;
+}
+.compare-order > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+}
+.compare-order div b {
+  font-family: var(--mono);
+}
+.compare-order svg {
+  width: 16px;
+  height: 16px;
+}
+.compare-order .draw {
+  color: var(--sun);
+}
+.comparison p.compare-note {
+  color: #b1c5dd;
+  line-height: 1.4;
+  margin: 12px 0 0;
+  font-size: 13px;
+}
+@media (max-width: 555px) {
+  dialog:has(.comparison) .modal-inner {
+    padding: 17px;
+  }
+  dialog:has(.comparison) .modal-head {
+    margin-bottom: 11px;
+  }
+  dialog:has(.comparison) h2 {
+    font-size: 21px;
+  }
+  .comparison table {
+    font-size: 13px;
+  }
+  .comparison thead,
+  .compare-order h3 {
+    font-size: 10.5px;
+    letter-spacing: 0.005em;
+  }
+  .comparison tbody th {
+    font-size: 14px;
+  }
+  .comparison td:last-child {
+    font-size: 22px;
+  }
+  .comparison th svg {
+    display: none;
+  }
+  .both-right {
+    gap: 11px;
+    margin: 11px 0 13px;
+    font-size: 12px;
+  }
+  .compare-tabs button {
+    font-size: 13px;
+  }
+  .compare-orders {
+    gap: 6px;
+  }
+  .compare-order {
+    padding: 11px;
+    gap: 8px;
+  }
+  .compare-order strong {
+    min-height: 56px;
+    font-size: 13px;
+  }
+  .compare-order p,
+  .compare-order > div,
+  .comparison [role="region"] > p {
+    font-size: 13px;
+  }
+}
+@media (max-width: 378px) {
+  dialog:has(.comparison) .modal-inner {
+    padding: 12px;
+  }
+  .compare-order {
+    padding: 9px;
+  }
+  .compare-order strong {
+    gap: 4px;
+  }
+  .compare-order > div,
+  .compare-order strong {
+    font-size: 12px;
+  }
+  .compare-order strong b {
+    padding: 2px 4px;
+  }
+  .compare-order div b {
+    font-size: 11px;
+  }
+  .compare-order svg {
+    width: 13px;
+  }
+}

@@ -426,8 +426,8 @@ function Session({
           onClose={() => show(null)}
         >
           <p>
-            Everyone keeps their seat. This replaces the votes and scores. Each
-            stop starts with the same report, but the evidence changes.
+            Everyone keeps their seat. We clear the ballots and keep only the
+            final vote counts for comparison. The same reports get new clues.
           </p>
           <button
             className="primary full"
@@ -497,6 +497,11 @@ function Session({
       />
     );
   } else if (phase === "complete") {
+    const comparison = board.previous && {
+      scope: "room" as const,
+      previous: board.previous,
+      rows: board.history,
+    };
     const actions = (
       <EndOptions
         recap={
@@ -512,9 +517,13 @@ function Session({
       />
     );
     content = presenter ? (
-      <GroupScore reviews={board.history} actions={actions} />
+      <GroupScore
+        reviews={board.history}
+        actions={actions}
+        comparison={comparison}
+      />
     ) : (
-      <Score history={records} live actions={actions} />
+      <Score history={records} live actions={actions} comparison={comparison} />
     );
   } else if (phase === "reveal") {
     const row = board.history[turn];

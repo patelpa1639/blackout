@@ -2,8 +2,10 @@ import {
   isCase,
   isChoice,
   isTurn,
+  mirror,
   nextTurn,
   type Choice,
+  type Triplet,
   type Turn,
 } from "./calls";
 
@@ -50,6 +52,7 @@ export type Progress = {
   turn: Turn;
   phase: Phase;
   picks: Choice[];
+  previous?: Triplet<Choice>;
 };
 export function initial(seed: number): Progress {
   if (!isCase(seed)) throw Error("Unknown shipment");
@@ -71,12 +74,21 @@ export function advance(p: Progress): Progress {
     ? { ...p, phase: "complete" }
     : { ...p, phase: "first", turn: next };
 }
-// Persist only the six picks, never forged results, HTML, or score data.
+// Keep just the three final picks of the last completed solo order. Its
+// tests can be reconstructed from the opposite seed. A new link starts fresh.
+export function flip(p: Progress): Progress {
+  if (p.phase !== "complete") throw Error("Finish this order first.");
+  return {
+    ...initial(mirror(p.seed)),
+    previous: [p.picks[1], p.picks[3], p.picks[5]],
+  };
+}
+// Only restore choices. Scores and responses are recomputed by the store.
 export function restore(seed: number, raw: string | null): Progress {
   const fresh = initial(seed);
   if (!raw || raw.length > 160) return fresh;
   try {
-    const { seed: stored, turn, phase, picks } = JSON.parse(raw);
+    const { seed: stored, turn, phase, picks, previous } = JSON.parse(raw);
     if (
       stored !== seed ||
       !isTurn(turn) ||
@@ -94,7 +106,14 @@ export function restore(seed: number, raw: string | null): Progress {
       turn * 2 + (phase === "first" ? 0 : phase === "final" ? 1 : 2)
     )
       return fresh;
-    return { seed, turn, phase, picks };
+    const state: Progress = { seed, turn, phase, picks };
+    if (
+      Array.isArray(previous) &&
+      previous.length === 3 &&
+      previous.every(isChoice)
+    )
+      state.previous = [previous[0], previous[1], previous[2]];
+    return state;
   } catch {
     return fresh;
   }

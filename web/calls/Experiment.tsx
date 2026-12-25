@@ -11,18 +11,13 @@ import {
 } from "lucide-react";
 import { calls, choices, letter, type Choice } from "../../game/calls";
 import { echoCalls } from "../../game/echoCalls";
+import { contrasts } from "../../game/comparison";
 import type { Decision } from "../../game/recap";
 import { experiment, type Experiment } from "../../lab/calls";
 import { firstKey } from "../../lab/manifest";
 import { Modal } from "../components/Common";
 import { Exchange } from "./Evidence";
 import "./experiment.css";
-
-const prompts = [
-  "Both checkouts timed out. Only one took the money.",
-  "Both shelves look empty. Only one local count is current.",
-  "Both docks are full. Only one has active jobs.",
-];
 
 function Trials({ pair, vote }: { pair: Experiment; vote: Choice | null }) {
   const [action, change] = useState<Choice | "repeat">(vote ?? 0);
@@ -41,7 +36,7 @@ function Trials({ pair, vote }: { pair: Experiment; vote: Choice | null }) {
     : item.fixes[action].effect;
   return (
     <>
-      <p>{prompts[turn]} Test one action in both cases.</p>
+      <p>{contrasts[turn]} Test one action in both cases.</p>
       <div
         role="group"
         aria-label="Action to test"

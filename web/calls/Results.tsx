@@ -25,6 +25,8 @@ import { Docket } from "./Stage";
 import { score, type Decision } from "../../game/recap";
 import { InspectCall } from "./Evidence";
 import { WatchDelivery } from "./Delivery";
+import { CompareOrders } from "./Comparison";
+import type { Rematch } from "../../game/comparison";
 import "./results.css";
 
 export function CallsLine({
@@ -212,11 +214,13 @@ export function Score({
   live = false,
   actions,
   room,
+  comparison,
 }: {
   history: Decision[];
   live?: boolean;
   actions: ReactNode;
   room?: ReactNode;
+  comparison?: Rematch;
 }) {
   const [view, setView] = useState<Decision | null>(null);
   const { human, echo } = score(history);
@@ -308,7 +312,11 @@ export function Score({
         })}
         <div className="delivery-action">
           <WatchDelivery data={{ scope: "self", rows: history }} />
-          <p>Open a stop to inspect both tests.</p>
+          {comparison ? (
+            <CompareOrders match={comparison} />
+          ) : (
+            <p>Open a stop to inspect both tests.</p>
+          )}
         </div>
       </section>
       <div className="score-actions">{actions}</div>

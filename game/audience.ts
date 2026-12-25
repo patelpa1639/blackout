@@ -41,6 +41,7 @@ export type AudienceTotals = {
   paired: number;
 };
 export type Review = { test: CallTest; totals: AudienceTotals };
+export type FinalCount = { correct: number; total: number };
 export type AudienceView = {
   code: string;
   phase: VotePhase;
@@ -51,6 +52,7 @@ export type AudienceView = {
   stalled: boolean;
   clue: Clue | null;
   history: Review[];
+  previous?: FinalCount[];
 };
 export function isCode(code: string) {
   return (
@@ -135,6 +137,18 @@ export function distribution(t: AudienceTotals, success: Choice) {
     correct: final[success],
     percent: total ? Math.round((100 * final[success]) / total) : null,
   };
+}
+// The rematch compares final vote totals without matching people across
+// orders. Different voters and different group sizes are possible.
+export function finalCount({
+  test,
+  totals,
+}: {
+  test: Pick<CallTest, "success">;
+  totals: AudienceTotals;
+}): FinalCount {
+  const d = distribution(totals, test.success);
+  return { correct: d.correct, total: d.finalCount };
 }
 export function crowdScore(rows: Review[]) {
   const sum = {

@@ -7,6 +7,8 @@ import { score } from "../../game/recap";
 import type { Decision } from "../../game/recap";
 import { InspectCall } from "./Evidence";
 import { WatchDelivery } from "./Delivery";
+import { CompareOrders } from "./Comparison";
+import type { Rematch } from "../../game/comparison";
 
 function VoteBar({
   votes,
@@ -93,9 +95,11 @@ const rate = (count: number, total: number) =>
 export function GroupScore({
   reviews,
   actions,
+  comparison,
 }: {
   reviews: Review[];
   actions: ReactNode;
+  comparison?: Rematch;
 }) {
   const [inspect, select] = useState<Review | null>(null);
   const group = crowdScore(reviews);
@@ -194,11 +198,15 @@ export function GroupScore({
         })}
         <div className="delivery-action">
           <WatchDelivery data={{ scope: "room", rows: reviews }} />
-          <p>
-            {group.improved} {group.improved === 1 ? "miss" : "misses"}{" "}
-            corrected in {group.paired} paired{" "}
-            {group.paired === 1 ? "vote" : "votes"}.
-          </p>
+          {comparison ? (
+            <CompareOrders match={comparison} />
+          ) : (
+            <p>
+              {group.improved} {group.improved === 1 ? "miss" : "misses"}{" "}
+              corrected in {group.paired} paired{" "}
+              {group.paired === 1 ? "vote" : "votes"}.
+            </p>
+          )}
         </div>
       </section>
       <div className="score-actions">{actions}</div>

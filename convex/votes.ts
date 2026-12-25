@@ -29,6 +29,7 @@ import {
   discussion,
   duration,
   emptyBallots,
+  finalCount,
   isCode,
   isOpen,
   isWorking,
@@ -188,6 +189,9 @@ export const watch = query({
       stalled,
       clue,
       history,
+      ...(phase === "complete" && room.previous
+        ? { previous: room.previous }
+        : {}),
     };
   },
 });
@@ -247,7 +251,7 @@ export const cast = mutation({
 // A host action and a scheduled deadline may race. Both name an exact
 // revision, and the winning transaction advances it before another can run.
 type Change = Partial<
-  Pick<Room, "turn" | "clue" | "history" | "attempt" | "seed">
+  Pick<Room, "turn" | "clue" | "history" | "attempt" | "seed" | "previous">
 >;
 async function move(
   ctx: MutationCtx,
@@ -311,9 +315,9 @@ export const proceed = mutation({
   },
 });
 
-// Ballots and the public history disappear in one transaction. Revision
-// numbers continue increasing so no delayed action can reach the new game.
-// The original expiration still applies even if a room plays several times.
+// Reset every ballot and replace the history with six aggregate counts in
+// one transaction. Only a completed rematch may publish the counts. Keep
+// the expiration and advance the revision to invalidate delayed actions.
 export const rematch = mutation({
   args: command,
   returns: v.boolean(),
@@ -328,6 +332,7 @@ export const rematch = mutation({
     );
     await move(ctx, room, "lobby", {
       seed: mirror(room.seed),
+      previous: room.history.map(finalCount),
       turn: 0,
       clue: null,
       history: [],

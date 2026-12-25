@@ -45,6 +45,9 @@ export const board = v.object({
   stalled: v.boolean(),
   clue: v.union(v.null(), clue),
   history: v.array(v.object({ test: experiment, totals })),
+  previous: v.optional(
+    v.array(v.object({ correct: v.number(), total: v.number() })),
+  ),
 });
 export const room = board.extend({
   host: v.string(),

@@ -43,7 +43,9 @@ import type { LiveBoard } from "../game/wall";
 import {
   callHash,
   choose,
+  flip,
   initial,
+  type Progress,
   orderInvite,
   parseSailing,
   parseOrderInvite,
@@ -448,12 +450,15 @@ function drawOrder() {
 }
 export function openCall(seed = drawOrder(), first?: Choice) {
   if (view.loading) return;
-  write(
-    "calls",
-    first === undefined ? "" : JSON.stringify(choose(initial(seed), first)),
-    true,
-  );
-  address(callHash(seed));
+  const order = initial(seed);
+  launchOrder(first === undefined ? order : choose(order, first));
+}
+export function flipOrder(completed: Progress) {
+  if (!view.loading) launchOrder(flip(completed));
+}
+function launchOrder(progress: Progress) {
+  write("calls", JSON.stringify(progress), true);
+  address(callHash(progress.seed));
   void loadHash();
 }
 export function allModes() {

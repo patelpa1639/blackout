@@ -205,6 +205,7 @@ async function rehearse(label: string) {
       const [board] = all;
       for (const other of all.slice(1)) assert.deepEqual(other, board);
       assert(!board.stalled);
+      if (phase !== "complete") assert(!("previous" in board));
       const json = JSON.stringify(board);
       assert(
         !json.includes(owner) && !guests.some((g) => json.includes(g.who.key)),
@@ -360,6 +361,7 @@ async function rehearse(label: string) {
     const done = await read("complete", 2);
     assert.equal(events.size, 3);
     assert.equal(done.history.length, 3);
+    assert(!("previous" in done));
     const fixture = done.history.reduce(
       (code, { test }, i) =>
         code | ((i === 0 ? test.success : 1 - test.success) << i),
@@ -412,6 +414,7 @@ async function rehearse(label: string) {
               true,
           );
           assert.deepEqual(ballot.votes, emptyBallots());
+          g.votes = emptyBallots();
         }),
       );
       await advance(restarted);
@@ -424,10 +427,33 @@ async function rehearse(label: string) {
         await spare.mutation(f.rematch, { ...auth, revision: first.revision }),
         false,
       );
-      await advance(first);
-      const changed = await read("discuss", 0);
-      assert.notEqual(changed.clue?.detail, done.history[0].test.clue.detail);
       log(label, count, "empty ballots restored under the same code");
+      for (const turn of turns) {
+        await vote(await read("first", turn), turn, "first");
+        const changed = await read("discuss", turn);
+        assert.notEqual(
+          changed.clue?.detail,
+          done.history[turn].test.clue.detail,
+        );
+        await advance(changed);
+        await vote(await read("final", turn), turn, "final");
+        const reveal = await read("reveal", turn);
+        assert.notEqual(
+          reveal.history[turn].test.success,
+          done.history[turn].test.success,
+        );
+        await advance(reveal);
+      }
+      const again = await read("complete", 2);
+      assert.deepEqual(
+        again.previous,
+        done.history.map(({ test, totals }) => ({
+          total: totals.finalA + totals.finalB,
+          correct: test.success === 0 ? totals.finalA : totals.finalB,
+        })),
+      );
+      assert.equal(accepted, count * 12);
+      log(label, "previous totals visible only on the completed rematch");
     }
     await spare.mutation(f.close, auth);
     closed = true;

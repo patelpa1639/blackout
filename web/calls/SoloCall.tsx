@@ -8,9 +8,9 @@ import {
   RotateCcw,
   Radio,
 } from "lucide-react";
-import { mirror } from "../../game/calls";
+import type { Progress } from "../../game/shipment";
 import { cue } from "../audio";
-import { openCall, openVote, sharedAvailable } from "../session";
+import { flipOrder, openCall, openVote, sharedAvailable } from "../session";
 import { useOnline } from "../connectivity";
 import { portable } from "../assets";
 import { SaveResult } from "./Recap";
@@ -21,22 +21,22 @@ import { useSoloCall } from "./useSoloCall";
 import { WhatIf } from "./Experiment";
 
 function Finish({
-  seed,
+  progress,
   play,
   history,
 }: {
-  seed: number;
+  progress: Progress;
   play: () => void;
   history: Decision[];
 }) {
   return (
     <>
-      <button className="primary" onClick={() => openCall(mirror(seed))}>
+      <button className="primary" onClick={() => flipOrder(progress)}>
         <FlipHorizontal />
         Play the flip side
         <ArrowRight />
       </button>
-      <small>Same symptoms. Three different clues.</small>
+      <small>Flip all three clues. Compare the last two scores.</small>
       <div>
         <button onClick={play}>
           Start a full incident <ArrowUpRight />
@@ -119,7 +119,16 @@ export function Solo({
       ) : phase === "complete" ? (
         <Score
           history={history}
-          actions={<Finish seed={seed} play={play} history={history} />}
+          comparison={
+            game.progress.previous && {
+              scope: "self",
+              previous: game.progress.previous,
+              rows: history,
+            }
+          }
+          actions={
+            <Finish progress={game.progress} play={play} history={history} />
+          }
         />
       ) : phase === "reveal" && row ? (
         <Reveal

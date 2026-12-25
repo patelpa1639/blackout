@@ -31,7 +31,9 @@ async function rebuild(progress: Progress) {
 export function useSoloCall(seed: number) {
   const [saved] = useState(() => restore(seed, read("calls", true)));
   const [pending, setPending] = useState(saved.picks.length > 0);
-  const [state, setState] = useState<Save>(() => blank(seed));
+  const [state, setState] = useState<Save>(() =>
+    saved.picks.length ? blank(seed) : { ...blank(seed), progress: saved },
+  );
   const [error, setError] = useState("");
   const lock = useRef(false);
   const alive = useRef(true);

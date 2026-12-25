@@ -402,5 +402,16 @@ test("Discuss keeps ballots sealed until the host opens the second vote", async 
     await next(host);
   }
   await phase(visitor, "complete");
+  await host.reload();
+  for (const p of [host, visitor, spectator]) {
+    await button(p, "Compare orders").click();
+    const pair = p.locator(".compare-order");
+    await expect(pair.first()).toContainText(original[0]);
+    await expect(pair.first()).toContainText("/1 right");
+    await expect(pair.last()).toContainText("/2 right");
+    await expect(p.locator(".comparison")).toContainText("Voters can differ");
+    await expect(p.locator(".comparison")).not.toContainText("You");
+    await button(p, "Back to results").click();
+  }
   await end(host);
 });

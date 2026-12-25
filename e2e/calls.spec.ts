@@ -78,11 +78,33 @@ test("one fictional order, two working copies and a replay with opposite clues",
     await expect(page.locator(".final-pair>div").first()).toContainText("3/3");
     await expect(page.locator(".order-ledger .ledger-row")).toHaveCount(3);
     if (code === seed) {
+      await expect(button(page, "Compare orders")).toHaveCount(0);
       await page.locator(".score-actions .primary").click();
       await phase(page, "first");
       expect(new URL(page.url()).hash).toBe(callHash(mirror(seed)));
+      await page.reload();
+      await phase(page, "first");
+      await expect(button(page, "Compare orders")).toHaveCount(0);
     }
   }
+  await button(page, "Compare orders").click();
+  const comparison = page.getByRole("dialog");
+  await expect(comparison).toHaveAccessibleName("You beat Echo overall.");
+  const totals = comparison.locator("tbody tr td:last-child");
+  await expect(totals).toHaveText(["6/6", "5/6"]);
+  for (const turn of turns) {
+    await button(page, calls[turn].place).click();
+    const clues = comparison.locator(".compare-order p");
+    await expect(clues).toHaveText([
+      (await testBoth(seed, turn)).clue.detail,
+      (await testBoth(mirror(seed), turn)).clue.detail,
+    ]);
+    await expect(comparison.locator(".compare-order .down")).toHaveCount(
+      turn === 0 ? 1 : 0,
+    );
+  }
+  await page.keyboard.press("Escape");
+  await expect(button(page, "Compare orders")).toBeFocused();
   await page.locator(".ledger-row").first().click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await button(page, "Close dialog").click();

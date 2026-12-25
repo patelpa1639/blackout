@@ -265,17 +265,11 @@ async function repeatFirst(code: number): Promise<TrialOutcome> {
   };
 }
 
-// Each stop owns one bit. Flip just that condition. Earlier stops and the
-// initial response at this stop must agree. Neither run changes the score.
-export async function experiment(
-  code: number,
-  original: CallTest,
-): Promise<Experiment> {
-  const { turn, opening } = original;
-  if (!isCase(code) || !isTurn(turn)) throw Error("Unknown experiment");
-  const changed = code ^ (1 << turn);
-  const other = await testBoth(changed, turn);
+export function checkOpposites(original: CallTest, other: CallTest) {
+  const { opening } = original;
   if (
+    original.turn !== other.turn ||
+    original.clue.detail === other.clue.detail ||
     other.success === original.success ||
     opening.status !== other.opening.status ||
     opening.path !== other.opening.path ||
@@ -284,6 +278,19 @@ export async function experiment(
     opening.exchange?.received !== other.opening.exchange?.received
   )
     throw Error("Mismatched starting conditions");
+}
+
+// Each stop owns one bit. Flip just that condition. Earlier stops and the
+// initial response at this stop must agree. Neither run changes the score.
+export async function experiment(
+  code: number,
+  original: CallTest,
+): Promise<Experiment> {
+  const { turn } = original;
+  if (!isCase(code) || !isTurn(turn)) throw Error("Unknown experiment");
+  const changed = code ^ (1 << turn);
+  const other = await testBoth(changed, turn);
+  checkOpposites(original, other);
   return {
     tests: [original, other],
     retry:

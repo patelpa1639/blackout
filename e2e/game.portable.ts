@@ -331,6 +331,13 @@ test("Make the call and the opposite shipment work entirely in the offline file"
     await press(page, "Close dialog");
     if (pass === 0) await press(page, "Play the flip side");
   }
+  await press(page, "Compare orders");
+  await expect(page.locator(".comparison tbody tr td:last-child")).toHaveText([
+    "3/6",
+    "5/6",
+  ]);
+  await expect(page.locator(".both-right")).toContainText("You 0/3");
+  await press(page, "Back to results");
   expect(observed).toEqual([]);
 });
 
