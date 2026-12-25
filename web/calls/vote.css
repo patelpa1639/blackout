@@ -1455,6 +1455,13 @@ span.vote-room-code {
   }
 }
 @media (min-width: 480px) and (max-width: 690px) and (max-height: 350px) {
+  .vote-single .docket {
+    display: none;
+  }
+  .vote-single .vote-pace,
+  .vote-single .room-actions {
+    margin-top: 9px;
+  }
   .call-live > .call-question,
   .call-live > .call-question.final {
     padding-block: 4px;
@@ -1475,5 +1482,45 @@ span.vote-room-code {
   .call-live .vote-status {
     margin-top: 5px;
     padding-top: 5px;
+  }
+}
+.call-live .discuss-question {
+  color: var(--sun);
+  font-weight: 585;
+  font-size: clamp(14px, 1.21vw, 19px);
+}
+.call-live .discuss-question svg {
+  color: inherit;
+}
+.vote-pace button {
+  white-space: nowrap;
+}
+@media (max-width: 800px) {
+  .call-live .discuss-question {
+    font-size: 13px;
+  }
+  .vote-pace {
+    gap: 6px;
+  }
+  .vote-pace button {
+    font-size: 14px;
+    padding-inline: 6px;
+  }
+}
+@media (max-width: 365px) {
+  .vote-pace {
+    gap: 5px;
+  }
+  .vote-pace button {
+    font-size: 13px;
+    padding-inline: 4px;
+  }
+  .call-live .discuss-question {
+    font-size: 12px;
+  }
+}
+@media (min-width: 480px) and (max-height: 500px) {
+  .call-live .discuss-question {
+    font-size: 12px;
   }
 }

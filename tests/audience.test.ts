@@ -4,6 +4,7 @@ import {
   alphabet,
   audienceLimit,
   crowdScore,
+  discussion,
   distribution,
   duration,
   emptyBallots,
@@ -32,15 +33,25 @@ test("each pace reaches three reveals and closes once without another question",
     while (current) {
       const { phase, turn }: { phase: VotePhase; turn: Turn } = current;
       visits.push(turn + "-" + phase);
-      if (isOpen(phase)) assert.equal(duration(phase, pace), pace * 1000);
+      if (pace === discussion) assert.equal(duration(phase, pace), null);
+      else if (isOpen(phase)) assert.equal(duration(phase, pace), pace * 1000);
+      else if (phase === "reveal") assert.ok(duration(phase, pace)! >= 20_000);
       if (isWorking(phase)) assert.equal(duration(phase, pace), null);
-      if (phase === "reveal") assert.ok(duration(phase, pace)! >= 20_000);
-      assert.ok(visits.length <= 17);
-      current = nextPhase(phase, turn);
+      if (phase === "discuss") {
+        assert.equal(pace, discussion);
+        assert(!isWorking(phase) && !isOpen(phase));
+      }
+      assert.ok(visits.length <= 20);
+      current = nextPhase(phase, turn, pace);
     }
     assert.deepEqual(visits, [
       "0-lobby",
-      ...turns.flatMap((t) => phases.slice(1, -1).map((p) => t + "-" + p)),
+      ...turns.flatMap((t) =>
+        phases
+          .slice(1, -1)
+          .filter((p) => pace === discussion || p !== "discuss")
+          .map((p) => t + "-" + p),
+      ),
       "2-complete",
     ]);
   }

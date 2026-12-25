@@ -249,3 +249,60 @@ test("connection loss freezes input without forking a local vote", async ({
     await guest.close();
   }
 });
+
+test("Discuss keeps ballots sealed until the host opens the second vote", async ({
+  page: host,
+  context,
+}) => {
+  const visitor = await context.newPage();
+  await host.goto("./#host");
+  await button(host, "Discuss").click();
+  await expect(host.locator(".vote-note")).toContainText("No timer");
+  await button(host, "Create vote room").click();
+  await expect(host.locator(".big-code")).toBeVisible();
+  const invite = (await host.locator(".voting-invite a").getAttribute("href"))!;
+  await visitor.goto(invite);
+  await expect(visitor.locator(".voter-steps")).toContainText(
+    "Discuss one clue",
+  );
+  await expect(host.locator(".lobby-start .primary")).toBeEnabled();
+  await next(host);
+  for (const n of turns) {
+    await phase(visitor, "first");
+    await expect(visitor.getByRole("timer")).toHaveCount(0);
+    await cast(visitor, 0);
+    await next(host);
+    for (const p of [visitor, host]) {
+      await phase(p, "discuss");
+      await expect(p.locator(".call-clue")).toBeVisible();
+      await expect(p.locator(".discuss-question")).toHaveText(/\?\s*$/);
+      await expect(
+        p.locator("button.call-choice,.vote-bar,.call-ticket"),
+      ).toHaveCount(0);
+    }
+    const clue = await visitor.locator(".call-clue p").textContent();
+    await visitor.keyboard.press("b");
+    if (n === 0) {
+      await host.reload();
+      await expect(button(host, "Open final vote")).toBeVisible();
+      await visitor.reload();
+      await phase(visitor, "discuss");
+    }
+    await next(host);
+    await phase(visitor, "final");
+    await expect(visitor.locator(".call-clue p")).toHaveText(clue!);
+    await expect(visitor.locator(".call-choice.prior")).toHaveAttribute(
+      "data-fix",
+      "0",
+    );
+    await expect(visitor.locator("button.call-choice")).toHaveCount(2);
+    await cast(visitor, 1);
+    await next(host);
+    await phase(visitor, "reveal");
+    await expect(visitor.locator(".upcoming")).toHaveText("Waiting for host");
+    await expect(visitor.locator(".vote-bars")).toContainText("1 switched");
+    await next(host);
+  }
+  await phase(visitor, "complete");
+  await end(host);
+});

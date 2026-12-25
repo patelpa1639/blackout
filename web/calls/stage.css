@@ -673,10 +673,10 @@
     font-size: 12px;
     align-items: flex-start;
   }
-  .call-stage[data-phase="final"] .bounds {
+  .call-stage:is([data-phase="final"], [data-phase="discuss"]) .bounds {
     height: clamp(100px, calc(var(--scenery) - 85px), 300px);
   }
-  .call-stage[data-phase="final"] .grade {
+  .call-stage:is([data-phase="final"], [data-phase="discuss"]) .grade {
     background: linear-gradient(
       180deg,
       #050d1bf2 65px,
@@ -700,7 +700,7 @@
     top: 88px;
     height: calc(var(--scenery) - 10px);
   }
-  .call-stage[data-phase="final"] .bounds {
+  .call-stage:is([data-phase="final"], [data-phase="discuss"]) .bounds {
     height: max(88px, calc(var(--scenery) - 75px));
   }
   .call-question,
@@ -943,7 +943,12 @@
 /* Let the city take the space left by the actual question. Clue text,
    labels, text zoom and live room controls can all change that height. */
 @media (max-width: 800px) and (min-height: 501px), (max-width: 479px) {
-  .call-stage:is([data-phase="first"], [data-phase="final"]) .city {
+  .call-stage:is(
+      [data-phase="first"],
+      [data-phase="final"],
+      [data-phase="discuss"]
+    )
+    .city {
     order: 1;
     position: relative;
     height: auto;
@@ -957,11 +962,23 @@
       transparent
     );
   }
-  .call-stage:is([data-phase="first"], [data-phase="final"]) .city .bounds {
+  .call-stage:is(
+      [data-phase="first"],
+      [data-phase="final"],
+      [data-phase="discuss"]
+    )
+    .city
+    .bounds {
     inset: 7% 1% 2%;
     height: auto;
   }
-  .call-stage:is([data-phase="first"], [data-phase="final"]) .city .grade {
+  .call-stage:is(
+      [data-phase="first"],
+      [data-phase="final"],
+      [data-phase="discuss"]
+    )
+    .city
+    .grade {
     background: none;
   }
   .call-stage .call-question,
@@ -1006,16 +1023,17 @@
   }
 }
 @media (max-width: 800px) and (max-height: 600px) and (min-height: 501px) {
-  .call-stage[data-phase="final"] .city {
+  .call-stage:is([data-phase="final"], [data-phase="discuss"]) .city {
     position: absolute;
     height: 100%;
     opacity: 0.2;
     mask-image: linear-gradient(180deg, #000, transparent 85%);
   }
-  .call-stage[data-phase="final"] .map-beacon {
+  .call-stage:is([data-phase="final"], [data-phase="discuss"]) .map-beacon {
     display: none;
   }
-  .call-stage[data-phase="final"] .call-question.final {
+  .call-stage:is([data-phase="final"], [data-phase="discuss"])
+    .call-question.final {
     margin-block: auto;
   }
 }

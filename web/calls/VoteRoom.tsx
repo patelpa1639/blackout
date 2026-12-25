@@ -11,7 +11,12 @@ import {
   WifiOff,
 } from "lucide-react";
 import { calls, nextTurn } from "../../game/calls";
-import { isOpen, isWorking, type AudienceView } from "../../game/audience";
+import {
+  discussion,
+  isOpen,
+  isWorking,
+  type AudienceView,
+} from "../../game/audience";
 import { openVote, openCall, sharedAvailable } from "../session";
 import { cue } from "../audio";
 import { Modal } from "../components/Common";
@@ -52,8 +57,15 @@ function WaitingVote({ game, board }: { game: Room; board: AudienceView }) {
   const reading = phase === "reading";
   const working = isWorking(phase);
   const open = phase === "first";
+  const discussing = phase === "discuss";
   const sending = controls.busy && chosen === null && !controls.host;
-  const label = stalled ? "Retry test" : open ? "Show clue" : "Test both fixes";
+  const label = stalled
+    ? "Retry test"
+    : discussing
+      ? "Open final vote"
+      : open
+        ? "Show clue"
+        : "Test both fixes";
   const message = stalled
     ? "The test paused."
     : working
@@ -62,15 +74,17 @@ function WaitingVote({ game, board }: { game: Room; board: AudienceView }) {
         : "Testing both fixes…"
       : !controls.ready
         ? "Reconnecting…"
-        : controls.readonly
-          ? "Watching the vote"
-          : sending
-            ? "Saving…"
-            : chosen !== null
-              ? "Vote locked"
-              : open
-                ? "Vote privately"
-                : "Only this vote scores";
+        : discussing
+          ? "Wait for the host"
+          : controls.readonly
+            ? "Watching the vote"
+            : sending
+              ? "Saving…"
+              : chosen !== null
+                ? "Vote locked"
+                : open
+                  ? "Vote privately"
+                  : "Only this vote scores";
   return (
     <div className="vote-status">
       <div className="vote-meter">
@@ -82,7 +96,9 @@ function WaitingVote({ game, board }: { game: Room; board: AudienceView }) {
         )}
         <span>
           <Users />
-          {count ? count.voted + " / " + count.joined : "…"} voted
+          {working || discussing
+            ? (count?.joined ?? "…") + " joined"
+            : (count ? count.voted + " / " + count.joined : "…") + " voted"}
         </span>
         {deadline && identity && (
           <Countdown key={deadline} until={deadline} offset={identity.offset} />
@@ -130,7 +146,13 @@ function StopTimer({ game, board }: { game: Room; board: AudienceView }) {
     </button>
   ) : (
     <div className="upcoming">
-      {to === null ? "Results" : "Next stop"} in {clock}
+      {clock ? (
+        <>
+          {to === null ? "Results" : "Next stop"} in {clock}
+        </>
+      ) : (
+        "Waiting for host"
+      )}
     </div>
   );
 }
@@ -265,6 +287,7 @@ function Session({
     !ops.busy &&
     ((phase === "lobby" && !!count?.joined) ||
       isOpen(phase) ||
+      phase === "discuss" ||
       phase === "reveal" ||
       board.stalled);
   const tools = host ? (
@@ -308,8 +331,12 @@ function Session({
           onClose={() => show(null)}
         >
           <p>
-            Closing ends the vote for everyone and clears the ballots. If you
-            just leave the screen, a running vote will finish on its own.
+            Closing ends the vote for everyone and clears the ballots.{" "}
+            {phase === "complete"
+              ? "Leaving keeps the results until the room expires."
+              : board.seconds === discussion || phase === "lobby"
+                ? "If you leave, come back in this tab to continue. Rooms last two hours."
+                : "If you just leave the screen, a running vote will finish on its own."}
           </p>
           <button className="primary full" onClick={() => show(null)}>
             Keep hosting
@@ -369,12 +396,15 @@ function Session({
         clue={active === "final" ? clue : null}
         first={vote?.first ?? null}
         privatePick={chosen}
+        discuss={phase === "discuss"}
         prompt={
-          presenter
-            ? active === "first"
-              ? "First vote"
-              : "Final vote"
-            : undefined
+          phase === "discuss"
+            ? "Discuss the clue"
+            : presenter
+              ? active === "first"
+                ? "First vote"
+                : "Final vote"
+              : undefined
         }
         pick={actionable ? ops.choose : undefined}
         pending={!ops.ready || ops.busy}

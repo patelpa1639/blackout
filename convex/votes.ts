@@ -26,6 +26,7 @@ import {
   alphabet,
   audienceLimit,
   codeSize,
+  discussion,
   duration,
   emptyBallots,
   isCode,
@@ -230,8 +231,7 @@ export const cast = mutation({
     if (
       !isOpen(phase) ||
       room.revision !== revision ||
-      !deadline ||
-      Date.now() >= deadline
+      (deadline === null ? room.seconds !== discussion : Date.now() >= deadline)
     )
       return false;
     const own = await member(ctx, room._id, key);
@@ -276,7 +276,7 @@ async function move(
   }
 }
 async function advance(ctx: MutationCtx, room: Room) {
-  const next = nextPhase(room.phase, room.turn);
+  const next = nextPhase(room.phase, room.turn, room.seconds);
   if (!next || isWorking(room.phase)) return false;
   if (
     room.phase === "lobby" &&
@@ -357,7 +357,9 @@ export const evidence = internalMutation({
   handler: async (ctx, { id, revision, reading }) => {
     const room = await pending(ctx, id, revision);
     if (!room || room.phase !== "reading") return;
-    await move(ctx, room, "final", { clue: reading });
+    const next = nextPhase(room.phase, room.turn, room.seconds);
+    if (!next) throw new Error("A clue must lead to discussion or a vote");
+    await move(ctx, room, next.phase, { clue: reading });
   },
 });
 export const reveal = internalMutation({

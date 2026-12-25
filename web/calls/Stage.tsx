@@ -13,6 +13,7 @@ import {
   CircleHelp,
   FileCheck2,
   Maximize,
+  MessagesSquare,
   Minimize,
   Package,
   ReceiptText,
@@ -58,6 +59,11 @@ export type Decision = {
   final: Choice | null;
 };
 const landmarks = [ReceiptText, Package, Ship];
+const prompts = [
+  "Did the payment fail, or just the reply?",
+  "Which stock count can we trust and reach?",
+  "What is holding all eight lanes?",
+] as const;
 
 function Help({ close, live }: { close: () => void; live: boolean }) {
   return (
@@ -136,7 +142,7 @@ export function Stage({
 }: {
   controls: Controls;
   turn: Turn;
-  phase: Phase | "lobby" | "testing";
+  phase: Phase | "lobby" | "testing" | "discuss";
   children: ReactNode;
   live?: boolean;
   presenter?: boolean;
@@ -360,6 +366,7 @@ export function Question({
   below,
   privatePick = null,
   prompt,
+  discuss = false,
 }: {
   turn: Turn;
   first: Choice | null;
@@ -370,6 +377,7 @@ export function Question({
   below?: ReactNode;
   privatePick?: Choice | null;
   prompt?: string;
+  discuss?: boolean;
 }) {
   const item = calls[turn];
   const final = !!clue;
@@ -394,7 +402,9 @@ export function Question({
       <div
         className="call-options"
         role="group"
-        aria-label={final ? "Final call" : "First call"}
+        aria-label={
+          discuss ? "Discuss the clue" : final ? "Final call" : "First call"
+        }
       >
         <div className="call-instruction">
           <strong>
@@ -402,11 +412,13 @@ export function Question({
               (final ? "Make your final call" : "Make your first call")}
           </strong>
           <span>
-            {final
-              ? first === null
-                ? "Choose a fix"
-                : "Stay or switch"
-              : "You’ll get one clue"}
+            {discuss
+              ? "In pairs"
+              : final
+                ? first === null
+                  ? "Choose a fix"
+                  : "Stay or switch"
+                : "You’ll get one clue"}
           </span>
         </div>
         {choices.map((n) => {
@@ -450,10 +462,11 @@ export function Question({
             </div>
           );
         })}
-        <div className="call-caption">
-          <FileCheck2 />
+        <div className={"call-caption" + (discuss ? " discuss-question" : "")}>
+          {discuss ? <MessagesSquare /> : <FileCheck2 />}
           <span>
-            {item.goal} {!final && !below && "Only your final call counts."}
+            {discuss ? prompts[turn] : item.goal}{" "}
+            {!final && !below && "Only your final call counts."}
           </span>
         </div>
         {below}

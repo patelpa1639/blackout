@@ -6,6 +6,7 @@ import {
   ClipboardCopy,
   ExternalLink,
   LoaderCircle,
+  MessagesSquare,
   Radio,
   RefreshCw,
   Smartphone,
@@ -15,6 +16,7 @@ import {
 import { QRCodeSVG } from "qrcode.react";
 import {
   audienceLimit,
+  discussion,
   formatCode,
   isCode,
   paces,
@@ -80,6 +82,7 @@ export function Setup({
   const [input, setInput] = useState("");
   const [mistake, setMistake] = useState(false);
   const network = useOnline();
+  const facilitated = seconds === discussion;
   const recent = useLastHost(host);
   const { creating, error, create } = useCreateRoom();
   const code = formatCode(input);
@@ -103,7 +106,7 @@ export function Setup({
           {host ? (
             <>
               <fieldset className="vote-pace" disabled={creating}>
-                <legend>Time per vote</legend>
+                <legend>Voting pace</legend>
                 {paces.map((s) => (
                   <button
                     type="button"
@@ -111,13 +114,15 @@ export function Setup({
                     aria-pressed={s === seconds}
                     onClick={() => setPace(s)}
                   >
-                    {s} sec
+                    {s === discussion ? "Discuss" : s + " sec"}
                   </button>
                 ))}
               </fieldset>
               <p className="vote-note">
-                <Timer />
-                You can move on early. The clock runs on the server.
+                {facilitated ? <MessagesSquare /> : <Timer />}
+                {facilitated
+                  ? "No timer. Discuss the clue, then open the final vote. Rooms last two hours."
+                  : "You can move on early. The clock runs on the server."}
               </p>
               <div className="room-actions">
                 <button
@@ -304,13 +309,15 @@ export function Lobby({
   busy: boolean;
   start: () => void;
 }) {
+  const facilitated = seconds === discussion;
+  const paceText = facilitated ? "Host paced" : seconds + "s per vote";
   return host ? (
     <main className="vote-lobby">
       <section className="vote-lobby-copy">
         <div className="docket">
           <span>Host screen</span>
           <i />
-          {seconds}s per vote
+          {paceText}
         </div>
         <h1 className="call-headline" data-call-title tabIndex={-1}>
           Make the call.
@@ -348,7 +355,7 @@ export function Lobby({
         <div className="docket">
           <span>Room {code}</span>
           <i />
-          {seconds}s per vote
+          {paceText}
         </div>
         <h1 className="call-headline" data-call-title tabIndex={-1}>
           {readonly ? "Room full." : "You’re in."}
@@ -364,8 +371,10 @@ export function Lobby({
             Choose a fix. Only you see your vote.
           </p>
           <p>
-            <Check />
-            Read one clue. Stay or switch.
+            {facilitated ? <MessagesSquare /> : <Check />}
+            {facilitated
+              ? "Discuss one clue. Wait for the final vote."
+              : "Read one clue. Stay or switch."}
           </p>
           <p>
             <Bot />

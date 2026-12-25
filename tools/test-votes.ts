@@ -6,6 +6,7 @@ import type { FunctionReturnType } from "convex/server";
 import { api } from "../convex/_generated/api";
 import {
   audienceLimit,
+  discussion,
   emptyBallots,
   isCode,
   summarize,
@@ -16,9 +17,10 @@ import { echoCalls } from "../game/echoCalls";
 import { testBoth } from "../lab/calls";
 
 const mode = process.argv[2] ?? "class";
-assert(["class", "auto", "late", "groups"].includes(mode));
+assert(["class", "auto", "late", "groups", "discuss"].includes(mode));
 const automatic = mode === "auto";
 const delayed = mode === "late";
+const guided = mode === "discuss";
 const port = process.argv[3] ?? "3210";
 assert(port === "3210" || port === "3410");
 const url = "http://127.0.0.1:" + port;
@@ -123,7 +125,7 @@ async function rehearse(label: string) {
   const master = socket();
   const spare = new ConvexHttpClient(url, { logger: false });
   const owner = crypto.randomUUID();
-  const seconds = automatic ? 15 : 60;
+  const seconds = automatic ? 15 : guided ? discussion : 60;
   const { code } = await master.mutation(f.create, { key: owner, seconds });
   assert.ok(isCode(code));
   const auth = { code, key: owner };
@@ -222,7 +224,8 @@ async function rehearse(label: string) {
     }
     async function vote(board: Board, turn: Turn, phase: "first" | "final") {
       assert.equal(board.history.length, turn);
-      assert.ok(board.deadline);
+      if (guided) assert.equal(board.deadline, null);
+      else assert.ok(board.deadline);
       assert.equal(phase === "first", board.clue === null);
       await assert.rejects(
         spare.mutation(f.cast, { ...auth, revision: board.revision, pick: 0 }),
@@ -293,7 +296,27 @@ async function rehearse(label: string) {
     for (const turn of turns) {
       const first = await read("first", turn);
       await vote(first, turn, "first");
+      const pause = guided ? await read("discuss", turn) : null;
+      if (pause) {
+        assert(pause.clue);
+        assert.equal(pause.deadline, null);
+        assert.equal(pause.history.length, turn);
+        assert.equal(
+          await spare.mutation(f.cast, {
+            ...who,
+            revision: pause.revision,
+            pick: 1,
+          }),
+          false,
+        );
+        await assert.rejects(
+          spare.mutation(f.proceed, { ...who, revision: pause.revision }),
+          /Only the host/,
+        );
+        await advance(pause);
+      }
       const final = await read("final", turn);
+      if (pause) assert.deepEqual(final.clue, pause.clue);
       if (delayed && turn === 0) await enter(guests.at(-1)!);
       assert.equal(
         await spare.mutation(f.cast, {

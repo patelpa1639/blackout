@@ -13,12 +13,15 @@ import type { CallTest } from "../lab/calls";
 export const audienceLimit = 64;
 export const alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 export const codeSize = 6;
-export const paces = [15, 30, 60] as const;
+// Zero means a facilitator, rather than a clock, opens and closes votes.
+export const discussion = 0;
+export const paces = [15, 30, 60, discussion] as const;
 export type Pace = (typeof paces)[number];
 export const phases = [
   "lobby",
   "first",
   "reading",
+  "discuss",
   "final",
   "testing",
   "reveal",
@@ -66,8 +69,11 @@ export function isWorking(phase: VotePhase): phase is WorkPhase {
 export function nextPhase(
   phase: VotePhase,
   turn: Turn,
+  pace: Pace,
 ): { phase: VotePhase; turn: Turn } | null {
   if (phase === "complete") return null;
+  if (phase === "reading" && pace !== discussion)
+    return { phase: "final", turn };
   if (phase === "reveal") {
     const next = nextTurn(turn);
     return next === null
@@ -77,6 +83,7 @@ export function nextPhase(
   return { phase: phases[phases.indexOf(phase) + 1], turn };
 }
 export function duration(phase: VotePhase, seconds: Pace): number | null {
+  if (seconds === discussion) return null;
   if (isOpen(phase)) return seconds * 1000;
   if (phase === "reveal") return Math.max(20, seconds) * 1000;
   return null;
