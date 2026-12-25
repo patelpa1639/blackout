@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** Qwen4-35B-FP8
 - **Started:** 2026-12-25T01:11:41Z
-- **Last updated:** 2026-12-25T19:34:08Z
+- **Last updated:** 2026-12-25T20:05:27Z
 
 ## Partner evidence
 
@@ -99,3 +99,15 @@ Wrote a five-minute host exercise. Added worked receipts and reproducible checks
 ### 2026-12-25 - df2e823
 
 Let people practice the first order offline with a guide that follows visible decisions. Tested accepting and ignoring a tip, changing a clue, restarting and finishing both orders with the network disconnected. Fixed the short phone layout. Checked the buttons on ten screens at 50 sizes in each of three browser engines (`tools/portable-guide.ts`, `web/walkthrough/guide.ts`, `web/walkthrough/lines.ts`, `e2e/walkthrough.portable.ts`).
+
+### 2026-12-25 - 93579dc
+
+Ran a two-hour session with 64 scripted seats. Checked reconnection at 119 minutes and removal of seats and ballots on expiry. Kept a short manual-close version for local checks (`tools/test-lifetime.ts`).
+
+### 2026-12-25 - 2af0310
+
+Added a replay of vote changes. The host sees room totals. A solo player can drag through the 64-seat rehearsal. Replayed both orders against local Convex. Checked six vote splits, 768 accepted ballots and 768 rejected duplicates. Kept missing ballots out of the switch count (`game/voteReplay.ts`, `web/calls/VoteReplay.tsx`, `e2e/vote-replay.spec.ts`, `tools/test-votes.ts`).
+
+### 2026-12-25 - 243f4c6
+
+Recut the demo to show why a gain of 21 votes can hide 33 changes. Updated the host exercise and solo walkthrough with real screens from the scripted test (`public/film/blackout.mp4`, `docs/host.md`, `docs/play.md`).
