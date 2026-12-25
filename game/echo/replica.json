@@ -1,0 +1,41 @@
+{
+  "model": "Qwen4-35B-FP8",
+  "recorded": "2026-12-25T01:21:49.174Z",
+  "incident": "replica",
+  "moves": [
+    {
+      "kind": "inspect",
+      "node": "cache",
+      "radio": "Checking the catalog cache for stale data.",
+      "duration": 807,
+      "at": 807,
+      "penalty": 0
+    },
+    {
+      "kind": "inspect",
+      "node": "database",
+      "radio": "Checking the inventory source for stale data.",
+      "duration": 842,
+      "at": 1649,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "database",
+      "radio": "Read from primary.",
+      "duration": 775,
+      "at": 2424,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "cache",
+      "radio": "Refresh cache.",
+      "duration": 762,
+      "at": 3186,
+      "penalty": 0
+    }
+  ],
+  "spent": 3186,
+  "solved": true
+}

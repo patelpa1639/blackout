@@ -1,0 +1,65 @@
+{
+  "model": "Qwen4-35B-FP8",
+  "recorded": "2026-12-25T01:21:52.369Z",
+  "incident": "midnight",
+  "moves": [
+    {
+      "kind": "inspect",
+      "node": "gateway",
+      "radio": "Checking the entrance.",
+      "duration": 802,
+      "at": 802,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "gateway",
+      "radio": "Switch route. Move incoming traffic to the standby entrance.",
+      "duration": 818,
+      "at": 1620,
+      "penalty": 0
+    },
+    {
+      "kind": "inspect",
+      "node": "payments",
+      "radio": "Checking the payment service for errors.",
+      "duration": 845,
+      "at": 2465,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "payments",
+      "radio": "Roll back payments. Restore the previous payment release.",
+      "duration": 817,
+      "at": 3282,
+      "penalty": 0
+    },
+    {
+      "kind": "inspect",
+      "node": "workers",
+      "radio": "Checking the dispatch workers for failure cause.",
+      "duration": 972,
+      "at": 4254,
+      "penalty": 0
+    },
+    {
+      "kind": "inspect",
+      "node": "database",
+      "radio": "Checking the database for connection issues.",
+      "duration": 868,
+      "at": 5122,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "workers",
+      "radio": "Restart workers. Close idle sessions and reconnect the dispatch crew.",
+      "duration": 951,
+      "at": 6073,
+      "penalty": 0
+    }
+  ],
+  "spent": 6073,
+  "solved": true
+}

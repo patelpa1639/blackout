@@ -1,0 +1,25 @@
+{
+  "model": "Qwen4-35B-FP8",
+  "recorded": "2026-12-25T01:21:44.022Z",
+  "incident": "queue",
+  "moves": [
+    {
+      "kind": "inspect",
+      "node": "workers",
+      "radio": "Checking dispatch workers for the 503 error.",
+      "duration": 851,
+      "at": 851,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "workers",
+      "radio": "Restart workers. Close idle sessions and reconnect the dispatch crew.",
+      "duration": 844,
+      "at": 1695,
+      "penalty": 0
+    }
+  ],
+  "spent": 1695,
+  "solved": true
+}

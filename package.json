@@ -10,7 +10,8 @@
     "backend": "CONVEX_AGENT_MODE=anonymous convex dev --typecheck disable",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write game lab web tools tests convex",
-    "test:backend": "tsx tools/test-backend.ts"
+    "test:backend": "tsx tools/test-backend.ts",
+    "record": "tsx tools/record.ts"
   },
   "keywords": [],
   "author": "",

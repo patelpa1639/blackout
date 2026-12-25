@@ -1,0 +1,25 @@
+{
+  "model": "Qwen4-35B-FP8",
+  "recorded": "2026-12-25T01:21:40.559Z",
+  "incident": "checkout",
+  "moves": [
+    {
+      "kind": "inspect",
+      "node": "payments",
+      "radio": "Investigating the payments district failure.",
+      "duration": 898,
+      "at": 898,
+      "penalty": 0
+    },
+    {
+      "kind": "repair",
+      "node": "payments",
+      "radio": "Roll back payments. Restore the previous payment release.",
+      "duration": 824,
+      "at": 1722,
+      "penalty": 0
+    }
+  ],
+  "spent": 1722,
+  "solved": true
+}
