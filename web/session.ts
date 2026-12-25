@@ -966,5 +966,9 @@ export async function send(
     }),
   );
 }
-window.addEventListener("hashchange", loadHash);
-void loadHash();
+// A cold start can fail before there is any playable UI. Consume invitations
+// and open live subscriptions only after the page is ready to render.
+export function startRouting() {
+  window.addEventListener("hashchange", loadHash);
+  void loadHash();
+}

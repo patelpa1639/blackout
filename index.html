@@ -6,6 +6,7 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=contain"
     />
+    <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#070d18" />
     <meta
       name="description"
@@ -30,10 +31,135 @@
     <link rel="apple-touch-icon" href="./icon-180.png" />
     <link rel="manifest" href="./blackout.webmanifest" />
     <title>Blackout • One order. You vs AI.</title>
+    <style>
+      html {
+        background: #060c16;
+        color-scheme: dark;
+      }
+      #launch {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 16px;
+        background: radial-gradient(
+          ellipse at 50% 46%,
+          #14263c 0%,
+          #060c16 62%
+        );
+        text-align: center;
+        color: #d9e5f4;
+        font:
+          500 16px/1.4 system-ui,
+          sans-serif;
+      }
+      #launch svg {
+        width: 60px;
+        height: 46px;
+        color: #ffbf53;
+      }
+      #launch path {
+        transform-origin: center bottom;
+        animation: power 1.4s alternate infinite ease-in-out;
+      }
+      #launch path:nth-child(2) {
+        animation-delay: -0.7s;
+      }
+      #launch path:last-child {
+        animation-delay: -1s;
+      }
+      @keyframes power {
+        to {
+          opacity: 0.45;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #launch path {
+          animation: none;
+        }
+      }
+      #launch h1 {
+        margin: 0;
+        font:
+          700 14px/1.5 ui-monospace,
+          monospace;
+        letter-spacing: 0.28em;
+        color: #fff9ec;
+      }
+      #launch span {
+        color: #acc0d6;
+        font-size: 14px;
+        padding-inline: 18px;
+      }
+      #launch button[hidden] {
+        display: none;
+      }
+      #launch button:not([hidden]) {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        background: #ffbe50;
+        border: 0;
+        border-radius: 8px;
+        padding: 12px 28px;
+        color: #0a1322;
+        font: 650 16px system-ui;
+        cursor: pointer;
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
-    <noscript>Enable JavaScript to play Blackout.</noscript>
+    <div id="root">
+      <main id="launch">
+        <svg aria-hidden="true" viewBox="0 0 46 36" fill="currentColor">
+          <path d="M0 33V20l7-5v18zm38 0v-9l7-5v14z" />
+          <path d="M9.5 33V14l7-5v24zm19 0V13l7-5v25z" />
+          <path d="M19 33V5l7-5v33z" />
+        </svg>
+        <h1>BLACKOUT</h1>
+        <span role="status"></span>
+        <button type="button" hidden>Reload game</button>
+        <noscript>Enable JavaScript to play Blackout.</noscript>
+      </main>
+    </div>
+    <script>
+      (() => {
+        const status = document.querySelector("#launch span");
+        status.textContent = "Opening Port Meridian…";
+        const retry = document.querySelector("#launch button");
+        retry.onclick = () => location.reload();
+        function offer(message) {
+          if (!status.isConnected || !retry.hidden) return;
+          status.textContent = message;
+          retry.hidden = false;
+        }
+        function check(event) {
+          const el = event.target;
+          if (
+            (el instanceof HTMLScriptElement && el.type === "module") ||
+            (el instanceof HTMLLinkElement &&
+              el.hasAttribute("data-game-style"))
+          ) {
+            el.dataset.failed = "true";
+            offer(
+              "The game couldn’t load. Check your connection and try again.",
+            );
+          }
+        }
+        document.addEventListener("error", check, true);
+        window.addEventListener(
+          "load",
+          () => document.removeEventListener("error", check, true),
+          { once: true },
+        );
+        setTimeout(
+          () => offer("Still loading. You can wait or try again."),
+          9000,
+        );
+      })();
+    </script>
     <script type="module" src="./web/main.tsx"></script>
   </body>
 </html>

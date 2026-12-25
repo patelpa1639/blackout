@@ -45,6 +45,7 @@ import { callRoute } from "./city/route";
 import { City, type Display } from "./city/City";
 import {
   useSession,
+  startRouting,
   createPuzzle,
   openLesson,
   openCall,
@@ -1161,4 +1162,24 @@ function App() {
 function finishedOrEmpty(s: Shift | null) {
   return !s || finished(s);
 }
-createRoot(document.getElementById("root")!).render(<App />);
+// WebKit may finish a module before a stylesheet at the end of the body.
+// Keep the launch screen until the actual controls have their layout.
+async function startApp() {
+  const css = document.querySelectorAll<HTMLLinkElement>(
+    "link[data-game-style]",
+  );
+  for (const link of css) {
+    // A failed fetch can still leave a CSSStyleSheet object on the link.
+    if (link.dataset.failed) return;
+    if (link.sheet) continue;
+    if (document.readyState === "complete") return;
+    const loaded = await new Promise<boolean>((resolve) => {
+      link.addEventListener("load", () => resolve(true), { once: true });
+      link.addEventListener("error", () => resolve(false), { once: true });
+    });
+    if (!loaded) return;
+  }
+  startRouting();
+  createRoot(document.getElementById("root")!).render(<App />);
+}
+void startApp();

@@ -24,7 +24,7 @@ function releaseFiles(): Plugin {
     configResolved({ env }) {
       cloudUrl = env.VITE_CONVEX_URL;
     },
-    async transformIndexHtml(_html, context) {
+    async transformIndexHtml(html, context) {
       const clip = context.path === "/echo.html";
       const tags = sharingTags(cloudUrl, clip);
       // Convex can send chunked video responses. Report the real byte counts
@@ -41,7 +41,22 @@ function releaseFiles(): Plugin {
           });
         }
       }
-      return tags;
+      if (clip) return tags;
+      // Browsers can paint the small launch screen before the game's two
+      // stylesheets arrive. The entry point waits for just these links.
+      const styles = html.match(/<link rel="stylesheet"[^>]*>/g);
+      if (!styles?.length) return tags;
+      return {
+        html: html
+          .replace(/<link rel="stylesheet"[^>]*>/g, "")
+          .replace(
+            "</body>",
+            styles
+              .map((link) => link.replace("<link ", "<link data-game-style "))
+              .join("\n    ") + "\n  </body>",
+          ),
+        tags,
+      };
     },
     async writeBundle({ dir }, files) {
       if (!dir) return;
