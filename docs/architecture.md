@@ -28,6 +28,8 @@ Market checks whether a stock refresh produces an item that can actually be pack
 
 [Rehearsal](../web/calls/Rehearsal.tsx) opens both roles on one device. The two screens use the same Convex functions as a live audience. There is one human-controlled ballot. The 64-voter scenes in the demo and README use scripted clients.
 
+[Vote replay](../game/voteReplay.ts) draws a dot for each vote. The animation uses aggregate counts. It never needs seat identifiers. Crossing dots show confirmed switches only. When some voters missed a round, the grid fades out all other dots and draws the remaining totals again. The cost example uses only voters who made both picks. The solo replay uses scripted counts from two local games. Run `npm run test:votes -- replay` to reproduce them.
+
 ## Verify the six outcomes
 
 [The order endpoint](../lab/order.ts) accepts a name such as `GET /order/beacon`. It takes no votes or credentials. It runs all six outcomes again with caching disabled. [Verify](../web/calls/Verify.tsx) compares requests, replies, recorded AI inputs and outputs, and Sentry evidence. It allows object keys to change order. A fresh event ID is required for each new failure. A cached reply cannot pass by repeating the original IDs.

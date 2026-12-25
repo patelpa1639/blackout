@@ -21,7 +21,7 @@ Testing this alone? Open [a local rehearsal](http://127.0.0.1:5173/#rehearse) af
 | 0:00 | “Your first pick is free. Choose on your own.” | Read the shopper’s problem. Wait for the participation lights. Keep the totals hidden. |
 | 0:30 | “What can you tell from this record? What is still uncertain?” | Select **Show clue**. Give pairs 20 seconds to talk. |
 | 1:00 | “You can keep your pick or change it.” | Select **Open final vote**. Wait for votes. Select **Test both fixes**. |
-| 1:30 | “What does the other receipt tell you?” | Compare both outcomes. Show Echo’s recorded pick. Move to Market. |
+| 1:30 | “What does the other receipt tell you?” | Compare both receipts. Select **Replay votes**. Show Echo’s pick before moving to Market. |
 | 2:00 | “Which stock count can the packing team use?” | Repeat the two votes. Check whether the item actually packed. |
 | 3:00 | “What is using the last shipping lane?” | Repeat at Docks. Check the dispatch ticket. |
 | 4:00 | “Which clue would have changed your answer?” | Open **Room results**. Save the debrief before a rematch. |
@@ -43,6 +43,8 @@ If everyone agrees immediately, ask what evidence would make the other choice co
 ![The first vote favored B. The final vote favored A. The host sees both distributions.](images/room.jpg)
 
 In this **scripted test**, 29 votes went to A at first and 50 went to A at the end. A total of 33 voters switched. Of these, 27 moved to the correct answer. Six moved away. Ask a volunteer to explain the appeal of the other choice.
+
+On a result screen, select **Replay votes**. Drag from **First** to **Final**. A crossing light shows one person who voted twice and switched. If someone missed a round, the other dots fade to show the new totals. In a timed room the clock keeps running. Use **Discuss** if you want time to talk.
 
 Count paired ballots when discussing switches. Late arrivals can change the final totals without having cast a first vote. The score describes this room’s decisions. It does not measure long-term learning.
 

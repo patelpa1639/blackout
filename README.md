@@ -34,6 +34,8 @@ The first payment went through in this example. One fix retrieves the receipt. T
 
 ![Two test receipts show one payment of $12.99 and a double charge of $25.98.](docs/images/receipts.jpg)
 
+Select **Replay votes** to see how many voters switched each way. You can drag through a scripted 64-player vote on your own. In a live room the replay uses that room’s totals.
+
 Select **What if?** to try the other clue. At Checkout you can also reuse the payment ID. Open **Inspect tests** for the requests, responses and Echo’s exact inputs. Finish Market and Docks. Select **Watch delivery** for a replay of your own decisions.
 
 All money, customers and outages are simulated. No card, merchant, payment provider or production system is involved.
@@ -55,10 +57,10 @@ From a second terminal, run the following commands.
 ```sh
 npm run verify
 npm run reproduce -- order
-npm run test:votes -- discuss
+npm run test:votes -- replay
 ```
 
-The first command checks types, runs unit tests and builds the app. The second checks 48 outcomes across eight orders. The last uses the running local Convex server to cast votes in a 64-seat room and a rematch. See [verification](docs/run.md) for browser, disconnect and race tests.
+The first command checks types, runs unit tests and builds the app. The second checks 48 outcomes across eight orders. The last uses the running local Convex server to recreate the scripted vote counts for a 64-seat room and its rematch. See [verification](docs/run.md) for browser, disconnect and race tests.
 
 ## Under the hood
 

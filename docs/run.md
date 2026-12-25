@@ -74,6 +74,7 @@ CI=1 npm run test:portable
 | `npm run test:votes` | Cast six ballots each from 64 scripted seats. Check locked votes, duplicate attempts, observers and private results. |
 | `npm run test:votes -- late` | Join after the first vote and skip a later final vote. Only paired votes count for changes. |
 | `npm run test:votes -- discuss` | Run a 64-seat discussion and rematch. The old ballots must disappear from the new order. |
+| `npm run test:votes -- replay` | Reproduce every scripted vote replay with 64 clients. Compare the totals for both clues at each of the three stops. |
 | `npm run test:votes -- groups` | Fill three independent rooms with 192 scripted voters. |
 | `npm run test:votes -- auto` | Disconnect the presenter. The server must finish a 15-second-per-vote game in about 150 seconds. |
 | `npm run test:lifetime -- --smoke` | Run a short version of the room lifetime test. Close the room manually and verify that all 64 seats lose access. |

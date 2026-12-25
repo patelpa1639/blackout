@@ -26,6 +26,10 @@ Select **Find the receipt**. A returns the original receipt. B would create a se
 
 ![The two copies show $12.99 paid once and $25.98 paid twice.](images/receipts.jpg)
 
+Select **Replay votes**. Each dot represents a vote. Drag the slider to see the 27 switches to A and the six switches back to B. The solo example uses 64 scripted voters. Live games use your room’s votes.
+
+![Halfway through a vote replay, two groups of lights cross in opposite directions.](images/switches.jpg)
+
 **What if?** changes the clue without changing your score. Try **Reuse the original payment ID** at checkout. This test store can return a receipt it already has. It rejects a repeat of a closed unpaid attempt. Those are rules of the simulation. A frozen checkout alone is never proof that a payment failed.
 
 ### Read the evidence
