@@ -62,7 +62,7 @@ CI=1 npm run test:portable
 `CI=1` selects Playwright’s Chromium. Omit it to use installed Google Chrome. The other projects use WebKit and Firefox. Browser installation is a one-time download for this Playwright version.
 
 - `test:backend` sends simultaneous room actions, verifies seats and compares server responses with the fixture in the checkout. Restart the local watcher if it missed a change outside the Convex folder.
-- `stage` verifies both local destinations before building and uploading to the local static hosting component. It checks both HTML pages, the videos, seeking, captions and the six outcomes for every order. It compares the delivered JavaScript and CSS with the build, both compressed and plain. Open [the staged game](http://127.0.0.1:3211/), [the clip](http://127.0.0.1:3211/echo.html) or [the demo](http://127.0.0.1:3211/#demo).
+- `stage` verifies both local destinations before building and uploading to the local static hosting component. It checks the HTML entry points, the videos, seeking, captions and the six outcomes for every order. It compares the delivered JavaScript and CSS with the build, both compressed and plain. Open [the staged game](http://127.0.0.1:3211/), [the clip](http://127.0.0.1:3211/echo.html) or [the demo](http://127.0.0.1:3211/#demo).
 - `test:staged` covers real rooms, reloads, scoreboards, the guide, accessibility, layout, offline caching and client recovery.
 - `test:host` rehearses an HTTPS release locally. Chromium loads a temporary build with public-style addresses. The test intercepts requests and routes gameplay to local Convex. It reads 21 QR codes from screen pixels, including eight scans of the vote link at different sizes. It checks a two-player finish and a shared guided handoff. Two captains scan the same projector code to start separate crews. A teammate scans one captain’s code to join that crew. The organizer then starts both crews together.
 - `test:portable` creates three standalone files. It opens renamed copies offline in all three engines. The tests check the guided file, the checkout intro, both orders, the playable repair clip, all 29 recordings, typed repairs, saved state, reports, named outages, license notices and attempted network connections.
@@ -90,6 +90,23 @@ CI=1 npm run test:portable
 | `CI=1 npm run test:soak -- 6` | A temporary release build tests a real five-minute timeout and verifies recovery after a socket disconnect. Longer durations exercise repeated interruptions. |
 
 Use the default local ports. These scripts do not accept a public game URL. If room creation hits the local rate limit, let it refill before starting another batch.
+
+### Inspect the voters
+
+Run `npm run backend` on the default local ports. Install the browsers as above. In a second terminal, run the following commands.
+
+```sh
+npm run stage
+CI=1 npm run test:classroom
+```
+
+This runs a host and eight voters in separate browser sessions. The script sends touch and keyboard input to the game. It checks secret ballots, the clue, both votes, individual scores, shared test events, reconnections, the rematch and closure.
+
+For a full room, run `CI=1 npm run test:classroom -- --full`. This opens **66 tabs** on the same computer, including a host and an overflow spectator. It needs more memory. Use `--report` in place of `--full` to save the paid checkout in `release/Blackout-Classroom.html`. Open the file offline. Pick a seat to compare its two votes and receipts. Use the arrow keys to move between seats.
+
+![Choose a scripted voter on a board of 64 seats to view the corresponding game screen.](images/classroom.jpg)
+
+The [browser driver](../tools/test-classroom.ts) creates its own local test room. It uses still graphics and a [fixed script](../tools/scripted-vote.ts) to reproduce the solo replay. The report contains screenshots of those test tabs. A regular room never records screens. This exercise measures agreement between clients on one machine. It cannot predict public network latency or how a real audience would vote.
 
 ## Offline options
 

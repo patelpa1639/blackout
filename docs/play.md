@@ -36,6 +36,16 @@ Select **Replay votes**. Each dot represents a vote. Drag the slider to see the 
 
 **What if?** changes the clue without changing your score. Try **Reuse the original payment ID** at checkout. This test store can return a receipt it already has. It rejects a repeat of a closed unpaid attempt. Those are rules of the simulation. A frozen checkout alone is never proof that a payment failed.
 
+### Try seven taps
+
+1. Open **What if?** at Checkout. Select **Try rapid taps**.
+2. Select **Paid already**. Select **7 at once**. Both test stores receive the same seven taps.
+3. Look at the bills. One store reuses the first payment ID for every tap. The total stays at **$12.99**. The other gets seven new IDs. The total reaches **$103.92**.
+4. Select **Closed unpaid**. The same seven taps now produce zero charges on the left and seven on the right.
+5. Open **Inspect the payments**. Compare the IDs and responses. Select **Reset taps** to try one tap at a time. Your score stays the same.
+
+![Seven extra taps leave one bill at $12.99 and raise the other to $103.92.](images/taps.jpg)
+
 ### Read the evidence
 
 - **Inspect tests** shows each request, its reply and the error for the failed fix. Open Echo’s tab to see the model, its words and the input it received.
