@@ -73,8 +73,7 @@ export function lessonFrame(state: Shift, step: number) {
     explanation =
       stop.status === 200
         ? "The store replies 200 OK, but shows zero items. Follow order B-417 to find out why."
-        : report.summary +
-          ". Follow order B-417. The last step in the trace shows where it stopped.";
+        : report.summary + ". Open the trace to see where order B-417 stopped.";
   } else if (move.kind === "inspect") {
     explanation = report.readings[move.node].detail;
   } else if (report.passed) {

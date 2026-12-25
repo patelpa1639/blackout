@@ -1,4 +1,5 @@
 import { CrewGrid } from "./CrewGrid";
+import { FeaturedTakeover, type ChooseRun } from "./RecordedRuns";
 import { InviteOptions } from "./Invite";
 import { Offline } from "./Offline";
 import { useOnline } from "../connectivity";
@@ -186,11 +187,13 @@ type Play = (
 ) => void;
 export function Picker({
   onPlay,
+  onGuide,
   initial = "timed",
   together = false,
   close,
 }: {
   onPlay: Play;
+  onGuide: ChooseRun;
   together?: boolean;
   initial?: "timed" | "practice" | "echo";
   close: () => void;
@@ -218,14 +221,15 @@ export function Picker({
           );
         })}
       </div>
+      {!together && mode === "echo" && <FeaturedTakeover onChoose={onGuide} />}
       <p className="mode-detail">
         {mode === "timed"
           ? "Restore service in five minutes. Your best times stay on this device."
           : mode === "practice"
             ? "Take your time. The drill ends after ten ineffective repairs."
-            : "Race a recorded AI run. You get a " +
+            : "Race the recorded AI. Each target includes your " +
               headStart / 1000 +
-              "-second head start. Its original decision times are unchanged."}
+              "-second head start."}
       </p>
       {together && (
         <p className="room-intro">

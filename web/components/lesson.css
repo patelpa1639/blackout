@@ -77,6 +77,17 @@
     border-radius: 14px;
   }
 }
+@media (min-width: 701px) and (min-height: 551px) and (max-height: 620px) and (orientation: landscape) {
+  .guided .lesson-card {
+    padding: 14px 16px 11px;
+  }
+  .guided .lesson-card h1 {
+    margin-block: 5px;
+  }
+  .guided .lesson-note {
+    min-height: 85px;
+  }
+}
 @media (max-height: 720px), (max-width: 820px) {
   .lesson-note {
     min-height: 104px;
@@ -120,9 +131,19 @@
     margin: 3px 0;
   }
 }
-@media (max-width: 700px) and (orientation: portrait),
+@media (max-width: 820px) and (orientation: portrait),
   (max-width: 479px),
   (max-width: 700px) and (min-height: 551px) {
+  /* Keep the map above the controls. Reserve the history row, the
+     lesson card and a bottom margin in the stacked phone layout. */
+  .guided.app:not(.home) {
+    --guide-space: 475px;
+    --cityheight: clamp(
+      156px,
+      100svh - var(--head) - var(--guide-space),
+      min(77vw, 38dvh, 430px)
+    );
+  }
   .guided .console {
     padding: 16px 18px 12px;
   }
@@ -134,9 +155,12 @@
     min-height: 44px;
   }
 }
-@media (max-width: 479px) and (max-height: 710px),
-  (max-width: 700px) and (min-height: 551px) and (max-height: 710px),
-  (max-width: 700px) and (max-height: 710px) and (orientation: portrait) {
+@media (max-width: 479px) and (max-height: 768px),
+  (max-width: 700px) and (min-height: 551px) and (max-height: 768px),
+  (max-width: 820px) and (max-height: 768px) and (orientation: portrait) {
+  .guided.app:not(.home) {
+    --guide-space: 390px;
+  }
   .guided .console {
     padding: 12px 14px 10px;
   }
@@ -162,9 +186,11 @@
     margin-bottom: 8px;
   }
 }
-@media (max-width: 479px) and (max-height: 600px) {
+@media (max-width: 479px) and (max-height: 630px),
+  (max-width: 700px) and (min-height: 551px) and (max-height: 630px),
+  (max-width: 700px) and (max-height: 630px) and (orientation: portrait) {
   .guided.app:not(.home) {
-    --cityheight: 163px;
+    --guide-space: 350px;
   }
   .lesson-note {
     min-height: 71px;
@@ -214,6 +240,22 @@
   }
 }
 @media (min-width: 480px) and (max-height: 348px) and (orientation: landscape) {
+  .guided .lesson-card {
+    padding: 7px 10px 5px;
+  }
+  .lesson-card .choose-run {
+    min-height: 24px;
+  }
+  .guided .lesson-card .trace-row {
+    margin-block: 4px;
+    padding-block: 4px;
+  }
+  .lesson-note p {
+    margin-top: 2px;
+  }
+  .lesson-card .player {
+    margin-bottom: 4px;
+  }
   .lesson-note {
     min-height: 0;
   }
@@ -235,7 +277,7 @@
   }
   .guided .lesson-card h1 {
     font-size: 18px;
-    margin: 3px 0;
+    margin: 1px 0;
   }
 }
 .lesson-crew {
@@ -291,7 +333,9 @@
 .crew-start button {
   margin-top: 18px;
 }
-@media (max-width: 700px) and (max-height: 730px), (max-height: 590px) {
+@media (max-width: 700px) and (max-height: 768px),
+  (max-width: 820px) and (max-height: 768px) and (orientation: portrait),
+  (max-height: 590px) {
   .lesson-handoff {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -319,8 +363,9 @@
     gap: 6px;
   }
 }
-@media (min-width: 480px) and (max-height: 590px) and (orientation: landscape),
-  (max-width: 370px) and (max-height: 730px) {
+@media (min-width: 480px) and (max-height: 550px) and (orientation: landscape),
+  (min-width: 701px) and (max-height: 590px) and (orientation: landscape),
+  (max-width: 370px) and (max-height: 768px) {
   .lesson-handoff .lesson-crew button span {
     display: none;
   }

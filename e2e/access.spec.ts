@@ -51,6 +51,7 @@ for (const viewport of [
       await press("Blackout, back to menu");
       await press("Leave room");
       await press("Race Echo");
+      await audit(page, "Race or play a recorded mistake");
       await page.locator(".mission-row").nth(1).click();
       await expect(page.locator(".first-look")).toBeVisible();
       await audit(page, "Live incident");
@@ -202,6 +203,15 @@ test("the interactive guide and a service report support keyboard and screen rea
   await page.goto("./#demo");
   await expect(page.locator(".lesson-note")).toBeVisible();
   await audit(page, "Guided overview");
+  const chooser = page.getByRole("button", { name: /Choose recording/ });
+  await chooser.press("Enter");
+  await expect(page.getByRole("dialog")).toContainText("Recorded runs");
+  await audit(page, "Recorded incidents");
+  await page.getByRole("button", { name: /Outages ·/ }).press("Enter");
+  await expect(page.locator(".recorded-runs button")).toHaveCount(23);
+  await audit(page, "Recorded outages");
+  await page.keyboard.press("Escape");
+  await expect(chooser).toBeFocused();
   await page
     .getByRole("button", { name: "Play together", exact: true })
     .click();

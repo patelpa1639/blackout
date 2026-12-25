@@ -14,7 +14,9 @@ In Blackout, each building runs part of a fictional store. Inspect a service, ma
 2. Select **Order trace**. Compare the successful HTTP reply with the inventory count. Open a building to read its report.
 3. Select **Take over here** before Echo finishes. Try a different repair. Compare your decisions with Echo’s on the results screen.
 
-For a harder start, open `#demo/north?step=2`. Echo has just wasted 30 seconds. Can you save a repair? Select **Recorded Echo** to see which reports it had opened before the mistake. Use **Share this step** to send someone else the same decision.
+For a harder start, choose **Race Echo** and **Play Echo’s mistake**. You arrive in North just after Echo lost 30 seconds. Can you finish in fewer than four repairs? Select **Recorded Echo** to see which reports it had opened before the mistake.
+
+Select the incident title in the guide to browse all 29 recordings. **Share this step** opens a link to the same decision for another player.
 
 **Want to solve it together?** On any unfinished step, select **Play together** and then **Open crew room**. Invite a teammate. Convex starts your shared practice at the same failed test. Finish the delivery to see how many repairs Echo needed from there.
 

@@ -28,6 +28,7 @@ import {
 } from "../../game/catalog";
 import { lessonFrame, type Lesson } from "../../game/lesson";
 import { EchoDecision } from "./EchoDecision";
+import { RecordedRuns } from "./RecordedRuns";
 import { City, type Display } from "../city/City";
 import { statusMap } from "../city/signals";
 import { cue } from "../audio";
@@ -35,6 +36,7 @@ import { icons } from "../icons";
 import { raceTime } from "../format";
 import {
   lessonLink,
+  openLesson,
   sharedAvailable,
   takeOver,
   takeOverTogether,
@@ -69,7 +71,7 @@ export function GuidedDrill({
     motion && !lesson.paused && !document.hidden,
   );
   const [open, setOpen] = useState<
-    District | "proof" | "about" | "share" | "crew" | null
+    District | "proof" | "about" | "share" | "crew" | "runs" | null
   >(null);
   const { state } = lesson;
   const frame = lessonFrame(state, step);
@@ -182,7 +184,18 @@ export function GuidedDrill({
                 Step {step + 1} of {last + 1}
               </span>
             </div>
-            <h1>{briefs[state.incident].title}</h1>
+            <h1>
+              <button
+                className="choose-run"
+                aria-label={"Choose recording, " + briefs[state.incident].title}
+                aria-haspopup="dialog"
+                title="Choose a recorded run"
+                onClick={() => examine("runs")}
+              >
+                {briefs[state.incident].title}
+                <ChevronDown aria-hidden />
+              </button>
+            </h1>
             <button className="trace-row" onClick={() => examine("proof")}>
               <Activity />
               <span>Order trace</span>
@@ -294,6 +307,22 @@ export function GuidedDrill({
         </button>
       </main>
       {open === "proof" && <Proof s={state} index={frame.test} close={close} />}
+      {open === "runs" && (
+        <Modal
+          title="Recorded runs"
+          kicker="Guided replay"
+          onClose={close}
+          wide
+        >
+          <RecordedRuns
+            current={state.incident}
+            onChoose={(id, position) => {
+              close();
+              openLesson(id, position);
+            }}
+          />
+        </Modal>
+      )}
       {open === "crew" && (
         <Modal
           title="Take over together"

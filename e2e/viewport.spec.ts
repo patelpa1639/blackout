@@ -14,12 +14,17 @@ const sizes = [
   [390, 844],
 ];
 
-async function check(page: Page, action: string, map = true) {
+async function check(
+  page: Page,
+  action: string,
+  map = true,
+  viewports = sizes,
+) {
   await page.locator(action).first().waitFor();
   await page.evaluate(async () => {
     await document.fonts.ready;
   });
-  for (const [width, height] of sizes) {
+  for (const [width, height] of viewports) {
     await page.setViewportSize({ width, height });
     await page.evaluate(() => {
       window.scrollTo(0, 0);
@@ -88,9 +93,17 @@ test("short and rotated phones keep the first repair and guide controls in view"
   await check(page, ".outcome .primary");
   await page.goto("./#demo");
   const controls =
-    ".lesson-card .primary, .lesson-card .player button, .lesson-crew button";
+    ".choose-run, .lesson-card .primary, .lesson-card .player button, .lesson-crew button";
   await check(page, controls);
   await page.goto("./#demo/north?step=2");
   await expect(page.locator(".lesson-note")).toContainText("cost 30 seconds");
-  await check(page, controls);
+  await check(page, controls, true, [
+    ...sizes,
+    [320, 601],
+    [428, 731],
+    [428, 801],
+    [619, 570],
+    [701, 551],
+    [701, 730],
+  ]);
 });

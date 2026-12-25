@@ -80,7 +80,13 @@ test("the guide supports inspection, an offline handoff and returning to the sam
 test("the player can interrupt a recorded mistake, save a branch and return to Echo", async ({
   page,
 }) => {
-  await page.goto("./#demo/north?step=2");
+  await page.goto("./");
+  await press(page, "Race Echo");
+  const featured = page.getByRole("button", { name: /Play Echo’s mistake/ });
+  await expect(featured).toContainText("beat 4 repairs");
+  await expect(featured).toContainText("30s lost");
+  await featured.click();
+  await expect(page).toHaveURL(/#demo\/north\?step=2$/);
   await expect(page.locator(".lesson-note")).toContainText("30 seconds");
   await expect(page.locator(".pin.unknown")).toHaveCount(4);
   await press(page, "Take over here");

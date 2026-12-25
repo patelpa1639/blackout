@@ -1,6 +1,9 @@
 import { readFile, copyFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { test, expect, type Page } from "@playwright/test";
+import { incidentIds, briefs } from "../game/catalog";
+import { blackouts, isBlackout } from "../game/blackouts";
+import { recording } from "../game/echo";
 
 const press = (page: Page, name: string) =>
   page.getByRole("button", { name, exact: true }).click();
@@ -81,6 +84,38 @@ test("a cold file supports typed repairs, reload, sound and reports without any 
       .locator(".scorecard img")
       .evaluate((img: HTMLImageElement) => img.naturalWidth),
   ).toEqual(1600);
+  expect(errors).toEqual([]);
+});
+
+test("every recording is reachable from the guide in a disconnected file", async ({
+  page,
+}) => {
+  test.setTimeout(90000);
+  const errors = await disconnected(page);
+  await press(page, "Guided demo");
+  const chooser = page.getByRole("button", { name: /Choose recording/ });
+  const rows = page.locator(".recorded-runs");
+  for (const id of [...incidentIds, ...blackouts]) {
+    await chooser.click();
+    await expect(rows.locator("[aria-current]")).toHaveCount(1);
+    const custom = isBlackout(id);
+    await press(page, custom ? "Outages · 23" : "Incidents · 6");
+    const name = briefs[id].title.replace(/ outage$/, "");
+    await rows.getByRole("button", { name: new RegExp("^" + name) }).click();
+    await expect(page).toHaveURL(new RegExp("#demo/" + id + "\\?step=0$"));
+    await expect(chooser).toHaveText(briefs[id].title);
+    await expect(page.getByRole("slider")).toHaveValue("0");
+    await expect(page.getByRole("slider")).toHaveAttribute(
+      "max",
+      String(recording(id).moves.length),
+    );
+    await expect(page.locator(".lesson-crew")).toHaveCount(0);
+  }
+  await chooser.click();
+  await page.getByRole("button", { name: /Play Echo’s mistake/ }).click();
+  await expect(page.locator(".lesson-note")).toContainText("30 seconds");
+  await press(page, "Take over here");
+  await expect(page.locator(".brief")).toContainText("test 2");
   expect(errors).toEqual([]);
 });
 

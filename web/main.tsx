@@ -881,6 +881,10 @@ function App() {
             <Picker
               initial={dialog === "echo" ? "echo" : (s?.mode ?? "timed")}
               together={dialog === "crew"}
+              onGuide={(id, step) => {
+                clean();
+                openLesson(id, step);
+              }}
               onPlay={(id, mode, rival) =>
                 play(id, mode, rival, false, undefined, dialog === "crew")
               }

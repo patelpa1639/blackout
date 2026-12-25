@@ -381,9 +381,9 @@ function startSolo(state: Shift, e: number) {
   }, 250);
   stops.push(() => clearInterval(timer));
 }
-export function openLesson(incident: Scenario = "replica") {
+export function openLesson(incident: Scenario = "replica", step?: number) {
   if (view.loading) return;
-  address("#demo/" + incident);
+  address("#demo/" + incident + (step === undefined ? "" : "?step=" + step));
   void loadHash();
 }
 export function lessonLink(incident: Scenario, step: number) {
