@@ -17,7 +17,11 @@ The first argument is a campaign ID or a [custom outage name](../game/blackouts.
 
 ## Play locally
 
-In one terminal run `npm run backend`. The Convex CLI sets up a local, anonymous deployment. Let it finish its first build. Leave the process running. In a second terminal run `npm run dev`. Open [the development server](http://127.0.0.1:5173/).
+After `npm ci`, run `npm start`. The Convex CLI starts a local backend without a login. It may download a binary on the first run. Once the functions are ready, it starts Vite in the same terminal. Open the **Local** address printed by Vite. Press **Ctrl+C** to stop both processes.
+
+The table shows the default ports. If a port is busy, use the actual addresses from the terminal and `.env.local`. Use the default ports for the staging and load tests below. For separate terminals, run `npm run backend` first. Wait for the functions to load. Then run `npm run dev` in the other terminal.
+
+The local launcher and staging command check for deployment credentials and cloud addresses in the shell and project environment files. If a check stops the demo, keep your existing configuration intact. Use a fresh copy in a shell without cloud settings.
 
 | Address | Purpose |
 | --- | --- |

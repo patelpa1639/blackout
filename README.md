@@ -20,20 +20,14 @@ For a harder start, open `#demo/north?step=2`. Echo has just wasted 30 seconds. 
 
 ## Start locally
 
-Use Node.js 22.22 or later and npm. The game needs no login. A fresh checkout can run the entire multiplayer game locally.
+Use Node.js 22.22 or later and npm in a macOS or Linux shell. A fresh checkout can run multiplayer without an account or keys.
 
 ```sh
 npm ci
-npm run backend
+npm start
 ```
 
-Wait for Convex to report that the functions are ready. Leave it running. In another terminal, run the following command.
-
-```sh
-npm run dev
-```
-
-Open [the game](http://127.0.0.1:5173/), [the guided repair](http://127.0.0.1:5173/#demo) or [Echo’s mistake](http://127.0.0.1:5173/#demo/north?step=2). The local links work on the computer running the two processes.
+Open the **Local** address printed by Vite. On the default port, open [the game](http://127.0.0.1:5173/), [the guided repair](http://127.0.0.1:5173/#demo) or [Echo’s mistake](http://127.0.0.1:5173/#demo/north?step=2). If that port is busy, use the printed address with the same `#demo` suffix. Press **Ctrl+C** to stop both servers.
 
 **One file, offline.** After `npm ci`, run `npm run portable`. Open `release/Blackout.html` directly in a browser. It includes the city, campaign, recorded runs, puzzle builder and reports. Live rooms and standings need the backend.
 

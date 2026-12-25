@@ -1,9 +1,11 @@
 // The production deploy script is separate. Refuse to upload even a test
 // build through this entrypoint unless Convex resolves both local addresses.
+import { checkLocal } from "./local";
 import { execFileSync } from "node:child_process";
 import { dirname, resolve } from "node:path";
 import { readFileSync, readdirSync } from "node:fs";
 import { createRequire } from "node:module";
+checkLocal("production");
 const require = createRequire(import.meta.url);
 const convex = resolve(
   dirname(require.resolve("convex/package.json")),
@@ -14,8 +16,6 @@ const hosting = resolve(
   "dist/cli/index.js",
 );
 const env = { ...process.env, CONVEX_AGENT_MODE: "anonymous" };
-if (process.env.CONVEX_DEPLOY_KEY || process.env.CONVEX_SELF_HOSTED_ADMIN_KEY)
-  throw Error("Local staging does not use a deploy key.");
 const target = JSON.parse(
   execFileSync(
     process.execPath,
