@@ -512,7 +512,7 @@ export function Question({
               onClick={(e) => {
                 // A second contact can reach a newly mounted button, even
                 // when the browser reports two separate single clicks.
-                if (repeatedTap(e, "answer") || e.detail > 1) {
+                if (repeatedTap(e, "answer")) {
                   e.preventDefault();
                   remind(e.timeStamp);
                   return;

@@ -163,3 +163,21 @@ test("a rematch is not the first half of a double tap on an answer", async ({
     });
   await expect(page.locator(".call-clue")).toContainText("No charge posted.");
 });
+
+test("an unrelated action breaks the double tap sequence even when touch click counts continue", async ({
+  page,
+}) => {
+  await page.goto("./#start/beacon");
+  await button(page, "Charge again").click();
+  await expect(page.locator(".call-clue")).toBeVisible();
+  await button(page, "How to play").click();
+  await button(page, "Got it").click();
+  await page.locator(".call-choice.prior").dispatchEvent("click", {
+    detail: 2,
+    bubbles: true,
+    cancelable: true,
+    clientX: 172,
+    clientY: 526,
+  });
+  await expect(page.locator(".call-ticket.failed")).toContainText("$25.98");
+});
