@@ -12,8 +12,30 @@ const mono = '"IBM Plex Mono",monospace',
   sans = '"Inter Variable",sans-serif',
   display = "Anton,Impact,sans-serif";
 
-// A public, spoiler-free graphic. The state and the poster are already on
-// this device. The optional code opens only a public puzzle or guide.
+// The large poster can be absent on a phone that went offline mid-game.
+// Keep the score usable if a font fails or a download stalls.
+async function artwork(won: boolean) {
+  const scene = new Image();
+  scene.src = asset(won ? "island.webp" : "island-dark.webp");
+  const resources = Promise.allSettled([
+    scene.decode(),
+    document.fonts.load("400 128px " + display),
+    document.fonts.load("750 48px " + sans),
+    document.fonts.load("400 24px " + mono),
+  ]);
+  let timer = 0;
+  await Promise.race([
+    resources,
+    new Promise<void>((resolve) => {
+      timer = window.setTimeout(resolve, 2500);
+    }),
+  ]);
+  window.clearTimeout(timer);
+  return scene.complete && scene.naturalWidth ? scene : null;
+}
+
+// A public, spoiler-free graphic. The optional code opens only a public
+// puzzle or guide.
 export async function scorecard(
   r: IncidentReport,
   race: Race | null,
@@ -24,19 +46,12 @@ export async function scorecard(
   canvas.height = 900;
   const g = canvas.getContext("2d");
   if (!g) throw Error("No drawing surface");
-  const scene = new Image();
-  scene.src = asset(r.won ? "island.webp" : "island-dark.webp");
-  await Promise.all([
-    scene.decode(),
-    document.fonts.load("400 128px " + display),
-    document.fonts.load("750 48px " + sans),
-    document.fonts.load("400 24px " + mono),
-  ]);
+  const scene = await artwork(r.won);
   const accent = r.won ? teal : red;
   const ink = "#050c18";
   g.fillStyle = ink;
   g.fillRect(0, 0, 1600, 900);
-  g.drawImage(scene, 468, 81, 1136, 710);
+  if (scene) g.drawImage(scene, 468, 81, 1136, 710);
   const left = g.createLinearGradient(432, 0, 836, 0);
   left.addColorStop(0, ink);
   left.addColorStop(0.28, "#050c18ed");
@@ -81,6 +96,34 @@ export async function scorecard(
     g!.fillStyle = c;
     g!.fill();
   }
+  if (!scene) {
+    // A paper ticket built entirely from paths and type. No failure
+    // details, player IDs or diagnostic data are printed on the stub.
+    const stamp = r.won ? "DISPATCHED" : "UNDELIVERED";
+    g.save();
+    g.translate(1120, 445);
+    g.rotate(-0.078);
+    const sheet = "#f5efdf";
+    const print = "#183042";
+    g.shadowColor = accent + "30";
+    g.shadowBlur = 86;
+    g.beginPath();
+    g.roundRect(-349, -224, 698, 448, 20);
+    g.fillStyle = sheet;
+    g.fill();
+    g.clip();
+    g.shadowBlur = 0;
+    rect(-349, -153, 698, 4, print);
+    label("PORT MERIDIAN", -307, -174, "800 23px " + sans, print, 3);
+    label("TEST ORDER", 309, -174, "500 20px " + mono, print, 1.7, "right");
+    label("B-417", -309, 33, "400 167px " + display, ink, -3, "left", 419);
+    label("$12.99", 309, 28, "750 42px " + sans, ink, -1.3, "right", 166);
+    for (let x = -342; x < 335; x += 28) rect(x, 79, 16, 3, "#18304271");
+    for (const x of [-349, 349]) dot(x, 80, 19, ink);
+    rect(-306, 121, 609, 66, print);
+    label(stamp, -2, 166, "750 34px " + sans, accent, 6, "center");
+    g.restore();
+  }
   // The five towers follow the in-game Port Meridian insignia.
   g.save();
   g.translate(62, 45);
@@ -108,6 +151,8 @@ export async function scorecard(
   g.translate(64, 330);
   g.transform(1, 0, -0.1, 1, 0, 0);
   const title = "400 145px " + display;
+  g.font = title;
+  g.scale(Math.min(1, 595 / g.measureText("BLACKOUT").width), 1);
   label("BLACK", 0, 0, title, white, -2);
   const start = g.measureText("BLACK").width;
   label("O", start, 0, title, gold, -2);
@@ -126,7 +171,16 @@ export async function scorecard(
   label(flavor, 72, 433 - shift, "400 21px " + mono, gold, 3);
   label(r.title, 69, 505 - shift, "750 60px " + sans, white, -2, "left", 555);
   const big = r.practice ? String(r.fixes) : money(r.won ? r.saved : r.lost);
-  label(big, 68, 644, "400 105px " + display, accent, -1);
+  label(
+    big,
+    68,
+    644,
+    "400 105px " + display,
+    accent,
+    -1,
+    "left",
+    play ? 365 : 495,
+  );
   label(
     r.practice
       ? "REPAIR ATTEMPTS"

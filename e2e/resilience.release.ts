@@ -12,6 +12,14 @@ async function play(page: Page) {
   await button(page, "Incident report").click();
   await expect(page.locator(".causes")).toBeVisible();
   await expect(page.getByRole("link", { name: "Save report" })).toBeVisible();
+  await button(page, "Scorecard").click();
+  await expect(
+    page.getByRole("link", { name: "Save scorecard" }),
+  ).toBeVisible();
+  await expect(page.locator(".scorecard img")).toHaveJSProperty(
+    "naturalWidth",
+    1600,
+  );
   await button(page, "Close dialog").click();
   await button(page, "Replay").click();
   await expect(page.locator(".frame")).toContainText("Order test failed");
@@ -35,6 +43,8 @@ test("an already open tab can start and finish solo after losing the network wit
   context,
 }) => {
   const errors: string[] = [];
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route("**/island.webp", (route) => route.abort());
   page.on("pageerror", (err) => errors.push(err.message));
   await page.goto("./");
   await page.locator("[data-engine=webgl],[data-engine=flat]").waitFor();
