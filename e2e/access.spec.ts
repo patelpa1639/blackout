@@ -82,6 +82,7 @@ for (const viewport of [
       await dismiss();
       await press("Replay");
       await audit(page, "Replay");
+      await modal("Share replay");
       await press("Practice from here");
       await expect(page.locator(".brief")).toContainText("Rewound");
       await page.locator("[data-node=cache]").click();
@@ -201,6 +202,10 @@ test("the interactive guide and a service report support keyboard and screen rea
   await page.goto("./#demo");
   await expect(page.locator(".lesson-note")).toBeVisible();
   await audit(page, "Guided overview");
+  await page.getByRole("button", { name: "Share this step" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await audit(page, "Share this guided step");
+  await page.getByRole("button", { name: "Close dialog" }).click();
   await page.locator("[data-node=cache]").click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await audit(page, "Service snapshot");

@@ -585,6 +585,14 @@ export function Replay({
       <input
         className="timeline"
         aria-label="Replay position"
+        aria-valuetext={
+          "Event " +
+          (position + 1) +
+          " of " +
+          frames.length +
+          ". " +
+          momentText(frame)
+        }
         type="range"
         min={0}
         max={frames.length - 1}
@@ -631,11 +639,21 @@ export function Replay({
         </p>
       </div>
       <div className="utilities">
-        <button onClick={onProof}>
+        <button
+          onClick={() => {
+            setPlaying(false);
+            onProof();
+          }}
+        >
           <Activity /> Order trace
         </button>
         {onShare && (
-          <button onClick={onShare}>
+          <button
+            onClick={() => {
+              setPlaying(false);
+              onShare();
+            }}
+          >
             <Share2 /> Share replay
           </button>
         )}

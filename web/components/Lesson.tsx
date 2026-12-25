@@ -12,6 +12,7 @@ import {
   Play,
   RotateCcw,
   Search,
+  Share2,
   Volume2,
   VolumeX,
 } from "lucide-react";
@@ -28,8 +29,11 @@ import { statusMap } from "../city/signals";
 import { cue } from "../audio";
 import { icons } from "../icons";
 import { raceTime } from "../format";
-import { takeOver } from "../session";
-import { Modal, Wordmark } from "./Common";
+import { lessonLink, takeOver } from "../session";
+import { portable } from "../assets";
+import { onLoopback } from "../deployment";
+import { CopyButton, Modal, Wordmark } from "./Common";
+import { InviteOptions } from "./Invite";
 import { Proof } from "./Proof";
 import "./lesson.css";
 
@@ -54,13 +58,19 @@ export function GuidedDrill({
   const [playing, setPlaying] = useState(
     motion && !lesson.paused && !document.hidden,
   );
-  const [open, setOpen] = useState<District | "proof" | "about" | null>(null);
+  const [open, setOpen] = useState<
+    District | "proof" | "about" | "share" | null
+  >(null);
   const { state } = lesson;
   const frame = lessonFrame(state, step);
   const { report, node, move, last } = frame;
   const stop = report.hops.at(-1)!;
   const done = step === last;
-  const peek = open && open !== "proof" && open !== "about" ? open : null;
+  const peek =
+    open && open !== "proof" && open !== "about" && open !== "share"
+      ? open
+      : null;
+  const url = lessonLink(state.incident, step);
   const focus = peek ?? node;
   const signals = statusMap(report, null, frame.visible, focus);
   const Icon = report.passed
@@ -126,6 +136,16 @@ export function GuidedDrill({
           <Bot /> Recorded Echo
         </button>
         <nav aria-label="Guide controls">
+          {!portable && (
+            <button
+              className="circle"
+              onClick={() => examine("share")}
+              aria-label="Share this step"
+              title="Share this step"
+            >
+              <Share2 />
+            </button>
+          )}
           <button
             className="circle audio"
             onClick={toggleSound}
@@ -243,6 +263,25 @@ export function GuidedDrill({
         </button>
       </main>
       {open === "proof" && <Proof s={state} index={frame.test} close={close} />}
+      {open === "share" && (
+        <Modal
+          title="Share this step"
+          kicker={briefs[state.incident].title + " · Step " + (step + 1)}
+          onClose={close}
+        >
+          <p>
+            The guide opens at <b>{frame.title}</b>.{" "}
+            {done
+              ? "A friend can review Echo’s decisions or play the outage."
+              : "A friend can take over here and compare their repairs with Echo’s."}
+          </p>
+          {onLoopback(location.hostname) && (
+            <p className="fine">This local link works on this computer.</p>
+          )}
+          <CopyButton text={url} label="Copy guide link" />
+          <InviteOptions url={url} />
+        </Modal>
+      )}
       {open === "about" && (
         <Modal title="How Echo played" kicker="Recorded replay" onClose={close}>
           <p>

@@ -23,6 +23,7 @@ import {
   rewind,
   settle,
   submit,
+  timeline,
   type Shift,
   type Responder,
   type CallType,
@@ -55,6 +56,7 @@ type Source = "room" | "solo";
 type Snapshot = {
   id: RoomId | null;
   watchId: FeedId | null;
+  review: { id: RoomId | FeedId; position: number } | null;
   lesson: Lesson | null;
   state: Shift | null;
   loading: boolean;
@@ -90,6 +92,7 @@ function client() {
 const empty: Snapshot = {
   id: null,
   watchId: null,
+  review: null,
   lesson: null,
   state: null,
   loading: false,
@@ -374,6 +377,25 @@ export function openLesson(incident: Scenario = "replica") {
   address("#demo/" + incident);
   void loadHash();
 }
+export function lessonLink(incident: Scenario, step: number) {
+  return baseUrl() + "#demo/" + incident + "?step=" + step;
+}
+// Use only the handle a viewer already has. Never add the separate rival
+// room, referral tags or a seat credential to a replay link.
+export function reviewLink(
+  id: RoomId | FeedId,
+  position: number,
+  race: Race | null,
+) {
+  return (
+    baseUrl() +
+    "#review/" +
+    id +
+    "?event=" +
+    (position + 1) +
+    (race?.name === "Echo" ? "&echo" : "")
+  );
+}
 export function takeOver(step: number) {
   const example = view.lesson?.state;
   if (!example || !Number.isSafeInteger(step) || step < 0) return;
@@ -386,7 +408,7 @@ export function takeOver(step: number) {
 // The parent link stays in this tab, never in a shared room or invite URL.
 export async function practiceFrom(index: number) {
   const { state, source } = view;
-  const id = view.id ?? view.watchId;
+  const id = view.id ?? view.watchId ?? view.review?.id;
   const originalHash = location.hash;
   const guard = epoch;
   if (!state || view.loading) return false;
@@ -543,6 +565,41 @@ async function loadHash() {
     }
     if (kind === "wall") {
       await watchRace(id as BoardId, e);
+      return;
+    }
+    // Completed histories are immutable. This route reads one snapshot and
+    // never tries to join a seat or record a personal best, even in the tab
+    // that ran the original incident.
+    if (kind === "review") {
+      const handle = id as RoomId | FeedId;
+      const state = await timeout(
+        client().query(api.shifts.watch, { id: handle }),
+      );
+      if (e !== epoch) return;
+      if (!state || !finished(state)) {
+        setError(
+          new ConvexError(
+            "This replay is unavailable. Only completed incidents have a replay.",
+          ),
+        );
+        return;
+      }
+      const event = params.get("event") ?? "1";
+      const position =
+        /^[1-9]\d{0,2}$/.test(event) && Number(event) <= timeline(state).length
+          ? Number(event) - 1
+          : 0;
+      emit({
+        review: { id: handle, position },
+        seat: -1,
+        race:
+          params.has("echo") &&
+          state.mode === "timed" &&
+          isIncident(state.incident)
+            ? echo(state.incident)
+            : null,
+      });
+      onState(state);
       return;
     }
     if (kind === "watch") {

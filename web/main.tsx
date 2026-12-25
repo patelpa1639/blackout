@@ -47,7 +47,7 @@ import {
   previousResults,
   link,
   invitation,
-  feedLink,
+  reviewLink,
   sharedAvailable,
 } from "./session";
 import {
@@ -134,7 +134,13 @@ function App() {
   const [dialog, open] = useState<Dialog | null>(null);
   const [selected, select] = useState<District | null>(null);
   const [sending, lock] = useState(false);
-  const [replay, setReplay] = useState<number | null>(null);
+  const [selectedEvent, setReplay] = useState<number | null | undefined>();
+  // An explicit null closes a shared replay to its results. Undefined starts
+  // on the position from the incoming URL without flashing the final order.
+  const replay =
+    selectedEvent === undefined
+      ? (session.review?.position ?? null)
+      : selectedEvent;
   const [audio, listen] = useState(false);
   const [message, notify] = useState("");
   const [intent, setIntent] = useState<{
@@ -175,7 +181,7 @@ function App() {
     replay !== null && event ? event.index : (s?.turns.length ?? 0) - 1;
   const report = s?.turns[currentTurn]?.report;
   const watching = seat < 0;
-  const watchingUrl = watchId ? feedLink(watchId, race) : null;
+  const replayId = id ?? watchId ?? session.review?.id;
   const following =
     watching && !selected && !ended && s
       ? roster
@@ -221,7 +227,7 @@ function App() {
     busy.current = false;
     designer.reset();
     lock(false);
-    setReplay(null);
+    setReplay(undefined);
     close();
     select(null);
     notify("");
@@ -670,7 +676,7 @@ function App() {
                   setPosition={setReplay}
                   onClose={() => setReplay(null)}
                   onProof={() => open("proof")}
-                  onShare={id || watchId ? () => open("share") : undefined}
+                  onShare={replayId ? () => open("share") : undefined}
                 />
               ) : (
                 <Outcome
@@ -682,7 +688,7 @@ function App() {
                   report={() => open("report")}
                   proof={() => open("proof")}
                   replay={() => setReplay(0)}
-                  canShare={!!id || !!watchId}
+                  canShare={!!replayId}
                   watching={watching}
                   share={() =>
                     open(
@@ -898,10 +904,11 @@ function App() {
           {(dialog === "invite" ||
             dialog === "challenge" ||
             dialog === "share") &&
-            (id || watchingUrl) && (
+            replayId && (
               <Share
                 seat={seat}
                 roster={roster}
+                replayEvent={(replay ?? 0) + 1}
                 type={
                   dialog === "invite"
                     ? "join"
@@ -910,8 +917,8 @@ function App() {
                       : "race"
                 }
                 url={
-                  !id
-                    ? watchingUrl!
+                  dialog === "share" || !id
+                    ? reviewLink(replayId, replay ?? 0, race)
                     : dialog === "challenge"
                       ? link("challenge", id)
                       : invitation(id, race, session.rivalRoom)

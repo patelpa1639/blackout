@@ -468,12 +468,14 @@ export function Share({
   roster,
   seat,
   url,
+  replayEvent,
   type,
   close,
 }: {
   roster: Responder[];
   seat: number;
   url: string;
+  replayEvent: number;
   type: "join" | "replay" | "race";
   close: () => void;
 }) {
@@ -486,7 +488,11 @@ export function Share({
             ? "Challenge a friend"
             : "Share the replay"
       }
-      kicker="Room link"
+      kicker={
+        type === "replay"
+          ? "Event " + replayEvent + " · Read only"
+          : "Room link"
+      }
       onClose={close}
     >
       {type === "join" ? (
@@ -499,7 +505,7 @@ export function Share({
           <p>
             {type === "race"
               ? "Your friend gets a fresh copy of this incident with your time to beat."
-              : "Anyone with this link can review your crew’s decisions."}
+              : "The replay opens at this event. Viewers can review every decision and try a different repair in practice. Your score stays the same."}
           </p>
           {localServer && (
             <p className="notice">
