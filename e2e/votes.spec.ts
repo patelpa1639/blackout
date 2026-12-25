@@ -267,6 +267,7 @@ test("Discuss keeps ballots sealed until the host opens the second vote", async 
   );
   await expect(host.locator(".lobby-start .primary")).toBeEnabled();
   await next(host);
+  const original: string[] = [];
   for (const n of turns) {
     await phase(visitor, "first");
     await expect(visitor.getByRole("timer")).toHaveCount(0);
@@ -281,6 +282,7 @@ test("Discuss keeps ballots sealed until the host opens the second vote", async 
       ).toHaveCount(0);
     }
     const clue = await visitor.locator(".call-clue p").textContent();
+    original.push(clue!);
     await visitor.keyboard.press("b");
     if (n === 0) {
       await host.reload();
@@ -301,6 +303,44 @@ test("Discuss keeps ballots sealed until the host opens the second vote", async 
     await phase(visitor, "reveal");
     await expect(visitor.locator(".upcoming")).toHaveText("Waiting for host");
     await expect(visitor.locator(".vote-bars")).toContainText("1 switched");
+    await next(host);
+  }
+  await phase(visitor, "complete");
+  const spectator = await context.newPage();
+  await spectator.goto(invite);
+  await expect(spectator.locator(".group-log")).toBeVisible();
+  await button(host, "Play the flip side").click();
+  await button(host, "Keep results").click();
+  await phase(visitor, "complete");
+  await button(host, "Play the flip side").click();
+  await button(host, "Reset for rematch").click();
+  await expect(host.locator(".lobby-start")).toContainText("2 voters joined");
+  await expect(host.locator(".voting-invite a")).toHaveAttribute(
+    "href",
+    invite,
+  );
+  for (const p of [visitor, spectator]) {
+    await expect(p.locator(".call-headline")).toHaveText("The flip side.");
+    await expect(p.locator(".ledger-row,.call-clue,.vote-bars")).toHaveCount(0);
+  }
+  await next(host);
+  for (const n of turns) {
+    for (const p of [visitor, spectator]) {
+      await phase(p, "first");
+      await expect(p.locator(".call-headline")).toHaveText(calls[n].title);
+      await expect(p.locator(".call-choice.voted")).toHaveCount(0);
+      await cast(p, 1);
+    }
+    await next(host);
+    await phase(visitor, "discuss");
+    await expect(visitor.locator(".call-clue p")).not.toHaveText(original[n]);
+    await next(host);
+    await phase(spectator, "final");
+    await cast(spectator, 0);
+    await cast(visitor, 0);
+    await next(host);
+    await phase(visitor, "reveal");
+    await expect(visitor.locator(".vote-bars")).toContainText("2 switched");
     await next(host);
   }
   await phase(visitor, "complete");

@@ -3,6 +3,7 @@ import type { FunctionReturnType } from "convex/server";
 import { ConvexError } from "convex/values";
 import { api } from "../../convex/_generated/api";
 import {
+  audienceLimit,
   isCode,
   isOpen,
   validBallots,
@@ -127,6 +128,7 @@ export function useVoteRoom(code: string, host: boolean) {
   const [busy, wait] = useState(false);
   const [notice, notify] = useState("");
   const active = useRef(0);
+  const reentered = useRef(-1);
   const network = useOnline();
 
   useEffect(() => {
@@ -258,6 +260,20 @@ export function useVoteRoom(code: string, host: boolean) {
     notify("");
     wait(false);
   }, [board?.revision]);
+  useEffect(() => {
+    // A viewer who arrived at the score screen can take an available
+    // voting seat when the host starts a rematch.
+    if (
+      identity?.role === "audience" &&
+      board?.phase === "lobby" &&
+      board.revision > reentered.current &&
+      count?.revision === board.revision &&
+      count.joined < audienceLimit
+    ) {
+      reentered.current = board.revision;
+      again((value) => value + 1);
+    }
+  }, [identity?.role, board?.phase, board?.revision, count]);
 
   function reconnect() {
     show(null);
@@ -270,7 +286,7 @@ export function useVoteRoom(code: string, host: boolean) {
     again((r) => r + 1);
   }
   const ready = connected && network;
-  async function send(action: "advance" | "end" | Choice) {
+  async function send(action: "advance" | "end" | "rematch" | Choice) {
     if (!key || !board || !ready || busy || !identity) return;
     const { revision } = board;
     const id = ++active.current;
@@ -293,9 +309,11 @@ export function useVoteRoom(code: string, host: boolean) {
         return;
       }
       const ok =
-        action === "advance"
-          ? await c.mutation(f.proceed, { ...person, revision })
-          : await c.mutation(f.cast, { ...person, revision, pick: action });
+        action === "rematch"
+          ? await c.mutation(f.rematch, { ...person, revision })
+          : action === "advance"
+            ? await c.mutation(f.proceed, { ...person, revision })
+            : await c.mutation(f.cast, { ...person, revision, pick: action });
       if (!ok && active.current === id)
         notify("This round has already moved on or your vote is locked.");
     } catch (e) {
@@ -333,6 +351,7 @@ export function useVoteRoom(code: string, host: boolean) {
     busy,
     choose: (n: Choice) => send(n),
     advance: () => send("advance"),
+    rematch: () => send("rematch"),
     erase: () => send("end"),
     reconnect,
   };

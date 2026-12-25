@@ -36,7 +36,7 @@ import {
   summarize,
   type VotePhase,
 } from "../game/audience";
-import { callCount } from "../game/calls";
+import { callCount, mirror } from "../game/calls";
 
 type Room = Doc<"voteRooms">;
 type Handle = Id<"voteRooms">;
@@ -246,7 +246,9 @@ export const cast = mutation({
 
 // A host action and a scheduled deadline may race. Both name an exact
 // revision, and the winning transaction advances it before another can run.
-type Change = Partial<Pick<Room, "turn" | "clue" | "history" | "attempt">>;
+type Change = Partial<
+  Pick<Room, "turn" | "clue" | "history" | "attempt" | "seed">
+>;
 async function move(
   ctx: MutationCtx,
   room: Room,
@@ -308,6 +310,32 @@ export const proceed = mutation({
     return await advance(ctx, room);
   },
 });
+
+// Ballots and the public history disappear in one transaction. Revision
+// numbers continue increasing so no delayed action can reach the new game.
+// The original expiration still applies even if a room plays several times.
+export const rematch = mutation({
+  args: command,
+  returns: v.boolean(),
+  handler: async (ctx, { code, key, revision }) => {
+    const room = await owned(ctx, code, key);
+    if (room.phase !== "complete" || room.revision !== revision) return false;
+    const people = await voters(ctx, room._id);
+    await Promise.all(
+      people.map((m) =>
+        ctx.db.patch("voteBallots", m._id, { votes: emptyBallots() }),
+      ),
+    );
+    await move(ctx, room, "lobby", {
+      seed: mirror(room.seed),
+      turn: 0,
+      clue: null,
+      history: [],
+    });
+    return true;
+  },
+});
+
 async function pending(ctx: QueryCtx, id: Handle, revision: number) {
   const room = await ctx.db.get("voteRooms", id);
   return room && room.revision === revision ? room : null;

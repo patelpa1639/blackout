@@ -293,6 +293,7 @@ export function InviteModal({
 export function Lobby({
   host,
   code,
+  rematch,
   joined,
   seconds,
   readonly,
@@ -302,6 +303,7 @@ export function Lobby({
 }: {
   host: boolean;
   code: string;
+  rematch: boolean;
   joined: number;
   seconds: Pace;
   readonly: boolean;
@@ -315,12 +317,12 @@ export function Lobby({
     <main className="vote-lobby">
       <section className="vote-lobby-copy">
         <div className="docket">
-          <span>Host screen</span>
+          <span>{rematch ? "Rematch" : "Host screen"}</span>
           <i />
           {paceText}
         </div>
         <h1 className="call-headline" data-call-title tabIndex={-1}>
-          Make the call.
+          {rematch ? "The flip side." : "Make the call."}
         </h1>
         <div className="big-code">
           <span>Room code</span>
@@ -358,12 +360,14 @@ export function Lobby({
           {paceText}
         </div>
         <h1 className="call-headline" data-call-title tabIndex={-1}>
-          {readonly ? "Room full." : "You’re in."}
+          {readonly ? "Room full." : rematch ? "The flip side." : "You’re in."}
         </h1>
         <p className="call-report">
           {readonly
             ? "You can still watch both tests and the group results."
-            : "Keep this tab open. You’ll vote here when the host starts."}
+            : rematch
+              ? "Same order, new clues. Your seat is saved. Wait for the host."
+              : "Keep this tab open. You’ll vote here when the host starts."}
         </p>
         <div className="voter-steps">
           <p>

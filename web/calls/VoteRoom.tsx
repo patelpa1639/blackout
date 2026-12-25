@@ -4,9 +4,9 @@ import {
   Check,
   Clock3,
   Copy,
+  FlipHorizontal,
   LoaderCircle,
   Radio,
-  RotateCcw,
   Users,
   WifiOff,
 } from "lucide-react";
@@ -161,10 +161,12 @@ function EndOptions({
   host,
   quit,
   end,
+  flip,
 }: {
   host: boolean;
   quit: () => void;
   end: () => void;
+  flip: () => void;
 }) {
   if (!host)
     return (
@@ -179,14 +181,17 @@ function EndOptions({
     );
   return (
     <>
-      <button className="primary" onClick={() => openVote("host")}>
-        <RotateCcw />
-        Host a new vote
+      <button className="primary" aria-haspopup="dialog" onClick={flip}>
+        <FlipHorizontal />
+        Play the flip side
         <ArrowRight />
       </button>
-      <button className="soft" aria-haspopup="dialog" onClick={end}>
-        Close this room
-      </button>
+      <div>
+        <button onClick={() => openVote("host")}>New room</button>
+        <button aria-haspopup="dialog" onClick={end}>
+          Close this room
+        </button>
+      </div>
     </>
   );
 }
@@ -212,7 +217,7 @@ function Session({
     votes,
     vote,
   } = game;
-  const [modal, show] = useState<"leave" | "invite" | null>(null);
+  const [modal, show] = useState<"leave" | "invite" | "flip" | null>(null);
   const revision = board?.revision;
   const last = useRef<number | null>(null);
   useEffect(() => {
@@ -324,6 +329,31 @@ function Session({
       {modal === "invite" && (
         <InviteModal code={code} close={() => show(null)} />
       )}
+      {modal === "flip" && host && phase === "complete" && (
+        <Modal
+          title="Same room, new clues?"
+          kicker={"Rematch · " + code}
+          onClose={() => show(null)}
+        >
+          <p>
+            Everyone keeps their seat. This replaces the votes and scores. Each
+            stop starts with the same report, but the evidence changes.
+          </p>
+          <button
+            className="primary full"
+            disabled={ops.busy || !ops.ready}
+            onClick={() => {
+              show(null);
+              void ops.rematch();
+            }}
+          >
+            Reset for rematch <ArrowRight />
+          </button>
+          <button className="soft full" onClick={() => show(null)}>
+            Keep results
+          </button>
+        </Modal>
+      )}
       {modal === "leave" && (
         <Modal
           title="Close this room?"
@@ -361,6 +391,7 @@ function Session({
       <Lobby
         host={host}
         code={code}
+        rematch={board.revision > 0}
         joined={count?.joined ?? 0}
         seconds={board.seconds}
         readonly={ops.readonly}
@@ -370,7 +401,14 @@ function Session({
       />
     );
   } else if (phase === "complete") {
-    const actions = <EndOptions host={host} quit={controls.exit} end={ask} />;
+    const actions = (
+      <EndOptions
+        host={host}
+        quit={controls.exit}
+        end={ask}
+        flip={() => show("flip")}
+      />
+    );
     content = presenter ? (
       <GroupScore reviews={board.history} actions={actions} />
     ) : (

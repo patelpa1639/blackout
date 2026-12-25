@@ -388,6 +388,47 @@ async function rehearse(label: string) {
     assert.deepEqual((await spare.query(f.mine, who))?.votes, guests[0].votes);
     assert.equal(accepted, count * 6 - (delayed ? 4 : 0));
     assert.equal(firstOnly, count * 3 - (delayed ? 1 : 0));
+    if (guided) {
+      await assert.rejects(
+        spare.mutation(f.rematch, { ...who, revision: done.revision }),
+        /Only the host/,
+      );
+      const cmd = { ...auth, revision: done.revision };
+      const pair = await Promise.all([
+        master.mutation(f.rematch, cmd),
+        spare.mutation(f.rematch, cmd),
+      ]);
+      assert.equal(pair.filter(Boolean).length, 1);
+      const restarted = await read("lobby", 0);
+      assert(restarted.revision > done.revision);
+      assert.deepEqual(restarted.history, []);
+      assert.equal(restarted.clue, null);
+      await projection.locked(restarted.revision, count, 0);
+      await Promise.all(
+        guests.map(async (g) => {
+          const ballot = await g.own.wait(
+            (data) =>
+              data.votes?.every((v) => v.first === null && v.final === null) ===
+              true,
+          );
+          assert.deepEqual(ballot.votes, emptyBallots());
+        }),
+      );
+      await advance(restarted);
+      const first = await read("first", 0);
+      assert.equal(
+        await spare.mutation(f.cast, { ...who, revision: 1, pick: 1 }),
+        false,
+      );
+      assert.equal(
+        await spare.mutation(f.rematch, { ...auth, revision: first.revision }),
+        false,
+      );
+      await advance(first);
+      const changed = await read("discuss", 0);
+      assert.notEqual(changed.clue?.detail, done.history[0].test.clue.detail);
+      log(label, count, "empty ballots restored under the same code");
+    }
     await spare.mutation(f.close, auth);
     closed = true;
     assert.equal(await spare.query(f.watch, { code }), null);
