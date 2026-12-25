@@ -23,6 +23,7 @@ import { followStop, framing, placeLabels, type Box } from "./layout";
 import type { Harbor, Pin, Quality, View } from "./renderer";
 import { Still } from "./Still";
 import { reportRoute, type Route } from "./route";
+import { dispatchShot, type ReplayFocus } from "./dispatch";
 import { roofs } from "./poster.json";
 import { icons } from "../icons";
 export type Display = "auto" | "high" | "low" | "flat";
@@ -40,6 +41,7 @@ type Props = {
   interactive: boolean;
   spotlight?: { district: District; label: string };
   delivery?: Route;
+  replay?: ReplayFocus;
 };
 type Control = {
   rotate: (radians: number) => void;
@@ -208,7 +210,7 @@ export function City(props: Props) {
       raf = 0;
       if (ended || document.hidden) return;
       const dt = last ? Math.min(0.065, (now - last) / 1000) : 1 / 60;
-      const { home, motion, delivery } = current.current;
+      const { home, motion, delivery, replay } = current.current;
       const changed = home !== selectedHome;
       if (changed) {
         selectedHome = home;
@@ -267,11 +269,17 @@ export function City(props: Props) {
       );
       const power = levels.join(",");
       if (power !== powerCode || !motion) {
-        renderer.setPower(levels, !motion || intro);
+        renderer.setPower(
+          levels,
+          !motion || intro || (!!replay && !replay.fixed),
+        );
         powerCode = power;
       }
-      renderer.follow(path.current);
-      const drawn = renderer.render(view, motion ? dt : 0);
+      renderer.follow(replay ? undefined : path.current);
+      const shot = replay
+        ? dispatchShot(replay, extents, width, height)
+        : undefined;
+      const drawn = renderer.render(view, motion ? dt : 0, shot);
       if (!home || current.current.spotlight) pins(drawn);
       if (intro) {
         setReady(true);
@@ -412,6 +420,8 @@ export function City(props: Props) {
     hasPeers,
     props.spotlight?.district,
     props.delivery?.id,
+    props.replay?.index,
+    props.replay?.animated,
   ]);
   return (
     <div
@@ -422,7 +432,11 @@ export function City(props: Props) {
       data-engine={ready ? "webgl" : fallback ? "flat" : "loading"}
     >
       <Still
-        signals={fallback && (!home || props.spotlight) ? signals : undefined}
+        signals={
+          fallback && (!home || props.spotlight || props.replay)
+            ? signals
+            : undefined
+        }
         container={flat}
         report={fallback ? route : undefined}
       />

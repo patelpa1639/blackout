@@ -328,3 +328,56 @@ test("a cached, altered or unavailable reply cannot pass verification", async ({
     page.locator("dialog").evaluate((el) => el.scrollWidth - el.clientWidth),
   ).resolves.toBeLessThanOrEqual(1);
 });
+test("the player can step through the failed and working branches without changing the score", async ({
+  page,
+}) => {
+  await page.goto("./#try/lantern");
+  for (const turn of turns) {
+    await phase(page, "first");
+    await pick(page, 0);
+    await phase(page, "final");
+    await pick(page, 1);
+    await phase(page, "reveal");
+    await forward(page, turn);
+  }
+  const before = await page.locator(".call-score").innerText();
+  await button(page, "Watch delivery").click();
+  const dialog = page.getByRole("dialog", { name: "Delivery replay" });
+  await expect(dialog).toHaveAttribute("data-playing", "false");
+  await expect(button(page, "Play replay")).toBeFocused();
+  for (const turn of turns) {
+    const check = await testBoth(7, turn);
+    for (const n of [1 - check.success, check.success]) {
+      const result = check.results[n];
+      await expect(dialog.locator("h2")).toHaveText(result.title);
+      await expect(dialog.locator(".delivery-figure")).toHaveText(result.value);
+      await expect(dialog.locator(".delivery-caption p")).toHaveText(
+        result.detail,
+      );
+      await expect(dialog.locator(".delivery-decision")).toContainText(
+        calls[turn].fixes[n].name,
+      );
+      await expect(dialog.locator(".delivery-picks")).toContainText(
+        "You A → B",
+      );
+      await page.keyboard.press("ArrowRight");
+    }
+  }
+  await expect(dialog).toHaveAttribute("data-outcome", "shipped");
+  await expect(dialog.locator(".delivery-picks")).toContainText("You 1/3");
+  await expect(dialog.locator(".delivery-picks")).toContainText("Echo 2/3");
+  await page.keyboard.press("Home");
+  await button(page, "Play replay").click();
+  await expect(dialog).toHaveAttribute("data-playing", "true");
+  await page.keyboard.press("k");
+  await expect(dialog).toHaveAttribute("data-playing", "false");
+  await button(page, "Next test").click();
+  await expect(dialog).toHaveAttribute("data-frame", "1");
+  await button(page, "Previous test").click();
+  await expect(dialog).toHaveAttribute("data-frame", "0");
+  await button(page, "Close replay").click();
+  await expect(button(page, "Watch delivery")).toBeFocused();
+  await expect(page.locator(".call-score")).toHaveText(before, {
+    useInnerText: true,
+  });
+});

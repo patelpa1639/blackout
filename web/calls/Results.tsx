@@ -23,6 +23,7 @@ import { echoCalls } from "../../game/echoCalls";
 import { Docket } from "./Stage";
 import { score, type Decision } from "../../game/recap";
 import { InspectCall } from "./Evidence";
+import { WatchDelivery } from "./Delivery";
 import "./results.css";
 
 export function CallsLine({
@@ -304,7 +305,10 @@ export function Score({
             </button>
           );
         })}
-        <p>Open a stop to inspect both tests and Echo’s calls.</p>
+        <div className="delivery-action">
+          <WatchDelivery data={{ scope: "self", rows: history }} />
+          <p>Open a stop to inspect both tests.</p>
+        </div>
       </section>
       <div className="score-actions">{actions}</div>
       {view && (

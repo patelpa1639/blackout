@@ -42,6 +42,7 @@ import { City, type Display } from "../city/City";
 import type { Signals } from "../city/signals";
 import { callRoute } from "../city/route";
 import { Modal, Wordmark } from "../components/Common";
+import { Delivery, DeliveryProvider, useDelivery } from "./Delivery";
 import "./stage.css";
 
 export type Controls = {
@@ -157,6 +158,9 @@ export function Stage({
   const lastTap = useRef<{ at: number; x: number; y: number } | null>(null);
   const item = calls[turn];
   const solved = phase === "reveal" || phase === "complete";
+  const film = useDelivery(phase === "complete", motion);
+  const location = film.focus?.stop === "ship" ? 2 : (film.focus?.stop ?? turn);
+  const restored = film.focus?.fixed ?? solved;
   const signals: Signals = {
     gateway: "ok",
     database: "ok",
@@ -165,8 +169,11 @@ export function Stage({
     workers: "ok",
   };
   for (const step of turns) {
-    if (phase !== "lobby" && (step > turn || (step === turn && !solved))) {
-      signals[calls[step].district] = step === turn ? "down" : "warning";
+    if (
+      phase !== "lobby" &&
+      (step > location || (step === location && !restored))
+    ) {
+      signals[calls[step].district] = step === location ? "down" : "warning";
     }
   }
   useLayoutEffect(() => {
@@ -224,6 +231,7 @@ export function Stage({
       }
       data-phase={phase}
       data-stop={turn}
+      data-delivery={film.current ? "open" : undefined}
       onClickCapture={(e) => {
         // Some touch browsers report two clicks with detail=1 even when
         // the new clue moves a different button under the same fingertip.
@@ -257,12 +265,13 @@ export function Stage({
         designing={false}
         selected={null}
         onSelect={() => {}}
-        motion={motion}
+        motion={motion && (!film.current || film.current.playing)}
         display={display}
         roster={[]}
         seat={-1}
         interactive={false}
-        delivery={phase === "lobby" ? undefined : callRoute(turn, solved)}
+        delivery={phase === "lobby" ? undefined : callRoute(location, restored)}
+        replay={film.focus}
         spotlight={
           phase === "complete" || phase === "lobby"
             ? undefined
@@ -328,9 +337,17 @@ export function Stage({
           )}
         </div>
       </header>
-      {children}
+      <DeliveryProvider value={film.start}>{children}</DeliveryProvider>
       {feedback}
       {help && <Help close={() => showHelp(false)} live={live} />}
+      {film.current && (
+        <Delivery
+          player={{ ...film, current: film.current }}
+          audio={audio}
+          toggleSound={toggleSound}
+          shortcuts={shortcuts}
+        />
+      )}
     </div>
   );
 }

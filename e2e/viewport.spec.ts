@@ -176,7 +176,27 @@ test("private picks and the next test stay reachable on a small or rotated scree
     await check(page, ".reveal-actions button", false, list);
     await page.keyboard.press("Enter");
   }
-  await check(page, ".ledger-row,.score-actions button", false, list);
+  await check(
+    page,
+    ".ledger-row,.score-actions button,.watch-delivery",
+    false,
+    list,
+  );
+  await page.locator(".watch-delivery").click();
+  await check(
+    page,
+    ".delivery-layout button:not(.delivery-return)",
+    false,
+    list,
+  );
+  await page.keyboard.press("End");
+  await check(
+    page,
+    ".delivery-layout button:not(.delivery-return)",
+    false,
+    list,
+  );
+  await page.keyboard.press("Escape");
 });
 
 test("a short voting screen still shows its countdown and every decision", async ({
@@ -221,7 +241,12 @@ test("a short voting screen still shows its countdown and every decision", async
     await check(voter, ".upcoming,.inspect-tests", false, small);
     await host.locator(".room-next").press("Enter");
   }
-  await check(host, ".score-actions button,.ledger-row", false, small);
+  await check(
+    host,
+    ".score-actions button,.ledger-row,.watch-delivery",
+    false,
+    small,
+  );
   await host.getByRole("button", { name: "Close this room" }).click();
   await host.getByRole("button", { name: "Close and clear votes" }).click();
   await expect(voter.locator(".call-headline")).toHaveText("Room closed.");

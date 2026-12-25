@@ -314,6 +314,14 @@ test("Make the call supports keyboard play through the order and its two receipt
   }
   await expect(page.locator(".call-score h1")).toBeFocused();
   await audit(page, "Order report");
+  await page.locator(".watch-delivery").press("Enter");
+  await expect(page.locator(".delivery-play")).toBeFocused();
+  await audit(page, "Paused delivery replay");
+  await page.keyboard.press("End");
+  await expect(page.locator(".delivery-figure")).toHaveText("B-417");
+  await audit(page, "Shipped order in the replay");
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".watch-delivery")).toBeFocused();
   await page.locator(".ledger-row").first().press("Enter");
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.keyboard.press("Escape");

@@ -284,6 +284,13 @@ test("Make the call and the opposite shipment work entirely in the offline file"
       await page.locator(".reveal-actions .primary").click();
     }
     await expect(page.locator(".order-ledger")).toBeVisible();
+    await press(page, "Watch delivery");
+    await expect(page.locator(".delivery-sequence button")).toHaveCount(7);
+    await press(page, "Departure");
+    await expect(page.locator(".delivery-caption h2")).toHaveText(
+      "Order shipped.",
+    );
+    await press(page, "Close replay");
     await expect(
       page.getByRole("button", { name: "Share this order" }),
     ).toHaveCount(0);

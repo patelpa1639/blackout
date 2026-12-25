@@ -18,6 +18,8 @@ import {
 import { Batch } from "./geometry";
 import { cityBlocks } from "./architecture";
 import { backdrop, vessel, wheel } from "./harbor";
+import { freighter } from "./freighter";
+import { shippingLane, type DispatchShot } from "./dispatch";
 import { traffic } from "./traffic";
 import {
   blur,
@@ -99,6 +101,7 @@ export function createScene(
     vessel(materials, true),
   ];
   const cars = traffic(materials.lights);
+  let cargo: ReturnType<typeof freighter> | null = null;
   const order = journey(u.screen.value);
   world.add(built.mount(materials), fair.base, ...fleet, cars.mesh);
   scene.add(world, water, order.mesh);
@@ -185,12 +188,12 @@ export function createScene(
     renderer.setRenderTarget(output);
     renderer.render(post, postCamera);
   }
-  function render(view: View, dt: number) {
+  function render(view: View, dt: number, shot?: DispatchShot) {
     elapsed += dt;
     u.time.value = elapsed;
-    const distance = pose(camera, view, width, height);
+    const distance = pose(camera, shot?.view ?? view, width, height, shot?.aim);
     u.depth.value = distance;
-    u.scale.value = (main.width * distance) / view.width;
+    u.scale.value = (main.width * distance) / (shot?.view.width ?? view.width);
     const old = power.slice();
     for (let i = 0; i < 5; i++) power[i] = ease(old[i], levels[i], 4.6, dt);
     if (flare > 0) {
@@ -201,9 +204,16 @@ export function createScene(
     fair.spinning.rotation.z -= dt * 0.115 * power[4];
     cars.tick(dt, power);
     order.tick(dt, ratio);
+    const sailing = shot?.ship ?? null;
+    if (sailing !== null && !cargo) {
+      cargo = freighter(materials);
+      world.add(cargo.base);
+    }
+    cargo?.sail(sailing, elapsed);
     fleet.forEach((ship, i) => {
       const a = elapsed * (0.023 + i * 0.0025) + i * 2.08 + 0.82;
-      const radius = 52 + 4 * i;
+      // Keep passing traffic outside the feeder's departure lane.
+      const radius = (sailing === null ? 52 : shippingLane) + 4 * i;
       ship.position.set(
         Math.cos(a) * radius,
         0.052 + 0.046 * Math.sin(elapsed * 1.8 + i),

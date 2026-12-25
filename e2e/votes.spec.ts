@@ -357,11 +357,21 @@ test("Discuss keeps ballots sealed until the host opens the second vote", async 
   const spectator = await context.newPage();
   await spectator.goto(invite);
   await expect(spectator.locator(".group-log")).toBeVisible();
+  await button(visitor, "Watch delivery").click();
+  await expect(visitor.locator(".delivery-picks")).toContainText("You A → B");
+  await expect(host.locator(".delivery-dialog")).toHaveCount(0);
+  await button(spectator, "Watch delivery").click();
+  await expect(spectator.locator(".delivery-picks")).toContainText(
+    "of 1 picked",
+  );
+  await expect(spectator.locator(".delivery-picks")).not.toContainText("You");
   await button(host, "Play the flip side").click();
   await button(host, "Keep results").click();
   await phase(visitor, "complete");
   await button(host, "Play the flip side").click();
   await button(host, "Reset for rematch").click();
+  for (const p of [visitor, spectator])
+    await expect(p.locator(".delivery-dialog")).toHaveCount(0);
   await expect(host.locator(".lobby-start")).toContainText("2 voters joined");
   await expect(host.locator(".voting-invite a")).toHaveAttribute(
     "href",

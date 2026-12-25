@@ -5,6 +5,7 @@ import { crowdScore, distribution, type Review } from "../../game/audience";
 import { score } from "../../game/recap";
 import type { Decision } from "../../game/recap";
 import { InspectCall } from "./Evidence";
+import { WatchDelivery } from "./Delivery";
 
 function VoteBar({
   votes,
@@ -190,11 +191,14 @@ export function GroupScore({
             </button>
           );
         })}
-        <p>
-          {group.improved} {group.improved === 1 ? "miss" : "misses"} corrected
-          in {group.paired} paired {group.paired === 1 ? "vote" : "votes"}. Open
-          a stop for the split.
-        </p>
+        <div className="delivery-action">
+          <WatchDelivery data={{ scope: "room", rows: reviews }} />
+          <p>
+            {group.improved} {group.improved === 1 ? "miss" : "misses"}{" "}
+            corrected in {group.paired} paired{" "}
+            {group.paired === 1 ? "vote" : "votes"}.
+          </p>
+        </div>
       </section>
       <div className="score-actions">{actions}</div>
       {inspect && (

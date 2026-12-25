@@ -1,3 +1,4 @@
+import { buoyRadius } from "./dispatch";
 import { Group } from "three";
 import { rng, tau, type Point } from "./atlas";
 import { Batch, lamp, glass, tower, type Materials } from "./geometry";
@@ -106,8 +107,10 @@ export function backdrop(b: Batch) {
   // Approach lights and boats can be seen on the water on either side.
   for (let i = 0; i < 16; i++) {
     const a = (i * tau) / 16;
-    const x = 54 * Math.cos(a),
-      z = 54 * Math.sin(a);
+    // The east buoy sits beyond the crane lane used by the freighter.
+    const radius = buoyRadius(i);
+    const x = radius * Math.cos(a),
+      z = radius * Math.sin(a);
     b.cylinder(x, -0.2, z, 0.26, 0.72, 0x96392b);
     b.light(x, 0.68, z, 1.5, i % 2 === 0 ? red : 0x2fe2ae, 0.3 + i * 0.1);
   }
