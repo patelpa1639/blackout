@@ -38,6 +38,14 @@ async function check(
               const output: string[] = [];
               if (document.documentElement.scrollWidth > window.innerWidth)
                 output.push("horizontal overflow");
+              const city = document.querySelector(".first-call .bounds");
+              if (city) {
+                const area = city.getBoundingClientRect();
+                // A portrait bottom inset once squeezed the WebGL camera
+                // to a 23px strip on rotation. All buttons still worked.
+                if (area.height < (innerWidth > innerHeight ? 190 : 110))
+                  output.push("city collapsed to " + area.height + "px");
+              }
               const pins = Array.from(
                 document.querySelectorAll<HTMLElement>(".pin"),
               );
