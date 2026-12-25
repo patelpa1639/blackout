@@ -45,7 +45,7 @@ export type CallTest = {
 };
 
 type Data = Record<string, unknown>;
-function wire(m: Manifest, turn: Turn, hops: Hop[]) {
+export function wire(m: Manifest, turn: Turn, hops: Hop[]) {
   return async function send(path: string, body?: Data) {
     const method = body ? "POST" : "GET";
     const sent = body ? JSON.stringify(body) : null;

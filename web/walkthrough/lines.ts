@@ -153,6 +153,27 @@ export const experiment: Tip = {
   action: "Try Charge again. Then go back to your order.",
   say: "When nothing was charged, a new payment works. When the shopper already paid, it charges them twice.",
 };
+export function taps(paid: boolean, count: number): Tip {
+  if (!count)
+    return {
+      label: "Checkout · Tap test",
+      headline: "What will it cost?",
+      why: "One store remembers the first payment ID. Its copy uses a new ID for every tap.",
+      action: "Try 7 at once",
+      say: "Both stores get the same taps. How much will each bill show?",
+    };
+  return {
+    label: "Checkout · Tap test",
+    headline: paid ? "One ID, one payment." : "This ID is closed.",
+    why: paid
+      ? "The first payment went through. A fresh ID tells this store to charge again."
+      : "The first attempt closed unpaid. This store needs exactly one new payment.",
+    action: paid ? "Try Closed unpaid" : "Back to your order",
+    say: paid
+      ? "The same ID finds the first receipt. Every new ID creates a new charge."
+      : "We have to check the first attempt before we can decide what to do next.",
+  };
+}
 export const switches: Tip = {
   label: "64 scripted voters",
   headline: "Follow the switches.",

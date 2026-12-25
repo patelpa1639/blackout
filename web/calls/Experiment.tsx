@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { TapLab } from "./TapLab";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
   Bot,
@@ -6,6 +8,7 @@ import {
   ChevronDown,
   FlaskConical,
   LoaderCircle,
+  Hand,
   RotateCcw,
   X,
 } from "lucide-react";
@@ -19,7 +22,15 @@ import { Modal } from "../components/Common";
 import { Exchange } from "./Evidence";
 import "./experiment.css";
 
-function Trials({ pair, vote }: { pair: Experiment; vote: Choice | null }) {
+function Trials({
+  pair,
+  vote,
+  taps,
+}: {
+  pair: Experiment;
+  vote: Choice | null;
+  taps: () => void;
+}) {
   const [action, change] = useState<Choice | "repeat">(vote ?? 0);
   const turn = pair.tests[0].turn;
   const item = calls[turn];
@@ -48,13 +59,18 @@ function Trials({ pair, vote }: { pair: Experiment; vote: Choice | null }) {
           </button>
         ))}
         {pair.retry && (
-          <button
-            className="repeat-test"
-            aria-pressed={extra}
-            onClick={() => change("repeat")}
-          >
-            <RotateCcw /> Reuse the original payment ID
-          </button>
+          <>
+            <button
+              className="repeat-test"
+              aria-pressed={extra}
+              onClick={() => change("repeat")}
+            >
+              <RotateCcw /> Reuse the original payment ID
+            </button>
+            <button className="tap-open" onClick={taps}>
+              <Hand /> Try rapid taps
+            </button>
+          </>
         )}
       </div>
       <p className="experiment-tip">{tip}</p>
@@ -128,6 +144,21 @@ function TrialDialog({
   const [failed, fail] = useState(false);
   const [attempt, retry] = useState(0);
   const { test, final } = row;
+  const [rapid, taps] = useState(false);
+  const body = useRef<HTMLDivElement>(null);
+  const visited = useRef(false);
+  useLayoutEffect(() => {
+    if (!rapid && !visited.current) return;
+    visited.current = true;
+    const dialog = body.current?.closest("dialog");
+    if (!dialog) return;
+    dialog.scrollTop = 0;
+    dialog
+      .querySelector<HTMLButtonElement>(
+        rapid ? ".tap-actions .primary" : ".tap-open",
+      )
+      ?.focus({ preventScroll: true });
+  }, [rapid]);
   useEffect(() => {
     let current = true;
     experiment(seed, test)
@@ -143,13 +174,20 @@ function TrialDialog({
   }, [seed, test, attempt]);
   return (
     <Modal
-      title="What if the clue changed?"
+      title={
+        rapid ? "What if I keep tapping Pay?" : "What if the clue changed?"
+      }
       kicker={calls[test.turn].place + " · Unscored test"}
       onClose={close}
       wide
     >
       {pair ? (
-        <Trials pair={pair} vote={final} />
+        <>
+          <div ref={body} hidden={rapid}>
+            <Trials pair={pair} vote={final} taps={() => taps(true)} />
+          </div>
+          {rapid && <TapLab seed={seed} back={() => taps(false)} />}
+        </>
       ) : failed ? (
         <>
           <p role="alert">The second test didn’t finish. Your score is safe.</p>
@@ -187,7 +225,11 @@ export function WhatIf({ seed, row }: { seed: number; row: Decision }) {
       >
         <FlaskConical /> What if?
       </button>
-      {open && <TrialDialog seed={seed} row={row} close={() => show(false)} />}
+      {open &&
+        createPortal(
+          <TrialDialog seed={seed} row={row} close={() => show(false)} />,
+          document.body,
+        )}
     </>
   );
 }

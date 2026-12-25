@@ -38,8 +38,12 @@ export function branch(m: Manifest): Manifest {
     lanes: m.lanes.slice(),
   };
 }
-export const firstKey = ticket + "-01";
-export const secondKey = ticket + "-02";
+// Two IDs are enough for the scored game. The optional tap experiment
+// can create up to seven new attempts after the first timeout.
+export const paymentKeys = Object.freeze(
+  Array.from({ length: 8 }, (_, i) => ticket + "-0" + (i + 1)),
+);
+export const [firstKey, secondKey] = paymentKeys;
 export const orderRequest = { ticket, quantity: 1 };
 export function payment(key: string) {
   return { ticket, key, amountCents: priceCents };
@@ -147,7 +151,8 @@ export async function dispatch(
   if (path === "/payments") {
     const key = body.key;
     if (
-      (key !== firstKey && key !== secondKey) ||
+      typeof key !== "string" ||
+      !paymentKeys.includes(key) ||
       body.amountCents !== priceCents
     )
       return json(400, { error: "Incorrect payment request" });

@@ -100,10 +100,13 @@
   background: #352e23;
   box-shadow: inset 0 0 0 1px #ffc45c51;
 }
+.experiment-switches .tap-open,
 .experiment-switches .repeat-test {
-  grid-column: 1/-1;
   font-size: 13px;
   min-height: 36px;
+}
+.experiment-switches .tap-open {
+  color: var(--aqua);
 }
 .modal-inner .experiment-tip {
   color: #ccdaed;

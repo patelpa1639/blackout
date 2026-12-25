@@ -1,3 +1,4 @@
+import type { IncidentEvent } from "../../lab/sentry";
 import { useState, type ReactNode } from "react";
 import { Bot, Check, ChevronDown, TriangleAlert } from "lucide-react";
 import { calls, choices, letter, ticket, type Choice } from "../../game/calls";
@@ -128,28 +129,30 @@ export function InspectCall({
                 open={i === outcome.hops.length - 1}
               />
             ))}
-            {issue && (
-              <details className="test-event">
-                <summary>
-                  Sentry · {issue.type}
-                  <ChevronDown />
-                </summary>
-                <p>{issue.message}</p>
-                <code>Event {issue.id}</code>
-                <code>Group {issue.fingerprint}</code>
-                {issue.trail.map((t, i) => (
-                  <code key={i}>
-                    {i + 1}. {t}
-                  </code>
-                ))}
-                <p>
-                  Captured in memory with the Sentry SDK. No external reporting.
-                </p>
-              </details>
-            )}
+            {issue && <Failure issue={issue} />}
           </div>
         )
       )}
     </Modal>
+  );
+}
+
+export function Failure({ issue }: { issue: IncidentEvent }) {
+  return (
+    <details className="test-event">
+      <summary>
+        Sentry · {issue.type}
+        <ChevronDown />
+      </summary>
+      <p>{issue.message}</p>
+      <code>Event {issue.id}</code>
+      <code>Group {issue.fingerprint}</code>
+      {issue.trail.map((t, i) => (
+        <code key={i}>
+          {i + 1}. {t}
+        </code>
+      ))}
+      <p>Captured in memory with the Sentry SDK. No external reporting.</p>
+    </details>
   );
 }

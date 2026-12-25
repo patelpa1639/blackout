@@ -1,0 +1,289 @@
+.tap-lab > .experiment-switches {
+  margin: 12px 0;
+}
+.tap-lab > .experiment-switches button {
+  min-height: 38px;
+}
+.tap-output {
+  min-height: 175px;
+}
+.tap-bills {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.tap-bill {
+  --mark: #758aa0;
+  border-top: 4px solid var(--mark);
+  border-radius: 8px 8px 2px 2px;
+  background: #fff9ea;
+  color: #112137;
+  padding: 13px 18px;
+}
+.tap-bill[data-state="single"] {
+  --mark: #007866;
+}
+.tap-bill[data-state="multiple"] {
+  --mark: #b02e26;
+}
+.tap-bill :is(h3, b) {
+  font-size: 14px;
+  line-height: 1.3;
+  font-weight: 660;
+  color: inherit;
+}
+.tap-bill strong {
+  display: block;
+  font: 400 40px/1.24 var(--display);
+  margin: 4px 0 9px;
+}
+.tap-bill[data-state="multiple"] strong,
+.tap-bill[data-state="multiple"] b {
+  color: var(--mark);
+}
+.tap-marks {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 3px;
+  margin-bottom: 5px;
+}
+.tap-marks i {
+  height: 9px;
+  border-radius: 2px;
+  background: #dad6cf;
+}
+.tap-marks .posted {
+  background: var(--mark);
+}
+.tap-marks .posted:first-child {
+  background: #007866;
+}
+.tap-count {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #bdcee5;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font: 12px var(--mono);
+  min-height: 34px;
+}
+.tap-count b {
+  color: var(--ink);
+}
+.tap-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 9px;
+}
+.tap-actions button {
+  min-height: 46px;
+  touch-action: manipulation;
+  user-select: none;
+  font-size: 15px;
+  padding: 9px;
+}
+.tap-actions [aria-disabled="true"] {
+  background: #263850;
+  border-color: #384f68;
+  color: #c2d2e7;
+  cursor: default;
+}
+.tap-actions [aria-disabled="true"]:hover {
+  background: #263850;
+  color: #c2d2e7;
+}
+.modal-inner .tap-lesson {
+  margin: 13px 0 0;
+  color: #e2ebf7;
+  line-height: 1.5;
+  min-height: 3em;
+}
+.tap-log p {
+  margin-top: 10px;
+  color: #c6d6e8;
+}
+.tap-row > span {
+  display: block;
+  margin-top: 12px;
+  font: 12px var(--mono);
+  color: var(--sun);
+}
+.tap-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.tap-foot:has(.tap-log[open]) {
+  display: block;
+}
+.tap-foot .tap-back {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--aqua);
+  min-height: 42px;
+}
+.tap-foot .tap-back:hover {
+  color: var(--ink);
+}
+.tap-foot .tap-back svg {
+  width: 16px;
+}
+.tap-count b {
+  font-weight: 600;
+}
+.tap-actions button {
+  justify-content: center;
+}
+.tap-actions button[aria-disabled="true"] {
+  color: var(--aqua);
+}
+@media (max-width: 490px) {
+  .tap-foot .tap-log > summary,
+  .tap-foot .tap-back {
+    font-size: 12.5px;
+    gap: 4px;
+  }
+}
+@media (max-width: 385px) {
+  .tap-foot .tap-back svg {
+    display: none;
+  }
+  .tap-foot .tap-log > summary,
+  .tap-foot .tap-back {
+    font-size: 12px;
+    line-height: 1.25;
+  }
+  .tap-foot {
+    gap: 5px;
+  }
+}
+@media (max-width: 490px) {
+  .tap-bills,
+  .tap-actions {
+    gap: 7px;
+  }
+  .tap-bill {
+    padding: 10px;
+  }
+  .tap-bill :is(h3, b) {
+    font-size: 12.5px;
+  }
+  .tap-bill strong {
+    font-size: clamp(30px, 8vw, 37px);
+  }
+  .tap-marks {
+    gap: 2px;
+  }
+  .tap-actions button {
+    font-size: 13px;
+    padding: 6px;
+    gap: 5px;
+  }
+  .tap-actions button svg {
+    width: 16px;
+  }
+  .modal-inner .tap-lesson {
+    font-size: 13px;
+  }
+  .tap-output {
+    min-height: 151px;
+  }
+}
+@media (max-width: 370px) {
+  .tap-bill {
+    padding: 9px 7px;
+  }
+  .tap-bill h3 {
+    font-size: 12px;
+  }
+  .tap-actions button svg,
+  .experiment-switches .repeat-test svg {
+    display: none;
+  }
+}
+@media (max-height: 590px) and (min-width: 520px) {
+  .tap-bill {
+    padding: 8px 13px;
+  }
+  .tap-bill strong {
+    font-size: 28px;
+    margin: 3px 0 7px;
+  }
+  .tap-output {
+    min-height: 141px;
+  }
+  .tap-count {
+    min-height: 29px;
+  }
+}
+
+@media (max-height: 520px) and (min-width: 470px) {
+  .modal-inner:has(.tap-lab) {
+    padding: 12px 17px;
+  }
+  .modal-inner:has(.tap-lab) .modal-head {
+    margin-bottom: 0;
+  }
+  .modal-inner:has(.tap-lab) .modal-head h2 {
+    font-size: 21px;
+  }
+  .modal-inner:has(.tap-lab) .eyebrow {
+    display: none;
+  }
+  .tap-lab > p:first-child {
+    font-size: 12px;
+    margin-block: 0 5px;
+  }
+  .tap-lab > .experiment-switches {
+    margin: 5px 0;
+  }
+  .tap-lab > .experiment-switches button {
+    min-height: 32px;
+    padding: 4px 8px;
+    font-size: 13px;
+  }
+  .tap-lab .tap-bill {
+    padding: 6px 11px;
+  }
+  .tap-bill strong {
+    margin: 2px 0 4px;
+    font-size: 24px;
+  }
+  .tap-bill :is(h3, b) {
+    font-size: 12px;
+  }
+  .tap-marks {
+    margin: 0;
+  }
+  .tap-marks i {
+    height: 7px;
+  }
+  .tap-lab .tap-count {
+    min-height: 24px;
+  }
+  .tap-lab .tap-output {
+    min-height: 115px;
+  }
+  .tap-actions button {
+    min-height: 37px;
+    padding: 5px 8px;
+    font-size: 14px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tap-marks .posted {
+    animation: stamp-tap 155ms ease-out;
+  }
+}
+@keyframes stamp-tap {
+  from {
+    opacity: 0.5;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

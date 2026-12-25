@@ -55,6 +55,13 @@ test("the guide follows both real orders while offline, including the alternativ
   await expect(page.locator("#tip")).toHaveText("Same fix, different cost.");
   await press("Reuse the original payment ID");
   await expect(page.locator("#tip")).toHaveText("One ID, no extra charge.");
+  await press("Try rapid taps");
+  await expect(cue).toHaveText("Try 7 at once");
+  await press("7 at once");
+  await expect(game.locator(".tap-bill").last()).toContainText("$103.92");
+  await expect(cue).toHaveText("Try Closed unpaid");
+  await press("Closed unpaid");
+  await expect(cue).toHaveText("Back to your order");
   await press("Back to your order");
   await expect(cue).toHaveText("Replay votes");
   await game.locator(".vote-open").click();

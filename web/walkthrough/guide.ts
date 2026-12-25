@@ -60,6 +60,12 @@ function observe(doc: Document) {
     }
     if (has(".return-experiment")) {
       tested = true;
+      const trial = doc.querySelector<HTMLElement>(".tap-lab");
+      if (trial)
+        return tips.taps(
+          trial.dataset.paid === "true",
+          Number(trial.dataset.count),
+        );
       if (
         turn === 0 &&
         has(".experiment-switches button:nth-child(2)[aria-pressed=true]")
@@ -129,7 +135,14 @@ function observe(doc: Document) {
     childList: true,
     subtree: true,
     attributes: true,
-    attributeFilter: ["data-phase", "data-stop", "open", "aria-pressed"],
+    attributeFilter: [
+      "data-phase",
+      "data-stop",
+      "open",
+      "aria-pressed",
+      "data-count",
+      "data-paid",
+    ],
   });
   update();
   return observer;
