@@ -3,14 +3,22 @@ import { join } from "node:path";
 import { writeFile, readFile } from "node:fs/promises";
 import { brotliCompressSync, constants } from "node:zlib";
 import { finishRelease } from "./hosting/release";
+import { sharingTags } from "./hosting/sharing";
 import react from "@vitejs/plugin-react";
 
 // Static hosting stores the exact uploaded bytes. Produce both representations
 // ahead of time. The plain files keep the build portable to any static host.
 function releaseFiles(): Plugin {
+  let cloudUrl: string | undefined;
   return {
     name: "blackout:release",
     apply: "build",
+    configResolved({ env }) {
+      cloudUrl = env.VITE_CONVEX_URL;
+    },
+    transformIndexHtml() {
+      return sharingTags(cloudUrl);
+    },
     async writeBundle({ dir }, files) {
       if (!dir) return;
       for (const name of Object.keys(files)) {
@@ -36,7 +44,14 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
     fs: {
-      deny: [".env", ".env.*", "*.{crt,pem}", "**/.git/**", "**/.work/**"],
+      deny: [
+        ".env",
+        ".env.*",
+        "*.{crt,pem}",
+        "**/.git/**",
+        "**/.work/**",
+        "**/release/**",
+      ],
     },
   },
   build: {
