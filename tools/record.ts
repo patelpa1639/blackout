@@ -15,19 +15,8 @@ import { observation } from "../game/observation";
 import type { Recording, RivalMove } from "../game/recording";
 import { startRecording, applyRecordedMove } from "../game/playback";
 
-const model = process.env.BLACKOUT_MODEL;
-const base = process.env.BLACKOUT_MODEL_URL;
-if (!model || !base)
-  throw new Error(
-    "Configure BLACKOUT_MODEL and BLACKOUT_MODEL_URL for an OpenAI-compatible local endpoint.",
-  );
-const url = new URL(base.replace(/\/$/, "") + "/chat/completions");
-if (
-  !["localhost", "127.0.0.1", "[::1]"].includes(url.hostname) ||
-  !["http:", "https:"].includes(url.protocol)
-)
-  throw Error("Use a loopback model gateway.");
-const modelName = model;
+import { modelName, requestMove } from "./echo-model";
+
 const command = z
   .object({
     kind: z.enum(["inspect", "repair"]),
@@ -51,37 +40,8 @@ const pick = createStep({
   execute: async ({ inputData }) => {
     const { state, moves } = inputData;
     const input = observation(state, moves);
-    const start = performance.now();
-    const result = await fetch(url, {
-      method: "POST",
-      signal: AbortSignal.timeout(135000),
-      redirect: "error",
-      headers: {
-        "Content-Type": "application/json",
-        ...(process.env.BLACKOUT_MODEL_KEY
-          ? { Authorization: "Bearer " + process.env.BLACKOUT_MODEL_KEY }
-          : {}),
-      },
-      body: JSON.stringify({
-        model: modelName,
-        temperature: 0,
-        max_tokens: 192,
-        stream: false,
-        messages: [
-          { role: "system", content: prompt },
-          { role: "user", content: JSON.stringify(input) },
-        ],
-      }),
-    });
-    if (!result.ok) throw Error("Model returned HTTP " + result.status);
-    const data = await result.json();
-    const duration = Math.round(performance.now() - start);
-    if (data.model !== modelName) throw Error("Unexpected model identifier");
-    const text = String(data.choices[0].message.content)
-      .trim()
-      .replace(/^\x60\x60\x60(?:json)?\s*/, "")
-      .replace(/\s*\x60\x60\x60$/, "");
-    const move = command.parse(JSON.parse(text));
+    const { answer, duration } = await requestMove(prompt, input);
+    const move = command.parse(answer);
     return { ...inputData, move, duration };
   },
 });

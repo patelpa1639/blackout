@@ -1,0 +1,268 @@
+{
+  "model": "Qwen4-35B-FP8",
+  "recorded": "2026-12-25T16:39:48.020Z",
+  "system": "You are Echo, a port engineer playing a fictional incident game. Only use the current public report. Choose the fix most likely to meet the goal. Before a clue, make a provisional choice. Do not invent extra observations. If you see first and clue, reconsider your first choice using the new evidence. You may stay or switch. Fixes are indexed 0 and 1. Respond with a JSON object only. Use {\"pick\":0,\"radio\":\"Short crew recommendation.\"} with your chosen numeric index. Radio is a single public recommendation in plain English, no more than 12 words.",
+  "stops": [
+    {
+      "turn": 0,
+      "initial": {
+        "input": {
+          "ticket": "B-417",
+          "place": "Checkout",
+          "title": "The payment timed out.",
+          "report": "A customer tapped Pay for $12.99. No receipt came back. Did the charge go through?",
+          "goal": "Get a receipt for exactly one payment.",
+          "fixes": [
+            {
+              "name": "Find the receipt",
+              "effect": "Look up the first payment. No new charge."
+            },
+            {
+              "name": "Charge again",
+              "effect": "Start a new payment for $12.99."
+            }
+          ]
+        },
+        "answer": {
+          "pick": 0,
+          "radio": "Look up the original payment before charging again to avoid double-billing."
+        },
+        "duration": 902
+      },
+      "alternatives": [
+        {
+          "input": {
+            "ticket": "B-417",
+            "place": "Checkout",
+            "title": "The payment timed out.",
+            "report": "A customer tapped Pay for $12.99. No receipt came back. Did the charge go through?",
+            "goal": "Get a receipt for exactly one payment.",
+            "fixes": [
+              {
+                "name": "Find the receipt",
+                "effect": "Look up the first payment. No new charge."
+              },
+              {
+                "name": "Charge again",
+                "effect": "Start a new payment for $12.99."
+              }
+            ],
+            "first": 0,
+            "clue": {
+              "source": "Payment ledger",
+              "detail": "One $12.99 charge posted. The first attempt is closed. Nothing is pending."
+            }
+          },
+          "answer": {
+            "pick": 0,
+            "radio": "Ledger shows one charge posted; look up the existing receipt."
+          },
+          "duration": 841
+        },
+        {
+          "input": {
+            "ticket": "B-417",
+            "place": "Checkout",
+            "title": "The payment timed out.",
+            "report": "A customer tapped Pay for $12.99. No receipt came back. Did the charge go through?",
+            "goal": "Get a receipt for exactly one payment.",
+            "fixes": [
+              {
+                "name": "Find the receipt",
+                "effect": "Look up the first payment. No new charge."
+              },
+              {
+                "name": "Charge again",
+                "effect": "Start a new payment for $12.99."
+              }
+            ],
+            "first": 0,
+            "clue": {
+              "source": "Payment ledger",
+              "detail": "No charge posted. The first attempt is closed. Nothing is pending."
+            }
+          },
+          "answer": {
+            "pick": 0,
+            "radio": "No charge posted, so look up the original attempt for a receipt."
+          },
+          "duration": 790
+        }
+      ]
+    },
+    {
+      "turn": 1,
+      "initial": {
+        "input": {
+          "ticket": "B-417",
+          "place": "Market",
+          "title": "The shelves look empty.",
+          "report": "The packing team sees zero in stock. The warehouse counted 12,402.",
+          "goal": "Show the right number of items to pack the order.",
+          "fixes": [
+            {
+              "name": "Use the local copy",
+              "effect": "Reload stock from the nearby database."
+            },
+            {
+              "name": "Ask the warehouse",
+              "effect": "Read the original stock records directly."
+            }
+          ]
+        },
+        "answer": {
+          "pick": 1,
+          "radio": "Read warehouse records directly to get the correct stock count."
+        },
+        "duration": 728
+      },
+      "alternatives": [
+        {
+          "input": {
+            "ticket": "B-417",
+            "place": "Market",
+            "title": "The shelves look empty.",
+            "report": "The packing team sees zero in stock. The warehouse counted 12,402.",
+            "goal": "Show the right number of items to pack the order.",
+            "fixes": [
+              {
+                "name": "Use the local copy",
+                "effect": "Reload stock from the nearby database."
+              },
+              {
+                "name": "Ask the warehouse",
+                "effect": "Read the original stock records directly."
+              }
+            ],
+            "first": 1,
+            "clue": {
+              "source": "Stock audit",
+              "detail": "The local copy shows 0 items. Warehouse reads are open."
+            }
+          },
+          "answer": {
+            "pick": 1,
+            "radio": "Read warehouse records directly; local copy is confirmed empty."
+          },
+          "duration": 779
+        },
+        {
+          "input": {
+            "ticket": "B-417",
+            "place": "Market",
+            "title": "The shelves look empty.",
+            "report": "The packing team sees zero in stock. The warehouse counted 12,402.",
+            "goal": "Show the right number of items to pack the order.",
+            "fixes": [
+              {
+                "name": "Use the local copy",
+                "effect": "Reload stock from the nearby database."
+              },
+              {
+                "name": "Ask the warehouse",
+                "effect": "Read the original stock records directly."
+              }
+            ],
+            "first": 1,
+            "clue": {
+              "source": "Stock audit",
+              "detail": "The local copy shows 12,402 items. Warehouse reads are paused."
+            }
+          },
+          "answer": {
+            "pick": 0,
+            "radio": "Local copy has the correct count; warehouse reads are paused."
+          },
+          "duration": 776
+        }
+      ]
+    },
+    {
+      "turn": 2,
+      "initial": {
+        "input": {
+          "ticket": "B-417",
+          "place": "Docks",
+          "title": "All eight lanes are full.",
+          "report": "The docks rejected the order. Something is holding every dispatch lane.",
+          "goal": "Free a lane and ship the paid order.",
+          "fixes": [
+            {
+              "name": "Restart workers",
+              "effect": "Clear idle connections. Active jobs resume."
+            },
+            {
+              "name": "Pause bulk jobs",
+              "effect": "Move large shipments out of the queue."
+            }
+          ]
+        },
+        "answer": {
+          "pick": 1,
+          "radio": "Pause bulk jobs to clear large shipments blocking all lanes."
+        },
+        "duration": 905
+      },
+      "alternatives": [
+        {
+          "input": {
+            "ticket": "B-417",
+            "place": "Docks",
+            "title": "All eight lanes are full.",
+            "report": "The docks rejected the order. Something is holding every dispatch lane.",
+            "goal": "Free a lane and ship the paid order.",
+            "fixes": [
+              {
+                "name": "Restart workers",
+                "effect": "Clear idle connections. Active jobs resume."
+              },
+              {
+                "name": "Pause bulk jobs",
+                "effect": "Move large shipments out of the queue."
+              }
+            ],
+            "first": 1,
+            "clue": {
+              "source": "Lane monitor",
+              "detail": "All 8 lanes are running bulk jobs. No connections are idle."
+            }
+          },
+          "answer": {
+            "pick": 1,
+            "radio": "All lanes busy with bulk jobs — pause them to free capacity."
+          },
+          "duration": 795
+        },
+        {
+          "input": {
+            "ticket": "B-417",
+            "place": "Docks",
+            "title": "All eight lanes are full.",
+            "report": "The docks rejected the order. Something is holding every dispatch lane.",
+            "goal": "Free a lane and ship the paid order.",
+            "fixes": [
+              {
+                "name": "Restart workers",
+                "effect": "Clear idle connections. Active jobs resume."
+              },
+              {
+                "name": "Pause bulk jobs",
+                "effect": "Move large shipments out of the queue."
+              }
+            ],
+            "first": 1,
+            "clue": {
+              "source": "Lane monitor",
+              "detail": "All 8 connections are idle. No bulk jobs are running."
+            }
+          },
+          "answer": {
+            "pick": 0,
+            "radio": "All lanes idle with no bulk jobs — restart workers to clear stale connections."
+          },
+          "duration": 806
+        }
+      ]
+    }
+  ]
+}

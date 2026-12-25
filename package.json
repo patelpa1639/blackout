@@ -29,7 +29,8 @@
     "test:crews": "tsx tools/test-crews.ts",
     "test:lineup": "tsx tools/test-lineup.ts",
     "test:handoffs": "tsx tools/test-handoffs.ts",
-    "test:relay": "tsx tools/test-relay.ts"
+    "test:relay": "tsx tools/test-relay.ts",
+    "record:calls": "tsx tools/record-calls.ts"
   },
   "keywords": [],
   "author": "",
