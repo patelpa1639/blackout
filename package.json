@@ -23,7 +23,8 @@
     "reproduce": "tsx tools/reproduce.ts local",
     "stage": "tsx tools/stage.ts",
     "deploy": "static-hosting deploy",
-    "test:staged": "BLACKOUT_TEST_URL=http://127.0.0.1:3211/ playwright test"
+    "test:staged": "BLACKOUT_TEST_URL=http://127.0.0.1:3211/ playwright test",
+    "test:crews": "tsx tools/test-crews.ts"
   },
   "keywords": [],
   "author": "",
