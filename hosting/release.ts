@@ -1,33 +1,33 @@
 import { createHash } from "node:crypto";
 import { join } from "node:path";
-import { readFile, writeFile, readdir, appendFile } from "node:fs/promises";
+import { readFile, writeFile, readdir } from "node:fs/promises";
 import { build } from "esbuild";
 
 // Vite collects JS and CSS module notices. Inter is loaded through a direct
 // Latin-only URL so that the other language subsets are not shipped unused.
-async function notices(dir: string) {
-  const file = join(dir, "notices.txt");
-  const vite = await readFile(file, "utf8");
+export async function notices(vite: string) {
   if (!vite.includes("@fontsource-variable/inter")) {
     const pkg = "node_modules/@fontsource-variable/inter/";
     const meta = JSON.parse(await readFile(pkg + "package.json", "utf8"));
     const license = await readFile(pkg + "LICENSE", "utf8");
-    await appendFile(
-      file,
+    return (
+      vite +
       "\n\n## " +
-        meta.name +
-        " - " +
-        meta.version +
-        " (" +
-        meta.license +
-        ")\n\n" +
-        license,
+      meta.name +
+      " - " +
+      meta.version +
+      " (" +
+      meta.license +
+      ")\n\n" +
+      license
     );
   }
+  return vite;
 }
 
 export async function finishRelease(dir: string) {
-  await notices(dir);
+  const file = join(dir, "notices.txt");
+  await writeFile(file, await notices(await readFile(file, "utf8")));
   // Cache only public files from known asset families. Never glob the repo.
   const files = (await readdir(dir, { recursive: true }))
     .map((name) => name.replaceAll("\\", "/"))

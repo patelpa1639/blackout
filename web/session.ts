@@ -1,4 +1,5 @@
 import { online } from "./connectivity";
+import { portable } from "./assets";
 import { deployment } from "./deployment";
 import { useSyncExternalStore } from "react";
 import { ConvexClient } from "convex/browser";
@@ -71,8 +72,8 @@ type Snapshot = {
   board: Board | null;
 };
 const { endpoint, sharedAvailable, trialBase, localServer } = deployment(
-  import.meta.env.VITE_CONVEX_URL,
-  import.meta.env.VITE_CONVEX_SITE_URL,
+  portable ? undefined : import.meta.env.VITE_CONVEX_URL,
+  portable ? undefined : import.meta.env.VITE_CONVEX_SITE_URL,
   location.hostname,
 );
 export { sharedAvailable, localServer, trialBase };
@@ -144,13 +145,14 @@ function timeout<T>(promise: Promise<T>, ms = 8000) {
 }
 const validId = (id: string): id is RoomId => /^[a-z0-9]{24,48}$/.test(id);
 function baseUrl() {
+  if (portable) return "";
   return location.origin + location.pathname;
 }
 export function link(kind: "room" | "challenge", id: RoomId) {
   return baseUrl() + "#" + kind + "/" + id;
 }
 function address(hash = "") {
-  history.replaceState(null, "", location.pathname + location.search + hash);
+  history.replaceState(null, "", hash || location.href.split("#")[0]);
 }
 function setError(error: unknown) {
   emit({

@@ -25,6 +25,7 @@ import { type Responder } from "../../game/engine";
 import { echo, headStart } from "../../game/recording";
 import type { Display } from "../city/City";
 import { sharedAvailable, localServer, openFeed } from "../session";
+import { asset, portable } from "../assets";
 import { personalBest } from "../storage";
 import { number, short } from "../format";
 
@@ -338,11 +339,15 @@ export function Settings({
         </p>
       </div>
       <div className="credits">
-        Built with Convex, Sentry and Mastra · Sound effects by Sound
+        {portable
+          ? "Offline edition · "
+          : "Built with Convex, Sentry and Mastra · "}
+        Sound effects by Sound
         {import.meta.env.PROD && (
           <a
-            href={import.meta.env.BASE_URL + "notices.txt"}
-            target="_blank"
+            href={asset("notices.txt")}
+            download={portable ? "Blackout-notices.txt" : undefined}
+            target={portable ? undefined : "_blank"}
             rel="noreferrer"
           >
             Licenses

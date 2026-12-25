@@ -1,4 +1,16 @@
 /* Challenge builder and live standings */
+.named-case {
+  color-scheme: dark;
+  background: #091322dc;
+  border: 1px solid var(--line);
+  color: var(--aqua);
+  font:
+    600 13px "Inter Variable",
+    sans-serif;
+  border-radius: 7px;
+  padding: 6px 8px;
+  cursor: pointer;
+}
 .unknown {
   --status: #a0b2cc;
   color: #c1d2ea;

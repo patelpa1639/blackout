@@ -1,5 +1,12 @@
 import { useOnline } from "../connectivity";
-import type { Blackout, Board } from "../../game/blackouts";
+import {
+  blackouts,
+  codename,
+  isBlackout,
+  type Blackout,
+  type Board,
+} from "../../game/blackouts";
+import { portable } from "../assets";
 import {
   ArrowRight,
   Play,
@@ -13,7 +20,7 @@ import {
 import { briefs, incidentIds } from "../../game/catalog";
 import type { Shift } from "../../game/engine";
 import { Wordmark } from "./Common";
-import { openDaily, sharedAvailable } from "../session";
+import { createPuzzle, openDaily, sharedAvailable } from "../session";
 import { personalBest } from "../storage";
 import { boardDate, raceTime, short } from "../format";
 export function Home({
@@ -47,7 +54,9 @@ export function Home({
           {board?.day
             ? "Daily outage · " + boardDate(board.day)
             : puzzle
-              ? "Crew challenge"
+              ? portable
+                ? "Solo challenge"
+                : "Crew challenge"
               : challenge
                 ? "Incoming challenge"
                 : "Incident response game"}
@@ -120,7 +129,7 @@ export function Home({
           <div className="launch-options">
             <button onClick={onBoard}>
               <Trophy />
-              {board ? "Standings" : "Share link"}
+              {board ? "Standings" : portable ? "Outage name" : "Share link"}
             </button>
             <button onClick={onExit}>Back to menu</button>
           </div>
@@ -141,8 +150,28 @@ export function Home({
           </div>
         )}
       </div>
-      {(daily || bests.length > 0) && !challenge && !puzzle && (
+      {(portable || daily || bests.length > 0) && !challenge && !puzzle && (
         <div className="record">
+          {portable && (
+            <select
+              className="named-case"
+              aria-label="Open outage by name"
+              value=""
+              onChange={(e) => {
+                const id = e.target.value;
+                if (isBlackout(id)) void createPuzzle(id, true);
+              }}
+            >
+              <option value="" disabled>
+                Open outage
+              </option>
+              {blackouts.map((id) => (
+                <option key={id} value={id}>
+                  {codename(id)}
+                </option>
+              ))}
+            </select>
+          )}
           {daily && (
             <button
               className="daily"

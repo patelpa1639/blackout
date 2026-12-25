@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { Download, Check, LoaderCircle, Trash2 } from "lucide-react";
 import { useOnline } from "../connectivity";
+import { portable } from "../assets";
 
 const scope = new URL("./", location.href).href;
 const script = new URL("blackout-worker.js", scope).href;
 const prefix = "blackout:solo:" + scope + ":";
 const supported =
+  !portable &&
   import.meta.env.PROD &&
   window.isSecureContext &&
   "serviceWorker" in navigator &&

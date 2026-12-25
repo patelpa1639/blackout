@@ -1,9 +1,11 @@
 import { defineConfig } from "@playwright/test";
 export default defineConfig({
   testDir: "e2e",
-  testMatch: process.env.BLACKOUT_TEST_URL
-    ? ["**/*.spec.ts", "**/*.release.ts"]
-    : ["**/*.spec.ts"],
+  testMatch: process.env.BLACKOUT_PORTABLE_ONLY
+    ? ["**/*.portable.ts"]
+    : process.env.BLACKOUT_TEST_URL
+      ? ["**/*.spec.ts", "**/*.release.ts"]
+      : ["**/*.spec.ts"],
   timeout: 45000,
   expect: { timeout: 8500 },
   reporter: "line",

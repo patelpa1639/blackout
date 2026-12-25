@@ -5,6 +5,8 @@
     "test": "tsx --test tests/*.test.ts",
     "dev": "vite",
     "build": "vite build",
+    "portable": "tsx tools/portable.ts",
+    "test:portable": "npm run portable && BLACKOUT_PORTABLE_ONLY=1 playwright test",
     "smoke": "playwright test --project=chrome",
     "sandbox": "tsx tools/reproduce.ts daytona",
     "backend": "CONVEX_AGENT_MODE=anonymous convex dev --typecheck disable",

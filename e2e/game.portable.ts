@@ -1,0 +1,138 @@
+import { readFile, copyFile } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
+import { test, expect, type Page } from "@playwright/test";
+
+const press = (page: Page, name: string) =>
+  page.getByRole("button", { name, exact: true }).click();
+
+async function disconnected(page: Page) {
+  const observed: string[] = [];
+  page.on("pageerror", (error) => observed.push(error.message));
+  page.on("request", (r) => {
+    if (!/^(?:file|data|blob):/.test(r.url())) observed.push(r.url());
+  });
+  page.on("websocket", () => observed.push("WebSocket"));
+  page.on("console", (message) => {
+    if (/content.security.policy/i.test(message.text()))
+      observed.push(message.text().slice(0, 140));
+  });
+  await page.context().setOffline(true);
+  const copy = test.info().outputPath("Blackout offline #1 (en).html");
+  await copyFile("release/Blackout.html", copy);
+  await page.goto(pathToFileURL(copy).href);
+  await expect(
+    page.getByRole("button", { name: "Start incident" }),
+  ).toBeVisible();
+  return observed;
+}
+
+test("a cold file supports typed repairs, reload, sound and reports without any connections", async ({
+  page,
+}) => {
+  const errors = await disconnected(page);
+  await expect(page.getByRole("button", { name: "Play together" })).toHaveCount(
+    0,
+  );
+  await expect(page.locator(".daily")).toHaveCount(0);
+  await press(page, "Settings");
+  await expect(page.locator(".offline")).toHaveCount(0);
+  const url = await page
+    .getByRole("link", { name: "Licenses" })
+    .getAttribute("href");
+  expect(url?.startsWith("data:text/plain;base64,")).toBeTruthy();
+  const notices = Buffer.from(url!.split(",")[1], "base64").toString();
+  for (const item of [
+    "three",
+    "react",
+    "@fontsource/anton",
+    "@fontsource-variable/inter",
+  ])
+    expect(notices).toContain("## " + item + " -");
+  await press(page, "Done");
+  await press(page, "Enable sound");
+  await press(page, "Mute sound");
+  await press(page, "Start incident");
+  await press(page, "Commands");
+  await expect(page.getByText("Start listening")).toHaveCount(0);
+  await page.getByLabel("Your command").fill("roll back payments");
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Roll back payments" })
+    .click();
+  await expect(page.locator(".score")).toContainText("1 repair");
+  const result = await page.locator(".score").innerText();
+  await page.reload();
+  expect(await page.locator(".score").innerText()).toBe(result);
+  await press(page, "Incident report");
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("link", { name: "Save report" }).click(),
+  ]);
+  const report = await readFile(await download.path(), "utf8");
+  expect(report).toContain("npm run reproduce -- checkout payments");
+  expect(report).not.toContain("file:");
+  await press(page, "Scorecard");
+  await expect(page.locator(".scorecard img")).toHaveAttribute(
+    "alt",
+    /Power restored/,
+  );
+  expect(
+    await page
+      .locator(".scorecard img")
+      .evaluate((img: HTMLImageElement) => img.naturalWidth),
+  ).toEqual(1600);
+  expect(errors).toEqual([]);
+});
+
+test("the file shares a puzzle by name without copying the path and can replay Echo offline", async ({
+  page,
+}) => {
+  const clipboard: string[] = [];
+  await page.exposeFunction("saveCopy", (value: string) =>
+    clipboard.push(value),
+  );
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: (text: string) =>
+          (window as unknown as { saveCopy: (value: string) => void }).saveCopy(
+            text,
+          ),
+      },
+      configurable: true,
+    });
+  });
+  const errors = await disconnected(page);
+  await press(page, "Break the city");
+  await press(page, "Clear faults");
+  await page.locator("[data-switch=database]").click();
+  await page.locator("[data-switch=workers]").click();
+  await press(page, "Create outage");
+  await press(page, "Copy outage name");
+  await expect.poll(() => clipboard).toEqual(["North"]);
+  await expect(page.locator(".send-link")).toHaveCount(0);
+  await press(page, "Close dialog");
+  await press(page, "Back to menu");
+  const selector = page.getByLabel("Open outage by name");
+  await expect(selector.locator("option")).toHaveCount(24);
+  await selector.selectOption({ label: "North" });
+  await expect(page).toHaveURL(/#puzzle\/north$/);
+  await press(page, "Start challenge");
+  for (const district of ["database", "cache", "workers"]) {
+    await page.locator("[data-node=" + district + "]").click();
+    await page.locator(".repair").click();
+    await expect(page.locator(".reading")).toHaveCount(0);
+  }
+  await expect(page.locator(".rival-result")).toContainText("Beat Echo");
+  await page.locator(".rival-result").click();
+  await expect(
+    page.locator(".comparisons .route-steps").last().locator(".down"),
+  ).toHaveCount(2);
+  await press(page, "Done");
+  await press(page, "Blackout, back to menu");
+  await press(page, "How to play");
+  await press(page, "Watch a guided drill");
+  await press(page, "Take over here");
+  await expect(page.locator(".brief")).toContainText("You took over at test 1");
+  expect(errors).toEqual([]);
+});

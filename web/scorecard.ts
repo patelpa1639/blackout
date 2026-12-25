@@ -1,6 +1,7 @@
 import type { IncidentReport } from "../game/report";
 import type { Race } from "../game/recording";
 import { raceTime, money, short } from "./format";
+import { asset } from "./assets";
 
 const white = "#f8f6ed",
   gold = "#ffbe50",
@@ -20,8 +21,7 @@ export async function scorecard(r: IncidentReport, race: Race | null) {
   const g = canvas.getContext("2d");
   if (!g) throw Error("No drawing surface");
   const scene = new Image();
-  scene.src =
-    import.meta.env.BASE_URL + (r.won ? "island.webp" : "island-dark.webp");
+  scene.src = asset(r.won ? "island.webp" : "island-dark.webp");
   await Promise.all([
     scene.decode(),
     document.fonts.load("400 128px " + display),

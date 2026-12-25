@@ -1,4 +1,5 @@
 import { isBlackout } from "../../game/blackouts";
+import { portable } from "../assets";
 import { Signals, QuickSignals } from "./Signals";
 import { useEffect, useState } from "react";
 import {
@@ -13,6 +14,7 @@ import {
   Share2,
   FastForward,
   Mic,
+  Keyboard,
   ChevronLeft,
   List,
   Flag,
@@ -343,8 +345,8 @@ export function Inspector({
         </button>
         {canAct && showVoice ? (
           <button onClick={onVoice} aria-pressed={voice}>
-            <Mic />
-            {voice ? "Listening…" : "Voice"}
+            {portable ? <Keyboard /> : <Mic />}
+            {portable ? "Commands" : voice ? "Listening…" : "Voice"}
           </button>
         ) : (
           <button onClick={onProof}>

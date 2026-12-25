@@ -3,6 +3,7 @@ import type { Ref } from "react";
 import { districtIds } from "../../game/catalog";
 import type { Report } from "../../lab/check";
 import { arrival, roofs } from "./poster.json";
+import { asset, portable } from "../assets";
 const base = import.meta.env.BASE_URL + "island";
 const sources = (suffix: string) =>
   base +
@@ -57,8 +58,8 @@ export function Still({
         fetchPriority="high"
         width="1800"
         height="1125"
-        src={base + ".webp"}
-        srcSet={sources("")}
+        src={asset("island.webp")}
+        srcSet={portable ? undefined : sources("")}
         sizes={sizes}
         alt=""
       />
@@ -66,8 +67,8 @@ export function Still({
         <img
           className="outage"
           alt=""
-          src={base + "-dark.webp"}
-          srcSet={sources("-dark")}
+          src={asset("island-dark.webp")}
+          srcSet={portable ? undefined : sources("-dark")}
           sizes={sizes}
           style={{ maskImage: shadows.join(",") }}
         />

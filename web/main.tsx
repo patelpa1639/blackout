@@ -1,4 +1,5 @@
 import { useOnline } from "./connectivity";
+import { portable } from "./assets";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -602,7 +603,13 @@ function App() {
                 : "Solo mode"}
           </span>
           <span className="credit">
-            Powered by <strong>Convex</strong>
+            {portable ? (
+              <>Offline edition</>
+            ) : (
+              <>
+                Powered by <strong>Convex</strong>
+              </>
+            )}
           </span>
         </footer>
       )}

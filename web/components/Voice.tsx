@@ -3,6 +3,7 @@ import { Mic, Square, ArrowRight } from "lucide-react";
 import { parseCommand, type SpokenCommand } from "../../game/commands";
 import { districtIds, districts } from "../../game/catalog";
 import { Modal } from "./Common";
+import { portable } from "../assets";
 
 type Recognizer = {
   lang: string;
@@ -21,7 +22,9 @@ type SpeechWindow = Window & {
   webkitSpeechRecognition?: new () => Recognizer;
 };
 const speech = window as SpeechWindow;
-const Recognition = speech.SpeechRecognition ?? speech.webkitSpeechRecognition;
+const Recognition = portable
+  ? undefined
+  : (speech.SpeechRecognition ?? speech.webkitSpeechRecognition);
 export const voiceSupported = !!Recognition;
 export function Voice({
   close,
@@ -88,7 +91,11 @@ export function Voice({
   );
   const cmd = parseCommand(text);
   return (
-    <Modal title="Command channel" kicker="Push to talk" onClose={close}>
+    <Modal
+      title="Command channel"
+      kicker={Recognition ? "Push to talk" : "Type a command"}
+      onClose={close}
+    >
       {Recognition ? (
         <>
           <p className="fine">

@@ -1,4 +1,5 @@
 import { InviteOptions } from "./Invite";
+import { portable } from "../assets";
 import { useOnline } from "../connectivity";
 import {
   ArrowRight,
@@ -59,8 +60,9 @@ export function Designer({
       </div>
       <h1>Break the city</h1>
       <p>
-        Pick faults for another crew to find. They’ll see the symptoms until
-        they inspect each service.
+        {portable
+          ? "Choose faults for a friend to find. Share the outage name to play the same case offline."
+          : "Pick faults for another crew to find. They’ll see the symptoms until they inspect each service."}
       </p>
       <div className="circuit-list" role="group" aria-label="Choose faults">
         {districtIds.map((id) => {
@@ -108,7 +110,11 @@ export function Designer({
         disabled={!code}
         onClick={() => code && finish(code)}
       >
-        {sharedAvailable && connected ? "Create challenge" : "Create solo link"}
+        {portable
+          ? "Create outage"
+          : sharedAvailable && connected
+            ? "Create challenge"
+            : "Create solo link"}
         <ArrowRight />
       </button>
       <div className="utilities">
@@ -172,7 +178,9 @@ export function Scoreboard({
           ? "Every crew gets the same hidden faults. The board shows your crew number, size and time after a verified delivery. A new case opens at midnight UTC."
           : id
             ? "Each crew gets a separate city. Invite teammates from inside your run. The fastest verified dispatch wins."
-            : "Share this combination of faults. Solo links work without a shared leaderboard."}
+            : portable
+              ? "Tell a friend the outage name. They can choose it under Open outage on the offline home screen."
+              : "Share this combination of faults. Solo links work without a shared leaderboard."}
       </p>
       {id && board && (
         <section className="standings" aria-label="Standings">
@@ -244,12 +252,12 @@ export function Scoreboard({
       ) : null}
       {(!id || board) && (
         <CopyButton
-          label="Copy challenge link"
-          text={url}
+          label={portable ? "Copy outage name" : "Copy challenge link"}
+          text={portable ? codename(incident) : url}
           secondary={score !== undefined}
         />
       )}
-      {(!id || board) && <InviteOptions url={url} />}
+      {!portable && (!id || board) && <InviteOptions url={url} />}
       {onStart && (
         <button className="secondary full" onClick={onStart}>
           Start challenge <ArrowRight />
