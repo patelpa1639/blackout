@@ -1,9 +1,33 @@
 import type { Pin, View } from "./renderer";
+import type { Turn } from "../../game/calls";
 import { clamp } from "./atlas";
 
 export type Box = { x: number; y: number; w: number; h: number };
 export type Placement = { x: number; y: number };
 export const neutralYaw = 0.68;
+const views = [
+  [-0.055, 0, 1, 0, 0],
+  [0.165, 0.055, 1.046, 0.035, -0.028],
+  [-0.195, 0.066, 1.061, -0.04, -0.033],
+] as const;
+// Follow the order as each new district comes into view. Leave the
+// interactive incident camera and the reduced-motion view stationary.
+export function followStop(
+  view: View,
+  turn: Turn,
+  area: Box,
+  w: number,
+  h: number,
+) {
+  const [yaw, tilt, scale, dx, dy] = views[turn];
+  return {
+    yaw: view.yaw + yaw,
+    tilt: view.tilt + tilt,
+    width: view.width / scale,
+    cx: view.cx + (area.w * dx) / w,
+    cy: view.cy + (area.h * dy) / h,
+  };
+}
 export function framing(
   w: number,
   h: number,

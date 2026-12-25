@@ -19,9 +19,10 @@ import {
 import type { Report } from "../../lab/check";
 import type { Responder } from "../../game/engine";
 import { clamp, ease } from "./atlas";
-import { framing, placeLabels, type Box } from "./layout";
+import { followStop, framing, placeLabels, type Box } from "./layout";
 import type { Harbor, Pin, Quality, View } from "./renderer";
 import { Still } from "./Still";
+import { reportRoute, type Route } from "./route";
 import { roofs } from "./poster.json";
 import { icons } from "../icons";
 export type Display = "auto" | "high" | "low" | "flat";
@@ -38,6 +39,7 @@ type Props = {
   seat: number;
   interactive: boolean;
   spotlight?: { district: District; label: string };
+  delivery?: Route;
 };
 type Control = {
   rotate: (radians: number) => void;
@@ -77,6 +79,9 @@ export function City(props: Props) {
   const controls = useRef<Control | null>(null);
   const current = useRef(props);
   current.current = props;
+  const route = home ? props.delivery : reportRoute(report);
+  const path = useRef(route);
+  path.current = route;
   const [ready, setReady] = useState(false);
   const [fallback, setFallback] = useState(false);
   const [dragged, setDragged] = useState(false);
@@ -203,7 +208,7 @@ export function City(props: Props) {
       raf = 0;
       if (ended || document.hidden) return;
       const dt = last ? Math.min(0.065, (now - last) / 1000) : 1 / 60;
-      const { home, motion, report } = current.current;
+      const { home, motion, delivery } = current.current;
       const changed = home !== selectedHome;
       if (changed) {
         selectedHome = home;
@@ -234,7 +239,7 @@ export function City(props: Props) {
       last = now;
       dirty = false;
       if (motion && home && !anchor) phase += dt * 0.165;
-      const target = framing(
+      const base = framing(
         width,
         height,
         extents,
@@ -242,6 +247,10 @@ export function City(props: Props) {
         orbit + (motion && home ? Math.sin(phase) * 0.052 : 0),
         magnify,
       );
+      const target =
+        motion && delivery?.cargo !== undefined
+          ? followStop(base, delivery.cargo, extents, width, height)
+          : base;
       if (!view || !motion) view = target;
       else
         for (const key of Object.keys(target) as (keyof View)[]) {
@@ -261,7 +270,7 @@ export function City(props: Props) {
         renderer.setPower(levels, !motion || intro);
         powerCode = power;
       }
-      renderer.follow(home ? undefined : report);
+      renderer.follow(path.current);
       const drawn = renderer.render(view, motion ? dt : 0);
       if (!home || current.current.spotlight) pins(drawn);
       if (intro) {
@@ -402,6 +411,7 @@ export function City(props: Props) {
     report?.issue?.id,
     hasPeers,
     props.spotlight?.district,
+    props.delivery?.id,
   ]);
   return (
     <div
@@ -414,7 +424,7 @@ export function City(props: Props) {
       <Still
         signals={fallback && (!home || props.spotlight) ? signals : undefined}
         container={flat}
-        report={fallback && !home ? report : undefined}
+        report={fallback ? route : undefined}
       />
       <canvas ref={canvas} aria-hidden="true" />
       <div className="grade" />

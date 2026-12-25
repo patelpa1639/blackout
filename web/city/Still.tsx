@@ -1,7 +1,7 @@
 import type { Signals } from "./signals";
 import type { Ref } from "react";
 import { districtIds } from "../../game/catalog";
-import type { Report } from "../../lab/check";
+import type { Route } from "./route";
 import { arrival, roofs } from "./poster.json";
 import { asset, portable } from "../assets";
 const base = import.meta.env.BASE_URL + "island";
@@ -24,7 +24,7 @@ export function Still({
 }: {
   container: Ref<HTMLDivElement>;
   signals?: Signals;
-  report?: Report;
+  report?: Route;
 }) {
   const shadows = signals
     ? districtIds.flatMap((id, i) => {
@@ -79,7 +79,10 @@ export function Still({
             const [a, b] = points[i];
             const failed = i === points.length - 2 && !report.passed;
             const controlX = (a + x) * 500;
-            const controlY = Math.min(b, y) * 625 - (i === 0 ? 118 : 62);
+            const cargo = report.cargo !== undefined;
+            const controlY =
+              Math.min(b, y) * 625 -
+              (cargo ? (i === 0 ? 16 : 34) : i === 0 ? 118 : 62);
             return (
               <path
                 key={i}
@@ -100,8 +103,8 @@ export function Still({
                 vectorEffect="non-scaling-stroke"
                 strokeLinecap="round"
                 strokeWidth="1.6"
-                strokeDasharray="7 3"
-                className={failed ? "down" : "ok"}
+                strokeDasharray={cargo && !failed ? undefined : "7 3"}
+                className={failed ? (cargo ? "warning" : "down") : "ok"}
                 stroke="currentColor"
               />
             );

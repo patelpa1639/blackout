@@ -40,6 +40,7 @@ import type { Phase } from "../../game/shipment";
 import { prompts } from "../../game/recap";
 import { City, type Display } from "../city/City";
 import type { Signals } from "../city/signals";
+import { callRoute } from "../city/route";
 import { Modal, Wordmark } from "../components/Common";
 import "./stage.css";
 
@@ -261,6 +262,7 @@ export function Stage({
         roster={[]}
         seat={-1}
         interactive={false}
+        delivery={phase === "lobby" ? undefined : callRoute(turn, solved)}
         spotlight={
           phase === "complete" || phase === "lobby"
             ? undefined
