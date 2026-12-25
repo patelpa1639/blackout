@@ -6,6 +6,14 @@ import { finishRelease } from "./hosting/release";
 import { sharingTags } from "./hosting/sharing";
 import react from "@vitejs/plugin-react";
 
+const privateFolders = [
+  "**/.convex/**",
+  "**/.work/**",
+  "**/release/**",
+  "**/test-results/**",
+  "**/playwright-report/**",
+];
+
 // Static hosting stores the exact uploaded bytes. Produce both representations
 // ahead of time. The plain files keep the build portable to any static host.
 function releaseFiles(): Plugin {
@@ -44,15 +52,9 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
     fs: {
-      deny: [
-        ".env",
-        ".env.*",
-        "*.{crt,pem}",
-        "**/.git/**",
-        "**/.work/**",
-        "**/release/**",
-      ],
+      deny: [".env", ".env.*", "*.{crt,pem}", "**/.git/**", ...privateFolders],
     },
+    watch: { ignored: privateFolders },
   },
   build: {
     target: "es2022",
