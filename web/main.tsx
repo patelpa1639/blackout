@@ -969,6 +969,8 @@ function App() {
             <Report
               state={s}
               race={opponent}
+              onPractice={fork}
+              busy={sending}
               close={close}
               proof={() => open("proof")}
             />

@@ -3,6 +3,7 @@ import { isBlackout } from "./blackouts";
 import { recording } from "./echo";
 import { rewind, timeline, type Shift } from "./engine";
 import { playRecording } from "./playback";
+import { missedTurn } from "./repairReview";
 
 export type Lesson = {
   state: Shift;
@@ -83,9 +84,10 @@ export function lessonFrame(state: Shift, step: number) {
     explanation =
       move.node === "cache" && report.readings.database.status === "warning"
         ? "Echo copied the same empty catalog again. That cost 30 seconds."
-        : "This repair fixed no faults. Echo lost 30 seconds. The order still fails at " +
-          stop.path +
-          ".";
+        : (missedTurn(state, test) ?? "This repair fixed no faults.") +
+          " Echo lost " +
+          move.penalty / 1000 +
+          " seconds.";
   } else if (move.node === "database" && stop.stage === "catalog") {
     explanation =
       "The source now has 12,402 items. The saved catalog still holds zero. It needs one more refresh.";

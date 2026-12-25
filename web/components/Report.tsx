@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   Download,
   FileText,
+  GitBranch,
   Image,
   Lightbulb,
   LoaderCircle,
@@ -56,13 +57,37 @@ export default function Report({
   race,
   close,
   proof,
+  onPractice,
+  busy,
 }: {
   state: Shift;
   race: Race | null;
   close: () => void;
   proof: () => void;
+  onPractice: (index: number) => void;
+  busy: boolean;
 }) {
   const r = useMemo(() => incidentReport(state), [state]);
+  const firstMiss = r.steps.find((step) => step.penalty > 0);
+  function retry(step: IncidentReport["steps"][number]) {
+    // A report row numbers the test after the repair, starting at one.
+    // The branch API takes the zero-based index of the previous test.
+    return (
+      <button
+        className="retry-miss"
+        disabled={busy}
+        title={
+          "Practice before “" +
+          step.action +
+          "”. The original result stays the same."
+        }
+        onClick={() => onPractice(step.number - 2)}
+      >
+        <GitBranch />
+        Retry from test {step.number - 1}
+      </button>
+    );
+  }
   const [view, setView] = useState<"findings" | "card">("findings");
   const [documentUrl, setDocument] = useState("");
   const [image, setImage] = useState<string | null>(null);
@@ -157,6 +182,12 @@ export default function Report({
             <div>
               <h3>Next time</h3>
               <p>{r.lesson}</p>
+              {firstMiss && (
+                <div className="retry-row">
+                  {retry(firstMiss)}
+                  <small>Practice only</small>
+                </div>
+              )}
             </div>
           </section>
           <h3>What happened</h3>
@@ -211,6 +242,7 @@ export default function Report({
                         : " · +" + short(t.penalty)
                       : ""}
                   </small>
+                  {t.penalty > 0 && t !== firstMiss && retry(t)}
                 </div>
               </div>
             ))}

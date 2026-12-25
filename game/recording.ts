@@ -60,6 +60,17 @@ export function challenge(shift: Shift): Race {
 export const headStart = 20_000;
 export const echoPace = (incident: Scenario) =>
   recording(incident).spent + headStart;
+
+// The comparison omits inspections. Keep the original move numbers so each
+// remaining repair can open the guide at its exact recorded decision.
+export function repairDecisions(incident: Scenario, after: number) {
+  return recording(incident).moves.flatMap((move, i) =>
+    i >= after && move.kind === "repair"
+      ? [{ step: i + 1, node: move.node }]
+      : [],
+  );
+}
+
 export function echo(incident: Scenario): Race {
   const take = recording(incident);
   return {

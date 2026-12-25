@@ -33,6 +33,12 @@ test("a hidden case shows a recorded pace without revealing the AI's route until
   await expect(recording).toContainText("Echo");
   await expect(recording.locator("li")).toHaveCount(11);
   await expect(recording.locator(".down")).toHaveCount(2);
+  await expect(recording.getByRole("link")).toHaveCount(11);
+  await expect(recording).toContainText("The source still showed zero.");
+  await expect(recording).toContainText("The store entrance was already open.");
+  await expect(
+    page.locator(".comparisons .route-steps").first().getByRole("link"),
+  ).toHaveCount(0);
   await expect(recording.locator("li").nth(1)).toContainText("Refresh cache");
   await expect(page.locator("dialog")).toContainText("Mastra recorded");
   await press("Done");

@@ -164,11 +164,56 @@ test("the file shares a puzzle by name without copying the path and can replay E
   await expect(
     page.locator(".comparisons .route-steps").last().locator(".down"),
   ).toHaveCount(2);
+  const decision = page.locator(".review-move").nth(1);
+  await expect(decision).toHaveAttribute("href", "#demo/north?step=2");
+  const [guide] = await Promise.all([
+    page.context().waitForEvent("page"),
+    decision.click(),
+  ]);
+  try {
+    await expect(guide.locator(".lesson-note")).toContainText("30 seconds");
+    expect(guide.url()).toBe(page.url().split("#")[0] + "#demo/north?step=2");
+    expect(await guide.evaluate(() => window.opener === null)).toBe(true);
+  } finally {
+    await guide.close();
+  }
   await press(page, "Done");
   await press(page, "Blackout, back to menu");
   await press(page, "How to play");
   await press(page, "Watch a guided drill");
   await press(page, "Take over here");
   await expect(page.locator(".brief")).toContainText("You took over at test 1");
+  expect(errors).toEqual([]);
+});
+
+test("an offline report can undo a wasted repair and still return to the original", async ({
+  page,
+}) => {
+  const errors = await disconnected(page);
+  await press(page, "Start incident");
+  const act = async (id: string) => {
+    await page.locator("[data-node=" + id + "]").click();
+    await page.locator(".repair").click();
+    await expect(page.locator(".reading")).toHaveCount(0);
+  };
+  await act("gateway");
+  await act("payments");
+  await expect(page.locator(".score")).toContainText("1 miss");
+  const original = await page.locator(".score").innerText();
+  await press(page, "Incident report");
+  await press(page, "Retry from test 1");
+  await expect(page.locator(".brief")).toContainText("Rewound to test 1");
+  await act("payments");
+  await press(page, "Compare repairs");
+  await expect(page.getByRole("dialog")).toContainText(
+    "entrance was already open",
+  );
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Previous results" })
+    .click();
+  await expect(page.locator(".score")).toHaveText(original, {
+    useInnerText: true,
+  });
   expect(errors).toEqual([]);
 });

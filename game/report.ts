@@ -1,11 +1,5 @@
 import { configuration, faults, warehouseCount } from "../lab/store";
-import {
-  briefs,
-  callsigns,
-  districts,
-  limitMs,
-  type District,
-} from "./catalog";
+import { briefs, callsigns, districts, type District } from "./catalog";
 import {
   finished,
   loss,
@@ -16,6 +10,7 @@ import {
   type Turn,
 } from "./engine";
 import { issuesThrough, reproduceCommand } from "./evidence";
+import { appliedPenalty, missedRepair } from "./repairReview";
 
 const stock = warehouseCount.toLocaleString("en-US");
 const lessons: Record<
@@ -84,11 +79,7 @@ function takeaway(s: Shift, initial: District[], unresolved: District[]) {
 function result(turn: Turn, prior: District[]) {
   if (!turn.node) return turn.report.summary;
   if (turn.progress) return lessons[turn.node].change;
-  if (turn.node === "cache" && prior.includes("database"))
-    return "The source still showed zero. The cache saved another empty copy.";
-  if (turn.node === "database" && prior.includes("workers"))
-    return "Switching the inventory source did not free any connections.";
-  return "This repair did not remove a fault.";
+  return missedRepair(turn.node, prior);
 }
 
 export function incidentReport(s: Shift) {
@@ -117,7 +108,7 @@ export function incidentReport(s: Shift) {
       detail: result(turn, i ? at(i - 1) : initial),
       progress: turn.progress,
       passed: turn.report.passed,
-      penalty: Math.min(limitMs - turn.at, turn.penalty),
+      penalty: appliedPenalty(turn),
       status: last.status,
       path: last.path,
       via: turn.via,

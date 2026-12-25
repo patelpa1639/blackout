@@ -66,6 +66,43 @@
   margin: 3px 0 0;
   color: #ece1ce;
 }
+.retry-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: 12px;
+  row-gap: 5px;
+  margin-top: 10px;
+}
+.retry-row small {
+  color: #d4c8b8;
+  font-size: 12px;
+}
+.retry-miss {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 7px 12px;
+  gap: 7px;
+  border-radius: 7px;
+  border: 1px solid #ffc26455;
+  background: #ffbd4a12;
+  color: var(--sun);
+  font-size: 13px;
+  font-weight: 650;
+}
+.retry-miss:hover {
+  background: #ffbd4a24;
+}
+.findings .retry-miss svg {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+}
+.test-line .retry-miss {
+  margin-top: 8px;
+}
 .causes {
   list-style: none;
   padding: 0;

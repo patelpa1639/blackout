@@ -1193,6 +1193,24 @@ small {
   font: 11px/1.75 var(--mono);
   color: var(--sun);
 }
+.route-steps .review-move {
+  display: inline;
+  color: #9ee7da;
+  text-underline-offset: 3px;
+  text-decoration-color: #9ee7da55;
+  line-height: 1.55;
+}
+.route-steps .review-move:hover {
+  color: #fff;
+  text-decoration-color: currentColor;
+}
+.route-steps .review-move svg {
+  display: inline;
+  margin: 0;
+  vertical-align: -2px;
+  width: 13px;
+  height: 13px;
+}
 .route-steps small {
   display: block;
   font-size: 12px;

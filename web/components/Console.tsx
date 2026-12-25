@@ -52,6 +52,7 @@ import {
   type Responder,
 } from "../../game/engine";
 import { headStart, type Race } from "../../game/recording";
+import { appliedPenalty, missedTurn } from "../../game/repairReview";
 import { serverTime } from "../session";
 import { clock, number, short, money } from "../format";
 import { comparisonText } from "./Review";
@@ -631,11 +632,12 @@ export function Replay({
             ? turn.report.readings[frame.discovery.node].detail
             : frame.kind === "timeout"
               ? "Order test still failing."
-              : (turn.penalty
-                  ? s.mode === "practice"
+              : turn.penalty
+                ? (s.mode === "practice"
                     ? "−1 try · "
-                    : "+30s · "
-                  : "") + turn.report.summary}
+                    : "+" + appliedPenalty(turn) / 1000 + "s · ") +
+                  (missedTurn(s, frame.index) ?? turn.report.summary)
+                : turn.report.summary}
         </p>
       </div>
       <div className="utilities">

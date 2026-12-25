@@ -1,5 +1,6 @@
 import {
   ArrowRight,
+  ArrowUpRight,
   Bot,
   Check,
   Flag,
@@ -8,19 +9,62 @@ import {
   RotateCcw,
   X,
 } from "lucide-react";
-import { districts, briefs } from "../../game/catalog";
+import { districts, briefs, type Scenario } from "../../game/catalog";
 import { pathAfter, type PathStep, type Shift } from "../../game/engine";
+import { appliedPenalty, repairNotes } from "../../game/repairReview";
 import {
   challenge,
   headStart,
+  repairDecisions,
   type Race,
   type RivalMove,
 } from "../../game/recording";
 import { short } from "../format";
+import { lessonLink } from "../session";
 import { Modal } from "./Common";
 
-function Route({ title, steps }: { title: string; steps: PathStep[] }) {
+function MoveTitle({
+  label,
+  incident,
+  step,
+}: {
+  label: string;
+  incident: Scenario;
+  step?: number;
+}) {
+  if (!step) return <b>{label}</b>;
+  return (
+    <a
+      className="review-move"
+      href={lessonLink(incident, step)}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={label + ". View Echo’s decision " + step + " in a new tab"}
+      title={"Show decision " + step + " on the map in a new tab"}
+    >
+      <b>{label}</b> <ArrowUpRight aria-hidden="true" />
+    </a>
+  );
+}
+function Route({
+  title,
+  steps,
+  state,
+  lesson,
+}: {
+  title: string;
+  steps: PathStep[];
+  state: Shift;
+  lesson?: number;
+}) {
   const restored = steps.at(-1)?.passed;
+  const notes = repairNotes(
+    state.incident,
+    steps.map((t) => t.node),
+    state.rewind?.setup,
+  );
+  const decisions =
+    lesson !== undefined ? repairDecisions(state.incident, lesson) : [];
   return (
     <section className="route-steps">
       <h3>
@@ -39,13 +83,21 @@ function Route({ title, steps }: { title: string; steps: PathStep[] }) {
                 aria-hidden="true"
               />
               <div>
-                <b>{districts[t.node].action}</b>
+                <MoveTitle
+                  label={districts[t.node].action}
+                  incident={state.incident}
+                  step={
+                    decisions[i]?.node === t.node
+                      ? decisions[i].step
+                      : undefined
+                  }
+                />
                 <small>
                   {t.passed
                     ? "B-417 dispatched"
-                    : (t.progress ? "Progress" : "No change") +
-                      " · " +
-                      t.summary}
+                    : t.progress
+                      ? "Progress · " + t.summary
+                      : (notes[i] ?? t.summary)}
                 </small>
               </div>
             </li>
@@ -104,13 +156,17 @@ export function CompareRepairs({
       <div className="comparisons">
         <Route
           title={base.lesson !== undefined ? "Echo" : "Original"}
+          state={state}
+          lesson={base.lesson}
           steps={base.original}
         />
-        <Route title="This run" steps={pathAfter(state)} />
+        <Route title="This run" state={state} steps={pathAfter(state)} />
       </div>
       <p className="fine">
-        Only repairs after the chosen test are shown. Practice has no score. The
-        original replay is unchanged.
+        {base.lesson !== undefined
+          ? "Select an Echo repair to see that decision on the map."
+          : "Only repairs after the chosen test are shown."}{" "}
+        Practice has no score. The original replay is unchanged.
       </p>
       {previous && (
         <button className="secondary full" onClick={previous}>
@@ -134,7 +190,14 @@ function Run({
   moves,
   spent,
   solved,
-}: Pick<Race, "name" | "moves" | "spent" | "solved">) {
+  incident,
+}: Pick<Race, "name" | "moves" | "spent" | "solved"> & { incident: Scenario }) {
+  const repairs = moves.filter((m) => m.kind === "repair");
+  const notes = repairNotes(
+    incident,
+    repairs.map((m) => m.node),
+  );
+  const explanations = new Map(repairs.map((m, i) => [m, notes[i]]));
   return (
     <section className="route-steps">
       <h3>
@@ -148,17 +211,29 @@ function Run({
           <li key={i}>
             <time>+{short(move.at)}</time>
             <div>
-              <b>{action(move)}</b>
-              {move.penalty > 0 && <small className="down">+30s penalty</small>}
+              <MoveTitle
+                label={action(move)}
+                incident={incident}
+                step={name === "Echo" ? i + 1 : undefined}
+              />
+              {move.penalty > 0 && (
+                <small className="down">
+                  +
+                  {(name === "Echo" ? move.penalty : appliedPenalty(move)) /
+                    1000}
+                  s penalty
+                </small>
+              )}
+              {move.penalty > 0 && explanations.get(move) && (
+                <small>{explanations.get(move)}</small>
+              )}
               {move.radio && <small>“{move.radio}”</small>}
             </div>
           </li>
         ))}
         {!moves.length && <li>No actions recorded.</li>}
       </ol>
-      <p className="fine">
-        {repairCount(moves.filter((m) => m.kind === "repair").length)}
-      </p>
+      <p className="fine">{repairCount(repairs.length)}</p>
     </section>
   );
 }
@@ -193,19 +268,19 @@ export function CompareRace({
         </span>
       </div>
       <div className="comparisons">
-        <Run {...challenge(state)} name="Your crew" />
-        <Run {...race} />
+        <Run {...challenge(state)} name="Your crew" incident={state.incident} />
+        <Run {...race} incident={state.incident} />
       </div>
       {echo && (
         <p className="fine">
           Mastra recorded {race.source} on a DGX Spark. Echo's times include the
-          head start. Its messages came from that run.
+          head start. Select any Echo move to open that decision on the map.
         </p>
       )}
       {echo && (
         <a
           className="secondary full"
-          href={"#demo/" + state.incident}
+          href={lessonLink(state.incident)}
           target="_blank"
           rel="noopener noreferrer"
         >

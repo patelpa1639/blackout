@@ -421,8 +421,13 @@ export function openLesson(incident: Scenario = "replica", step?: number) {
   address("#demo/" + incident + (step === undefined ? "" : "?step=" + step));
   void loadHash();
 }
-export function lessonLink(incident: Scenario, step: number) {
-  return baseUrl() + "#demo/" + incident + "?step=" + step;
+export function lessonLink(incident: Scenario, step?: number) {
+  return (
+    baseUrl() +
+    "#demo/" +
+    incident +
+    (step === undefined ? "" : "?step=" + step)
+  );
 }
 // Use only the handle a viewer already has. Never add the separate rival
 // room, referral tags or a seat credential to a replay link.
