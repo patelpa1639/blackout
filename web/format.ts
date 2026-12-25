@@ -1,4 +1,4 @@
-import { incidentIds, type Incident } from "../game/catalog";
+import { incidentIds, isIncident, type Scenario } from "../game/catalog";
 export function clock(ms: number, countdown = false) {
   const seconds = Math.max(
     0,
@@ -19,5 +19,5 @@ const dollars = new Intl.NumberFormat("en-US", {
   maximumFractionDigits: 0,
 });
 export const money = (n: number) => dollars.format(n);
-export const number = (id: Incident) =>
-  String(incidentIds.indexOf(id) + 1).padStart(2, "0");
+export const number = (id: Scenario) =>
+  isIncident(id) ? String(incidentIds.indexOf(id) + 1).padStart(2, "0") : "??";

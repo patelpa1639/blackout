@@ -143,3 +143,78 @@ assert.deepEqual(await ready(source.id), original);
 console.log(
   "Replay · an independent practice room skipped one mistake and preserved the original.",
 );
+
+// A challenge link starts independent rooms. Concurrent wins update the same
+// board exactly once each. Replaying a ranked run cannot submit a second score.
+const board = await client.mutation(api.boards.create, { incident: "willow" });
+const runs = await Promise.all(
+  Array.from({ length: 4 }, async (_, i) => {
+    const key = crypto.randomUUID();
+    const { id } = await client.mutation(api.shifts.compete, {
+      id: board,
+      key,
+    });
+    if (i === 0)
+      await client.mutation(api.shifts.join, { id, key: crypto.randomUUID() });
+    let s = await ready(id);
+    assert.equal(s.mode, "timed");
+    assert.equal(s.incident, "willow");
+    const plan: District[] = [
+      "gateway",
+      "workers",
+      "payments",
+      "database",
+      "cache",
+    ];
+    if (i === 1) plan.unshift("cache");
+    for (const node of plan) {
+      const cmd = { id, key, node, revision: s.turns.length };
+      assert(await client.mutation(api.shifts.act, cmd));
+      s = await ready(id);
+      assert.equal(s.turns.at(-1)?.via, "http");
+    }
+    assert.equal(s.phase, "won");
+    assert.equal(
+      await client.mutation(api.shifts.act, {
+        id,
+        key,
+        node: "cache",
+        revision: s.turns.length,
+      }),
+      false,
+    );
+    return { state: s, id };
+  }),
+);
+const standings = await client.query(api.boards.watch, { id: board });
+assert(standings);
+assert.equal(standings.started, 4);
+assert.equal(standings.restored, 4);
+assert.equal(standings.best.length, 4);
+assert.deepEqual(standings.best.map((row) => row.team).sort(), [1, 2, 3, 4]);
+assert.equal(standings.best.at(-1)?.team, runs[1].state.contest!.team);
+assert.equal(
+  standings.best.find((row) => row.team === runs[0].state.contest!.team)?.size,
+  2,
+);
+const forkKey = crypto.randomUUID();
+const fork = await client.mutation(api.shifts.branch, {
+  id: runs[0].id,
+  index: 4,
+  key: forkKey,
+});
+assert.equal((await ready(fork.id)).contest, undefined);
+await client.mutation(api.shifts.act, {
+  id: fork.id,
+  node: "cache",
+  revision: 1,
+  key: forkKey,
+});
+assert.equal((await ready(fork.id)).phase, "won");
+assert.deepEqual(
+  await client.query(api.boards.watch, { id: board }),
+  standings,
+);
+console.log(
+  "Challenge · four separate crews, concurrent scores and no practice entries",
+);

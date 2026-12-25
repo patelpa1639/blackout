@@ -1,3 +1,4 @@
+import { isBlackout } from "../../game/blackouts";
 import { useEffect, useState } from "react";
 import {
   ArrowRight,
@@ -5,6 +6,7 @@ import {
   Activity,
   Check,
   TriangleAlert,
+  Trophy,
   Search,
   RotateCcw,
   Share2,
@@ -202,6 +204,7 @@ export function Inspector({
 }) {
   const r = latest(s)!;
   const current = s.turns.at(-1)!;
+  const mystery = isBlackout(s.incident);
   const cause = r.hops.at(-1)!.district;
   const hint = !s.rewind && s.incident === "checkout" && s.turns.length === 1;
   const reading = selected ? r.readings[selected] : null;
@@ -213,7 +216,8 @@ export function Inspector({
       <div className="brief">
         <div className="eyebrow">
           <span className="live-dot" />
-          Incident {number(s.incident)} <span className="dash" />{" "}
+          {mystery ? "Crew challenge" : "Incident " + number(s.incident)}{" "}
+          <span className="dash" />{" "}
           {s.phase === "checking"
             ? "Checking"
             : s.mode === "practice"
@@ -276,9 +280,14 @@ export function Inspector({
               : briefs[s.incident].goal +
                 " Select a landmark to see its report."}
           </p>
-          <button className="secondary full" onClick={() => onLook(cause)}>
+          <button
+            className="secondary full"
+            onClick={() => (mystery ? onProof() : onLook(cause))}
+          >
             <Search />
-            Inspect {districts[cause].name}
+            {mystery
+              ? "Follow order B-417"
+              : "Inspect " + districts[cause].name}
             <ArrowRight />
           </button>
         </section>
@@ -312,6 +321,7 @@ export function Outcome({
   proof,
   compare,
   previous,
+  onBoard,
   canShare,
 }: {
   state: Shift;
@@ -323,6 +333,7 @@ export function Outcome({
   proof: () => void;
   compare: () => void;
   previous?: () => void;
+  onBoard?: () => void;
   canShare: boolean;
 }) {
   const won = s.phase === "won",
@@ -346,7 +357,12 @@ export function Outcome({
     >
       <div className="eyebrow">
         {won ? <Check /> : <TriangleAlert />}
-        {briefs[s.incident].title} · {number(s.incident)}/06
+        {briefs[s.incident].title} ·{" "}
+        {s.contest
+          ? "Crew " + s.contest.team
+          : isBlackout(s.incident)
+            ? "Custom"
+            : number(s.incident) + "/06"}
       </div>
       <h1>
         {won ? "Power restored" : practice ? "No tries left" : "Time’s up"}
@@ -389,22 +405,29 @@ export function Outcome({
       )}
       <button
         className="primary full"
-        onClick={s.rewind ? compare : won ? next : retry}
+        onClick={s.rewind ? compare : onBoard ? retry : won ? next : retry}
       >
         {s.rewind
           ? "Compare repairs"
-          : won
-            ? s.incident === incidentIds.at(-1)
-              ? "Choose incident"
-              : "Next incident"
-            : "Try again"}
+          : onBoard
+            ? "Race again"
+            : won
+              ? isBlackout(s.incident) || s.incident === incidentIds.at(-1)
+                ? "Choose incident"
+                : "Next incident"
+              : "Try again"}
         <ArrowRight />
       </button>
       <div className="debrief-actions">
         <button className="secondary" onClick={replay}>
           <History /> Replay
         </button>
-        {canShare && won && !practice ? (
+        {onBoard ? (
+          <button className="secondary" onClick={onBoard}>
+            <Trophy />
+            Standings
+          </button>
+        ) : canShare && won && !practice ? (
           <button className="secondary" onClick={share}>
             <Share2 /> Challenge
           </button>
@@ -415,7 +438,12 @@ export function Outcome({
         )}
       </div>
       <div className="utilities">
-        {previous ? (
+        {onBoard ? (
+          <button onClick={share}>
+            <Share2 />
+            Share replay
+          </button>
+        ) : previous ? (
           <button onClick={previous}>
             <RotateCcw />
             Previous results
@@ -426,7 +454,7 @@ export function Outcome({
             {s.rewind ? "Start over" : won ? "Try again" : "Next incident"}
           </button>
         )}
-        {canShare && won && !practice ? (
+        {onBoard || (canShare && won && !practice) ? (
           <button onClick={proof}>
             <ShieldCheck />
             Proof

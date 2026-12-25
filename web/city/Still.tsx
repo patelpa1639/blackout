@@ -1,3 +1,4 @@
+import type { Signals } from "./signals";
 import type { Ref } from "react";
 import { districtIds } from "../../game/catalog";
 import type { Report } from "../../lab/check";
@@ -9,19 +10,22 @@ const sizes = "(max-width: 820px) 100vw, 70vw";
 
 export function Still({
   container,
+  signals,
   report,
 }: {
   container: Ref<HTMLDivElement>;
+  signals?: Signals;
   report?: Report;
 }) {
-  const shadows = report
+  const shadows = signals
     ? districtIds.flatMap((id, i) => {
-        const severity = report.readings[id].status;
+        const severity = signals[id];
         if (severity === "ok") return [];
         const [x, y] = roofs[i];
         // The roof of the Exchange is higher than its neighbors.
         const center = y + (id === "payments" ? 0.205 : 0.082);
-        const alpha = severity === "down" ? 1 : 0.53;
+        const alpha =
+          severity === "down" ? 1 : severity === "unknown" ? 0.78 : 0.53;
         return [
           "radial-gradient(ellipse 22% 33% at " +
             x * 100 +

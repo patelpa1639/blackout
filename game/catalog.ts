@@ -1,3 +1,4 @@
+import { blackouts, isBlackout, codename, type Blackout } from "./blackouts";
 // Public scenario briefs. The working configuration and probe implementations live in lab/.
 export const districtIds = [
   "gateway",
@@ -78,7 +79,7 @@ export const incidentIds = [
   "midnight",
 ] as const;
 export type Incident = (typeof incidentIds)[number];
-export const briefs = {
+const campaign = {
   checkout: {
     title: "Checkout crash",
     level: "Start here",
@@ -125,6 +126,33 @@ export const briefs = {
   Incident,
   { title: string; level: string; alert: string; goal: string; tip: string }
 >;
+export type Scenario = Incident | Blackout;
+type Brief = {
+  title: string;
+  level: string;
+  alert: string;
+  goal: string;
+  tip: string;
+};
+export const briefs: Record<Scenario, Brief> = {
+  ...campaign,
+  ...(Object.fromEntries(
+    blackouts.map((code) => [
+      code,
+      {
+        title: codename(code) + " outage",
+        level: "Custom",
+        alert:
+          "An order failed. Service reports are hidden until your crew inspects them.",
+        goal: "Find every fault and get a paid order to the docks.",
+        tip: "Follow the order trace. Inspect the districts and compare their readings before you act.",
+      },
+    ]),
+  ) as Record<Blackout, Brief>),
+};
+export function isScenario(value: unknown): value is Scenario {
+  return isIncident(value) || isBlackout(value);
+}
 export function isIncident(value: unknown): value is Incident {
   return typeof value === "string" && incidentIds.includes(value as Incident);
 }
@@ -136,3 +164,8 @@ export const limitMs = 300_000;
 export const penaltyMs = 30_000;
 export const lossPerMinute = 10_000;
 export const slotCount = callsigns.length;
+
+// At most nine ineffective repairs and five useful ones can precede a win.
+// A tenth ineffective repair ends a drill even if time is paused in practice.
+export const maxActions =
+  districtIds.length + Math.ceil(limitMs / penaltyMs) - 1;

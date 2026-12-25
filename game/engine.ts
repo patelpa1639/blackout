@@ -1,9 +1,10 @@
+import type { Contest } from "./blackouts";
 import {
   limitMs,
   lossPerMinute,
   penaltyMs,
   type District,
-  type Incident,
+  type Scenario,
 } from "./catalog";
 import { configuration, remaining, effectiveActions } from "../lab/store";
 import type { Report } from "../lab/check";
@@ -39,7 +40,8 @@ export type Rewind = {
 };
 export type Shift = {
   rewind?: Rewind;
-  incident: Incident;
+  contest?: Contest;
+  incident: Scenario;
   mode: Mode;
   phase: Phase;
   pending: Move | null;
@@ -50,7 +52,7 @@ export type Shift = {
 };
 export type Responder = { seat: number; focus: District | null; at: number };
 
-export function begin(incident: Incident, mode: Mode, now: number): Shift {
+export function begin(incident: Scenario, mode: Mode, now: number): Shift {
   return {
     incident,
     mode,

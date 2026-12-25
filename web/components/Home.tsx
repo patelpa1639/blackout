@@ -1,3 +1,4 @@
+import type { Blackout, Board } from "../../game/blackouts";
 import {
   ArrowRight,
   Play,
@@ -15,29 +16,49 @@ import { personalBest } from "../storage";
 import { short } from "../format";
 export function Home({
   challenge,
+  puzzle,
+  board,
+  onBoard,
   onChoose,
   onEcho,
   onStart,
   onExit,
 }: {
   challenge: Shift | null;
+  puzzle: Blackout | null;
+  board: Board | null;
+  onBoard: () => void;
   onChoose: () => void;
   onEcho: () => void;
   onStart: () => void;
   onExit: () => void;
 }) {
+  const leader = board?.best[0];
   const bests = incidentIds.filter((id) => personalBest(id));
   return (
     <main className="landing" aria-label="Blackout">
       <div className="intro">
         <div className="eyebrow">
           <i />
-          {challenge ? "Incoming challenge" : "Incident response game"}
+          {puzzle
+            ? "Crew challenge"
+            : challenge
+              ? "Incoming challenge"
+              : "Incident response game"}
         </div>
         <h1>
           <Wordmark large />
         </h1>
-        {challenge ? (
+        {puzzle ? (
+          <p>
+            Restore the <b>{briefs[puzzle].title}</b>.<br />
+            {leader
+              ? "Beat the leading time of " + short(leader.spent) + "."
+              : board
+                ? "Be the first crew to deliver."
+                : "Find the hidden faults."}
+          </p>
+        ) : challenge ? (
           <p>
             Beat <b>{short(challenge.spent)}</b> on{" "}
             {briefs[challenge.incident].title}.<br />
@@ -61,7 +82,7 @@ export function Home({
             <Users />
             {sharedAvailable ? "1–4 players" : "Solo"}
           </span>
-          {!challenge && (
+          {!challenge && !puzzle && (
             <>
               <i />
               <span>
@@ -72,10 +93,22 @@ export function Home({
         </div>
         <button className="primary launch-button" onClick={onStart}>
           <Play fill="currentColor" strokeWidth={0} />
-          {challenge ? "Accept challenge" : "Start incident"}
+          {puzzle
+            ? "Start challenge"
+            : challenge
+              ? "Accept challenge"
+              : "Start incident"}
           <ArrowRight />
         </button>
-        {challenge ? (
+        {puzzle ? (
+          <div className="launch-options">
+            <button onClick={onBoard}>
+              <Trophy />
+              {board ? "Standings" : "Share link"}
+            </button>
+            <button onClick={onExit}>Back to menu</button>
+          </div>
+        ) : challenge ? (
           <button className="soft" onClick={onExit}>
             Back to menu
           </button>
@@ -92,7 +125,7 @@ export function Home({
           </div>
         )}
       </div>
-      {bests.length > 0 && !challenge && (
+      {bests.length > 0 && !challenge && !puzzle && (
         <button className="record" onClick={onChoose}>
           <Trophy />
           {bests.length} of 6 restored

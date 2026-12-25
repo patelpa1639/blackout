@@ -1,4 +1,4 @@
-import type { District, Incident } from "../game/catalog";
+import type { District, Scenario } from "../game/catalog";
 import {
   configuration,
   purchase,
@@ -103,7 +103,7 @@ function readings(
   };
 }
 export async function check(
-  incident: Incident,
+  incident: Scenario,
   actions: readonly District[],
 ): Promise<Report> {
   const config = configuration(incident, actions);

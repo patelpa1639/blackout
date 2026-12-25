@@ -1,8 +1,21 @@
+import { blackouts } from "../game/blackouts";
 import { v } from "convex/values";
 import { districtIds, incidentIds } from "../game/catalog";
 
 export const node = v.union(...districtIds.map((n) => v.literal(n)));
-export const incident = v.union(...incidentIds.map((n) => v.literal(n)));
+export const custom = v.union(...blackouts.map((n) => v.literal(n)));
+export const incident = v.union(
+  ...[...incidentIds, ...blackouts].map((n) => v.literal(n)),
+);
+export const board = v.object({
+  incident: custom,
+  started: v.number(),
+  restored: v.number(),
+  expires: v.number(),
+  best: v.array(
+    v.object({ team: v.number(), size: v.number(), spent: v.number() }),
+  ),
+});
 export const mode = v.union(v.literal("timed"), v.literal("practice"));
 const reading = v.object({
   status: v.union(v.literal("down"), v.literal("warning"), v.literal("ok")),
@@ -54,6 +67,7 @@ export const via = v.union(
   v.literal("local"),
 );
 export const shift = v.object({
+  contest: v.optional(v.object({ id: v.id("boards"), team: v.number() })),
   rewind: v.optional(
     v.object({
       setup: v.array(node),

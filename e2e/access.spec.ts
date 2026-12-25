@@ -77,3 +77,25 @@ for (const viewport of [
     },
   );
 }
+
+test("outage designer, hidden services and live scoreboard", async ({
+  page,
+}) => {
+  await page.goto("./");
+  await page.getByRole("button", { name: "Break the city" }).click();
+  await page.locator("[data-switch=gateway]").click();
+  await audit(page, "Editor");
+  await page.getByRole("button", { name: "Create challenge" }).click();
+  await expect(page.locator(".standings")).toBeVisible();
+  await audit(page, "Empty scoreboard");
+  await page.getByRole("button", { name: "Close dialog" }).click();
+  await audit(page, "Challenge landing");
+  await page.getByRole("button", { name: "Start challenge" }).click();
+  await expect(page.locator(".pin.unknown")).toHaveCount(5);
+  await audit(page, "Hidden city");
+  await page.locator("[data-node=gateway]").click();
+  await page.locator(".repair").click();
+  await page.getByRole("button", { name: "Standings" }).click();
+  await expect(page.locator(".standings li")).toContainText("Crew 1");
+  await audit(page, "Final standings");
+});

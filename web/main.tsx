@@ -15,13 +15,20 @@ import {
   LoaderCircle,
   Maximize,
   Minimize,
+  ZapOff,
 } from "lucide-react";
 import "@fontsource/anton/latin-400.css";
 import "@fontsource/ibm-plex-mono/latin-400.css";
 import "./style.css";
+import "./board.css";
+import { Designer, Scoreboard, StandingsButton } from "./components/Board";
+import { useDesigner } from "./useDesigner";
+import { isBlackout, type Blackout, type BoardId } from "../game/blackouts";
+import { statusMap } from "./city/signals";
 import { City, type Display } from "./city/City";
 import {
   useSession,
+  createPuzzle,
   leave,
   start,
   send,
@@ -38,7 +45,8 @@ import {
   briefs,
   callsigns,
   type District,
-  type Incident,
+  type Scenario,
+  isIncident,
 } from "../game/catalog";
 import { finished, timeline, type Shift, type Mode } from "../game/engine";
 import { clock } from "./format";
@@ -80,6 +88,7 @@ type Dialog =
   | "share"
   | "proof"
   | "compare"
+  | "board"
   | "services"
   | "log"
   | "voice";
@@ -88,6 +97,9 @@ function RivalStatus({ state, race }: { state: Shift; race: Race }) {
 }
 function App() {
   const session = useSession();
+  const designer = useDesigner();
+  const draft = designer.draft;
+  const pendingShare = useRef(false);
   const {
     id,
     state: s,
@@ -99,6 +111,9 @@ function App() {
     error,
     race,
     challengeState,
+    puzzle,
+    board,
+    boardId,
   } = session;
   const [dialog, open] = useState<Dialog | null>(null);
   const [selected, select] = useState<District | null>(null);
@@ -107,7 +122,7 @@ function App() {
   const [audio, listen] = useState(false);
   const [message, notify] = useState("");
   const [intent, setIntent] = useState<{
-    id: Incident;
+    id: Scenario;
     mode: Mode;
     rival: "echo" | "friend" | null;
   }>({ id: "checkout", mode: "timed", rival: null });
@@ -123,7 +138,7 @@ function App() {
   const [full, setFull] = useState(!!document.fullscreenElement);
   const prev = useRef<Shift | null>(null);
   const busy = useRef(false);
-  const home = !s && !loading;
+  const home = !s && !loading && !draft;
   const ended = !!s && finished(s);
   const frames = s ? timeline(s) : [];
   const position = replay ?? frames.length - 1;
@@ -150,12 +165,25 @@ function App() {
           previousResults();
         }
       : undefined;
+  const mystery =
+    s &&
+    isBlackout(s.incident) &&
+    (!ended || (replay !== null && !report?.passed));
+  const signals = statusMap(
+    report,
+    draft,
+    mystery ? frames.slice(0, position + 1) : null,
+    focus,
+  );
+  const contest =
+    puzzle ?? (s && isBlackout(s.incident) && s.contest ? s.incident : null);
   const canAct = seat >= 0 && connected;
   const visible = !!s && !!report && !loading;
   const close = () => open(null);
   function clean() {
     window.scrollTo(0, 0);
     busy.current = false;
+    designer.reset();
     lock(false);
     setReplay(null);
     close();
@@ -164,18 +192,20 @@ function App() {
     prev.current = null;
   }
   function menu() {
+    pendingShare.current = false;
     clean();
     leave();
   }
   function play(
-    id: Incident,
+    id: Scenario,
     mode: Mode = "timed",
     rival: "echo" | "friend" | null = null,
     solo = false,
+    contestId?: BoardId,
   ) {
     clean();
     setIntent({ id, mode, rival });
-    void start(id, mode, rival, solo);
+    void start(id, mode, rival, solo, contestId);
   }
   async function fork(index: number) {
     if (busy.current) return;
@@ -193,8 +223,22 @@ function App() {
   function choose() {
     open("pick");
   }
+  function make(code: Blackout) {
+    clean();
+    setIntent({ id: code, mode: "timed", rival: null });
+    pendingShare.current = true;
+    void createPuzzle(code);
+  }
+  useEffect(() => {
+    if (pendingShare.current && !loading && puzzle && !error) {
+      pendingShare.current = false;
+      open("board");
+    }
+  }, [loading, puzzle, error]);
   function launch() {
-    if (challengeState) play(challengeState.incident, "timed", "friend");
+    if (puzzle)
+      play(puzzle, "timed", null, !sharedAvailable, boardId ?? undefined);
+    else if (challengeState) play(challengeState.incident, "timed", "friend");
     else play("checkout");
   }
   function retry() {
@@ -204,10 +248,15 @@ function App() {
       s.mode,
       race ? (race.name === "Echo" ? "echo" : "friend") : null,
       source === "solo",
+      s.contest?.id,
     );
   }
   function next() {
     if (!s) return;
+    if (!isIncident(s.incident)) {
+      choose();
+      return;
+    }
     const n = incidentIds.indexOf(s.incident) + 1;
     if (n === incidentIds.length) choose();
     else
@@ -301,7 +350,8 @@ function App() {
         return;
       }
       if (e.key === "Escape") {
-        if (replay !== null) setReplay(null);
+        if (draft || puzzle) menu();
+        else if (replay !== null) setReplay(null);
         else if (selected) select(null);
         else if (s) ended ? menu() : open("leave");
         return;
@@ -311,6 +361,8 @@ function App() {
         else if (selected) void act(selected);
         return;
       }
+      if (draft && /^[1-5]$/.test(e.key))
+        designer.change(districtIds[Number(e.key) - 1]);
       if (!s || ended) return;
       if (/^[1-5]$/.test(e.key)) {
         // Move keyboard focus with the selection. A following Enter should
@@ -323,27 +375,31 @@ function App() {
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   });
-  const phase = home
-    ? "home"
-    : ended
-      ? replay !== null
-        ? "review"
-        : s!.phase
-      : "play";
-  const joining = loading || (!home && !report);
+  const phase = draft
+    ? "design"
+    : home
+      ? "home"
+      : ended
+        ? replay !== null
+          ? "review"
+          : s!.phase
+        : "play";
+  const joining = loading || (!home && !draft && !report);
   const showCrew = visible && source === "room" && !ended;
   return (
     <div className={"app " + phase + (motion ? "" : " no-motion")}>
       <City
         home={home}
-        report={report}
+        report={draft ? designer.preview : report}
+        signals={signals}
+        designing={!!draft}
         selected={focus}
-        onSelect={inspect}
+        onSelect={draft ? designer.change : inspect}
         display={display}
         motion={motion}
         roster={ended ? [] : roster}
         seat={seat}
-        interactive={visible && !ended}
+        interactive={!!draft || (visible && !ended)}
       />
       <header className="header">
         {home ? (
@@ -355,7 +411,7 @@ function App() {
           <button
             className="back"
             aria-label="Blackout, back to menu"
-            onClick={() => (ended || loading ? menu() : open("leave"))}
+            onClick={() => (draft || ended || loading ? menu() : open("leave"))}
           >
             <ArrowLeft />
             <Wordmark />
@@ -371,6 +427,17 @@ function App() {
               onClick={() => open("invite")}
             >
               <Users /> <b>Invite</b> <span>{roster.length || 1}/4</span>
+            </button>
+          )}
+          {home && !puzzle && !challengeState && (
+            <button
+              className="guide-link maker-link"
+              aria-label="Break the city"
+              title="Break the city"
+              onClick={() => designer.show()}
+            >
+              <ZapOff />
+              <span>Break the city</span>
             </button>
           )}
           {home && (
@@ -424,6 +491,9 @@ function App() {
       {home && (
         <Home
           challenge={challengeState}
+          puzzle={puzzle}
+          board={board}
+          onBoard={() => open("board")}
           onChoose={choose}
           onEcho={() => open("echo")}
           onStart={launch}
@@ -446,6 +516,19 @@ function App() {
           Preparing the test order…
         </div>
       )}
+      {draft && (
+        <main className="operation">
+          <div className="rail">
+            <Designer
+              draft={draft}
+              preview={designer.preview}
+              toggle={designer.change}
+              set={designer.set}
+              finish={make}
+            />
+          </div>
+        </main>
+      )}
       {visible && (
         <main className="operation">
           <div className="rail">
@@ -466,13 +549,14 @@ function App() {
                   state={s}
                   race={race}
                   previous={previous}
+                  onBoard={s.contest ? () => open("board") : undefined}
                   compare={() => open("compare")}
                   proof={() => open("proof")}
                   replay={() => setReplay(0)}
                   canShare={!!id}
                   share={() =>
                     open(
-                      s.phase === "won" && s.mode === "timed"
+                      !s.contest && s.phase === "won" && s.mode === "timed"
                         ? "challenge"
                         : "share",
                     )
@@ -497,6 +581,13 @@ function App() {
               />
             )}
           </div>
+          {!ended && s.contest && (
+            <StandingsButton
+              board={board}
+              team={s.contest.team}
+              open={() => open("board")}
+            />
+          )}
           {!ended && race && (
             <RaceBar state={s} race={race} onLog={() => open("log")} />
           )}
@@ -551,7 +642,7 @@ function App() {
             onClick={() => {
               clearError();
               play(
-                intent.id,
+                puzzle ?? intent.id,
                 intent.mode,
                 intent.rival === "echo" ? "echo" : null,
                 true,
@@ -566,6 +657,17 @@ function App() {
         </Modal>
       ) : (
         <>
+          {dialog === "board" && contest && (
+            <Scoreboard
+              incident={contest}
+              board={board}
+              id={boardId ?? s?.contest?.id ?? null}
+              team={s?.contest?.team}
+              onStart={home ? launch : undefined}
+              onLog={s && !ended ? () => open("log") : undefined}
+              close={close}
+            />
+          )}
           {dialog === "help" && <Help close={close} />}
           {dialog === "settings" && (
             <Settings
@@ -647,15 +749,14 @@ function App() {
             >
               <div className="choices services">
                 {districtIds.map((node, i) => {
-                  const Icon = icons[node],
-                    reading = report.readings[node];
+                  const Icon = icons[node];
                   return (
                     <button
                       key={node}
                       className="mission-row"
                       onClick={() => inspect(node)}
                     >
-                      <Icon className={reading.status} />
+                      <Icon className={signals[node]} />
                       <span>
                         <b>{districts[node].name}</b>
                         <small>{districts[node].role}</small>

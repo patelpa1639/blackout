@@ -277,3 +277,74 @@ test("a lost graphics context keeps the same case, trace and actionable controls
   await expect(page.locator(".still path.ok")).toHaveCount(4);
   await expect(page.locator(".outage")).toHaveCount(0);
 });
+
+test("a custom blackout has live standings, shared discoveries and separate competitors", async ({
+  page,
+  browser,
+}) => {
+  await menu(page);
+  await player(page, "Break the city").click();
+  await expect(player(page, "Create challenge")).toBeDisabled();
+  await page.locator("[data-node=database]").click();
+  await expect(page.locator("[data-switch=cache]")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(page.locator(".preview-test")).toContainText("200 · /catalog");
+  await page.locator("[data-switch=payments]").click();
+  await expect(page.locator(".preview-test")).toContainText("3 faults");
+  await player(page, "Create challenge").click();
+  await expect(page).toHaveURL(/#board\//);
+  await expect(page.locator(".standings")).toContainText(
+    "No successful deliveries",
+  );
+  const link = page.url();
+  const playerOne = await browser.newPage({ reducedMotion: "reduce" });
+  const teammate = await browser.newPage({ reducedMotion: "reduce" });
+  try {
+    await playerOne.goto(link);
+    await player(playerOne, "Start challenge").click();
+    await expect(playerOne.locator(".pin.unknown")).toHaveCount(5);
+    await expect(page.locator(".board-stats")).toContainText("1 crew");
+    await teammate.goto(playerOne.url());
+    await inspect(teammate, "database");
+    await expect(playerOne.locator(".pin.unknown")).toHaveCount(4);
+    await expect(playerOne.locator("[data-node=database] small")).toContainText(
+      "Fox",
+    );
+    await fix(teammate, "database");
+    await fix(playerOne, "cache");
+    await fix(playerOne, "payments");
+    await expect(page.locator(".standings li")).toContainText("2 players");
+    await expect(page.locator(".board-stats")).toContainText("1 restored");
+    await player(playerOne, "Standings").click();
+    await expect(playerOne.locator(".standings .mine")).toContainText("Crew 1");
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Start challenge" })
+      .click();
+    await expect(page).not.toHaveURL(playerOne.url());
+    await expect(page.locator(".race-bar")).toContainText("Crew 2");
+    await expect(page.locator(".pin.unknown")).toHaveCount(5);
+    await fix(page, "cache");
+    await expect(page.locator(".penalized")).toContainText("30 seconds lost");
+    await fix(page, "database");
+    await fix(page, "cache");
+    await fix(page, "payments");
+    await expect(playerOne.locator(".standings li")).toHaveCount(2);
+    await expect(playerOne.locator(".standings li").last()).toContainText(
+      "Crew 2",
+    );
+    await player(page, "Replay").click();
+    await expect(page.locator(".pin.unknown")).toHaveCount(5);
+    await player(page, "Next event").click();
+    await expect(page.locator(".pin.unknown")).toHaveCount(4);
+    await player(page, "Practice from here").click();
+    await expect(page.locator(".stats")).toContainText("Rewind");
+    await expect(page.locator(".race-bar")).toHaveCount(0);
+    await expect(playerOne.locator(".board-stats")).toContainText("2 crews");
+  } finally {
+    await playerOne.close();
+    await teammate.close();
+  }
+});

@@ -1,4 +1,4 @@
-import { isDistrict, isIncident } from "../game/catalog";
+import { isDistrict, isScenario, maxActions } from "../game/catalog";
 import { check } from "./check";
 
 export async function serveTrial(request: Request): Promise<Response> {
@@ -8,8 +8,8 @@ export async function serveTrial(request: Request): Promise<Response> {
   if (
     request.method !== "GET" ||
     !url.pathname.startsWith("/trial/") ||
-    !isIncident(name) ||
-    fixes.length > 13 ||
+    !isScenario(name) ||
+    fixes.length > maxActions ||
     !fixes.every(isDistrict)
   ) {
     return new Response("Unknown drill or action", { status: 400 });

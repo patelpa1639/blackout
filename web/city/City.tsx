@@ -1,3 +1,4 @@
+import type { Signals } from "./signals";
 import { useLayoutEffect, useRef, useState } from "react";
 import {
   Focus,
@@ -7,6 +8,7 @@ import {
   Minus,
   Plus,
   TriangleAlert,
+  CircleHelp,
 } from "lucide-react";
 import {
   districtIds,
@@ -25,6 +27,8 @@ import { icons } from "../icons";
 export type Display = "auto" | "high" | "low" | "flat";
 type Props = {
   home: boolean;
+  signals: Signals;
+  designing: boolean;
   report?: Report;
   selected: District | null;
   onSelect: (node: District) => void;
@@ -40,12 +44,18 @@ type Control = {
   center: () => void;
   refresh: () => void;
 };
-const allLit = [1, 1, 1, 1, 1];
-const statuses = { ok: "Online", warning: "Degraded", down: "Offline" };
+const statuses = {
+  unknown: "Unchecked",
+  ok: "Online",
+  warning: "Degraded",
+  down: "Offline",
+};
 
 export function City(props: Props) {
   const {
     home,
+    signals,
+    designing,
     report,
     selected,
     onSelect,
@@ -68,10 +78,8 @@ export function City(props: Props) {
   const [ready, setReady] = useState(false);
   const [fallback, setFallback] = useState(false);
   const [dragged, setDragged] = useState(false);
-  const showMap = home || !!report;
-  const code = districtIds
-    .map((id) => report?.readings[id].status ?? "ok")
-    .join(",");
+  const showMap = home || !!report || designing;
+  const code = districtIds.map((id) => signals[id]).join(",");
   useLayoutEffect(() => {
     const mount = root.current!,
       frame = canvas.current!,
@@ -215,12 +223,15 @@ export function City(props: Props) {
         for (const key of Object.keys(target) as (keyof View)[]) {
           view[key] = ease(view[key], target[key], anchor ? 23 : 6.6, dt);
         }
-      const levels = report
-        ? districtIds.map(
-            (id) =>
-              ({ down: 0, warning: 0.38, ok: 1 })[report.readings[id].status],
-          )
-        : allLit;
+      const levels = districtIds.map(
+        (id) =>
+          ({
+            unknown: 0.19,
+            down: 0,
+            warning: 0.38,
+            ok: 1,
+          })[current.current.signals[id]],
+      );
       const power = levels.join(",");
       if (power !== powerCode || !motion) {
         renderer.setPower(levels, !motion || intro);
@@ -364,7 +375,11 @@ export function City(props: Props) {
       className={"city" + (ready ? " ready" : "") + (fallback ? " flat" : "")}
       data-engine={ready ? "webgl" : fallback ? "flat" : "loading"}
     >
-      <Still container={flat} report={fallback && !home ? report : undefined} />
+      <Still
+        signals={fallback && !home ? signals : undefined}
+        container={flat}
+        report={fallback && !home ? report : undefined}
+      />
       <canvas ref={canvas} aria-hidden="true" />
       <div className="grade" />
       <div ref={bounds} className="bounds" aria-hidden="true" />
@@ -372,7 +387,7 @@ export function City(props: Props) {
         <>
           <svg className="tethers" aria-hidden="true">
             {districtIds.map((node, i) => (
-              <g key={node} className={report?.readings[node].status}>
+              <g key={node} className={signals[node]}>
                 <line
                   ref={(el) => {
                     lines.current[i] = el;
@@ -389,7 +404,7 @@ export function City(props: Props) {
           </svg>
           <div className="markers" role="group" aria-label="City services">
             {districtIds.map((node, i) => {
-              const status = report?.readings[node].status ?? "ok";
+              const status = signals[node];
               const Icon = icons[node];
               const crew = roster.filter(
                 (person) => person.seat !== seat && person.focus === node,
@@ -406,14 +421,18 @@ export function City(props: Props) {
                     statuses[status],
                   ].join(", ")}
                   disabled={!interactive}
-                  aria-pressed={selected === node}
+                  aria-pressed={
+                    designing ? status === "down" : selected === node
+                  }
                   onClick={() => onSelect(node)}
                   className={"pin " + status}
                   data-node={node}
                 >
                   <Icon size={14} />
                   <span>{districts[node].name}</span>
-                  {status === "ok" ? (
+                  {status === "unknown" ? (
+                    <CircleHelp />
+                  ) : status === "ok" ? (
                     <i />
                   ) : (
                     <TriangleAlert size={13} strokeWidth={2.5} />

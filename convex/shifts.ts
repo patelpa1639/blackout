@@ -1,3 +1,4 @@
+import { score } from "./boards";
 import { v, ConvexError } from "convex/values";
 import { RateLimiter, MINUTE } from "@convex-dev/rate-limiter";
 import { components, internal } from "./_generated/api";
@@ -98,6 +99,27 @@ export const create = mutation({
   returns: newRoom,
   handler: (ctx, args) =>
     openRoom(ctx, begin(args.incident, args.mode, Date.now()), args.key),
+});
+export const compete = mutation({
+  args: { id: v.id("boards"), key: v.string() },
+  returns: newRoom,
+  handler: async (ctx, { id, key }) => {
+    validateKey(key);
+    const contest = await ctx.db.get("boards", id);
+    const now = Date.now();
+    if (!contest || contest.expires <= now)
+      throw new ConvexError("This challenge has expired.");
+    const team = contest.started + 1;
+    await ctx.db.patch("boards", id, { started: team });
+    return openRoom(
+      ctx,
+      {
+        ...begin(contest.incident, "timed", now),
+        contest: { id, team },
+      },
+      key,
+    );
+  },
 });
 export const branch = mutation({
   args: { ...identity, index: v.number() },
@@ -204,6 +226,10 @@ export const record = internalMutation({
     const state = settle(s, args.revision, args.report, args.via, Date.now());
     if (s === state) return;
     await save(ctx, args.id, s, state);
+    if (state.phase === "won" && state.mode === "timed" && state.contest) {
+      const size = (await members(ctx, args.id)).length;
+      await score(ctx, state.contest, size, state.spent);
+    }
     if (state.phase === "live" && state.mode === "timed") {
       await ctx.scheduler.runAfter(
         limitMs - state.spent,

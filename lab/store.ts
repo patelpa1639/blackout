@@ -1,4 +1,5 @@
-import type { District, Incident } from "../game/catalog";
+import { isBlackout, failures } from "../game/blackouts";
+import type { District, Scenario } from "../game/catalog";
 
 // No real orders, accounts, or credentials. Every trial uses a new, isolated
 // fixture. Business logic is shared by HTTP, offline practice and Daytona.
@@ -14,7 +15,7 @@ export type Configuration = {
   cachedCount: number;
   held: number;
 };
-export function setup(incident: Incident): Configuration {
+export function setup(incident: Scenario): Configuration {
   const stable: Configuration = {
     route: "main",
     mainOpen: true,
@@ -24,6 +25,17 @@ export function setup(incident: Incident): Configuration {
     cachedCount: warehouseCount,
     held: 0,
   };
+  if (isBlackout(incident)) {
+    const f = failures(incident);
+    return {
+      ...stable,
+      mainOpen: !f.gateway,
+      release: f.payments ? "2.8" : "2.7",
+      replicaCount: f.database ? 0 : warehouseCount,
+      cachedCount: f.cache ? 0 : warehouseCount,
+      held: f.workers ? poolSize : 0,
+    };
+  }
   switch (incident) {
     case "checkout":
       return { ...stable, release: "2.8" };
@@ -60,7 +72,7 @@ export function repair(c: Configuration, district: District): Configuration {
   }
 }
 export function configuration(
-  incident: Incident,
+  incident: Scenario,
   actions: readonly District[],
 ) {
   return actions.reduce(repair, setup(incident));
@@ -71,7 +83,7 @@ export function configuration(
 // In particular, refreshing an empty cache *before* switching the database
 // must not turn into a successful refresh when the history is shortened.
 export function effectiveActions(
-  incident: Incident,
+  incident: Scenario,
   history: readonly District[],
 ) {
   let state = setup(incident);

@@ -1,8 +1,9 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
-import { shift, responder } from "./shapes";
+import { shift, responder, board } from "./shapes";
 export default defineSchema({
   shifts: defineTable({ state: shift }),
+  boards: defineTable(board),
   members: defineTable({
     shift: v.id("shifts"),
     key: v.string(),

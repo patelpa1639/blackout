@@ -5,8 +5,9 @@ import { api } from "../convex/_generated/api";
 import type { Id } from "../convex/_generated/dataModel";
 import {
   type District,
-  type Incident,
+  type Scenario,
   isIncident,
+  isScenario,
   limitMs,
 } from "../game/catalog";
 import {
@@ -23,6 +24,12 @@ import {
   type Responder,
   type Mode,
 } from "../game/engine";
+import {
+  isBlackout,
+  type Blackout,
+  type Board,
+  type BoardId,
+} from "../game/blackouts";
 import { challenge, echo, type Race } from "../game/recording";
 import { read, write, recordBest, sessionKey } from "./storage";
 
@@ -42,6 +49,9 @@ type Snapshot = {
   previous: string | null;
   challengeId: RoomId | null;
   challengeState: Shift | null;
+  puzzle: Blackout | null;
+  boardId: BoardId | null;
+  board: Board | null;
 };
 const endpoint = import.meta.env.VITE_CONVEX_URL as string | undefined;
 const onLoopback = (host: string) =>
@@ -74,6 +84,9 @@ const empty: Snapshot = {
   previous: null,
   challengeId: null,
   challengeState: null,
+  puzzle: null,
+  boardId: null,
+  board: null,
 };
 const listeners = new Set<() => void>();
 let view = empty,
@@ -140,9 +153,71 @@ export function leave() {
 export function clearError() {
   emit({ error: "" });
 }
+function watchBoard(id: BoardId, e: number, landing = false) {
+  if (e !== epoch) return;
+  emit({ boardId: id });
+  const fail = () => {
+    if (e !== epoch) return;
+    if (landing)
+      setError(
+        new ConvexError("This challenge is unavailable or has expired."),
+      );
+    else emit({ board: null });
+  };
+  const timer = window.setTimeout(() => {
+    if (landing && e === epoch && view.loading) fail();
+  }, 8000);
+  stops.push(
+    () => clearTimeout(timer),
+    client().onUpdate(
+      api.boards.watch,
+      { id },
+      (board) => {
+        if (e !== epoch) return;
+        clearTimeout(timer);
+        if (!board) {
+          fail();
+          return;
+        }
+        emit({
+          board,
+          ...(landing
+            ? { loading: false, puzzle: board.incident, error: "" }
+            : {}),
+        });
+      },
+      fail,
+    ),
+  );
+}
+export function puzzleLink(incident: Blackout, boardId?: BoardId | null) {
+  return baseUrl() + (boardId ? "#board/" + boardId : "#puzzle/" + incident);
+}
+export async function createPuzzle(incident: Blackout, local = false) {
+  if (view.loading) return;
+  const e = reset();
+  emit({ loading: true, puzzle: incident });
+  if (local || !sharedAvailable) {
+    address("#puzzle/" + incident);
+    emit({ loading: false });
+    return;
+  }
+  try {
+    const id = await timeout(
+      client().mutation(api.boards.create, { incident }),
+    );
+    if (e !== epoch) return;
+    address("#board/" + id);
+    watchBoard(id, e, true);
+  } catch (error) {
+    if (e === epoch) setError(error);
+  }
+}
 function onState(state: Shift) {
+  if (state.contest && view.source === "room" && !view.boardId)
+    watchBoard(state.contest.id, epoch);
   if (view.seat >= 0) recordBest(state);
-  emit({ state, loading: false });
+  emit({ state, loading: false, error: "" });
 }
 function follow(
   id: RoomId,
@@ -268,10 +343,11 @@ export function previousResults() {
 }
 
 export async function start(
-  incident: Incident,
+  incident: Scenario,
   mode: Mode,
   rival: "echo" | "friend" | null = null,
   solo = false,
+  boardId?: BoardId,
 ) {
   if (view.loading) return;
   const challengeId =
@@ -279,7 +355,7 @@ export async function start(
   const race =
     mode === "practice"
       ? null
-      : rival === "echo"
+      : rival === "echo" && isIncident(incident)
         ? echo(incident)
         : rival === "friend"
           ? view.challengeState
@@ -295,11 +371,16 @@ export async function start(
     }
     const requestTime = Date.now();
     const result = await timeout(
-      client().mutation(api.shifts.create, {
-        incident,
-        mode,
-        key: sessionKey(),
-      }),
+      boardId && mode === "timed" && isBlackout(incident)
+        ? client().mutation(api.shifts.compete, {
+            id: boardId,
+            key: sessionKey(),
+          })
+        : client().mutation(api.shifts.create, {
+            incident,
+            mode,
+            key: sessionKey(),
+          }),
     );
     if (e !== epoch) return;
     address(
@@ -331,18 +412,27 @@ async function loadHash() {
       const state = JSON.parse(read("solo", true) ?? "null") as Shift | null;
       if (
         !state ||
-        !isIncident(state.incident) ||
+        !isScenario(state.incident) ||
         !Array.isArray(state.turns)
       ) {
         leave();
         return;
       }
-      if (params.has("echo")) emit({ race: echo(state.incident) });
+      if (params.has("echo") && isIncident(state.incident))
+        emit({ race: echo(state.incident) });
       startSolo(state, e);
+      return;
+    }
+    if (kind === "puzzle" && isBlackout(id)) {
+      emit({ loading: false, puzzle: id });
       return;
     }
     if (!validId(id ?? "") || !sharedAvailable) {
       setError(null);
+      return;
+    }
+    if (kind === "board") {
+      watchBoard(id as BoardId, e, true);
       return;
     }
     const room = id as RoomId;
@@ -377,8 +467,10 @@ async function loadHash() {
       const state = await timeout(
         client().query(api.shifts.watch, { id: room }),
       );
-      if (e !== epoch || !state || state.mode !== "timed") return;
-      if (params.has("echo")) emit({ race: echo(state.incident) });
+      if (e !== epoch || !state || state.mode !== "timed" || state.contest)
+        return;
+      if (params.has("echo") && isIncident(state.incident))
+        emit({ race: echo(state.incident) });
       else if (validId(other)) {
         const target = await timeout(
           client().query(api.shifts.watch, { id: other }),
