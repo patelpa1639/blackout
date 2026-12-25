@@ -1,0 +1,893 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none';base-uri 'none';form-action 'none';style-src 'unsafe-inline';font-src data:;img-src data:;script-src 'sha256-SCRIPT_HASH'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Blackout | 64 browser seats</title>
+    <style>
+      /* FONTS */
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        color-scheme: dark;
+        --ink: #fff8e9;
+        --muted: #b1c1d7;
+        --warm: #ffbf56;
+        --mint: #65ecda;
+        --coral: #ff958d;
+        --line: #324256;
+        --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+        background: #070f1b;
+        color: var(--ink);
+        font:
+          16px Inter,
+          system-ui,
+          sans-serif;
+      }
+      body {
+        margin: 0;
+        background: radial-gradient(
+          ellipse at 20% 10%,
+          #12253b 0,
+          transparent 60%
+        );
+        min-height: 100vh;
+      }
+      h1,
+      h2,
+      h3,
+      p,
+      figure {
+        margin: 0;
+      }
+      button {
+        color: inherit;
+        font: inherit;
+        background: none;
+        border: 1px solid transparent;
+        cursor: pointer;
+        transition:
+          background 0.14s,
+          border-color 0.14s;
+        border-radius: 8px;
+        padding: 0;
+        min-height: 36px;
+      }
+      button:hover {
+        background: #20314a;
+        border-color: #526478;
+      }
+      button:focus-visible,
+      summary:focus-visible {
+        outline: 3px solid var(--warm);
+        outline-offset: 3px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      header,
+      .bar,
+      .rim,
+      .actions,
+      .side-title {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      header {
+        height: 67px;
+        background: #07111ecc;
+        border-bottom: 1px solid #203043;
+        padding-inline: max(4vw, (100vw - 1190px)/2);
+      }
+      .brand {
+        font:
+          400 26px/1 Anton,
+          sans-serif;
+        letter-spacing: 0.02em;
+        transform: skew(-6deg);
+      }
+      .brand b {
+        color: var(--warm);
+        font-weight: 400;
+      }
+      header .tag {
+        border-left: 1px solid var(--line);
+        padding-left: 16px;
+      }
+      header button {
+        margin-left: auto;
+        background: #152538;
+        border-color: #3b4e67;
+        padding: 0 17px;
+        font:
+          620 14px Inter,
+          system-ui;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      svg {
+        width: 18px;
+        height: 18px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex: none;
+      }
+      header svg {
+        color: var(--warm);
+      }
+      .tag {
+        font: 500 12px/1.35 var(--mono);
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--muted);
+      }
+      main {
+        display: grid;
+        grid-template-columns: minmax(0, 1.6fr) minmax(315px, 1fr);
+        gap: clamp(34px, 5vw, 76px);
+        width: min(92%, 1190px);
+        margin: auto;
+        padding-block: clamp(22px, 4.3vh, 55px) 24px;
+      }
+      .over {
+        color: var(--warm);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .over::before {
+        content: "";
+        width: 28px;
+        height: 2px;
+        background: currentColor;
+      }
+      h1 {
+        font:
+          400 clamp(52px, 5.6vw, 88px)/1.15 Anton,
+          sans-serif;
+        letter-spacing: -0.012em;
+        margin: 14px 0;
+        text-transform: uppercase;
+      }
+      h1 b {
+        font-weight: 400;
+        color: var(--mint);
+      }
+      .scenario {
+        font-size: clamp(15px, 1.24vw, 18px);
+        line-height: 1.53;
+        color: #d4deee;
+        max-width: 59ch;
+      }
+      .scenario strong {
+        color: var(--ink);
+      }
+      .bar {
+        font-size: 13px;
+        margin: 24px 0 11px;
+        gap: 7px;
+        flex-wrap: wrap;
+      }
+      .bar button,
+      .actions button {
+        border-color: var(--line);
+        padding: 0 14px;
+        color: #dae6f7;
+        font-weight: 560;
+      }
+      .bar button b {
+        font-family: var(--mono);
+        margin-left: 6px;
+        color: inherit;
+      }
+      button[aria-pressed="true"] {
+        background: #26384f;
+        border-color: #93a5c0;
+        color: white;
+      }
+      .bar [data-filter="ba"] {
+        color: var(--mint);
+      }
+      .bar [data-filter="ab"] {
+        color: var(--coral);
+      }
+      .seats {
+        display: grid;
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+        gap: 6px;
+        grid-auto-rows: clamp(37px, 5.25vh, 56px);
+      }
+      .seats button {
+        background: #132134;
+        border-color: #293a50;
+        color: #c2cfe1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: clamp(4px, 0.6vw, 11px);
+        font-weight: 630;
+        font-size: 14px;
+      }
+      .seats .ba {
+        color: var(--mint);
+        background: #0b3338;
+        border-color: #1c605e;
+      }
+      .seats .ab {
+        color: var(--coral);
+        background: #361f2d;
+        border-color: #683944;
+      }
+      .seats button > small {
+        font: 500 11px var(--mono);
+        opacity: 0.88;
+      }
+      .seats button > span {
+        letter-spacing: 0.015em;
+        white-space: nowrap;
+      }
+      .seats button:hover {
+        border-color: currentColor;
+      }
+      .seats button[aria-pressed="true"] {
+        background: var(--warm);
+        border-color: #ffdb95;
+        color: #091524;
+        box-shadow:
+          0 0 0 2px #080e1a,
+          0 0 0 3px var(--warm);
+      }
+      .note {
+        margin-top: 13px;
+        font-size: 13px;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+      .panel {
+        align-self: start;
+        background: #0e1b2d;
+        border: 1px solid #31435c;
+        border-radius: 18px;
+        padding: 17px 20px;
+        box-shadow: 0 18px 80px #02091370;
+      }
+      .side-title {
+        justify-content: space-between;
+      }
+      .side-title h2 {
+        font:
+          700 20px/1.25 Inter,
+          system-ui;
+      }
+      #engine {
+        font: 12px var(--mono);
+        color: var(--muted);
+        margin-top: 5px;
+      }
+      .rim {
+        gap: 6px;
+      }
+      .rim button {
+        display: grid;
+        place-items: center;
+        border-color: #42566f;
+        width: 36px;
+      }
+      .actions {
+        gap: 3px;
+        margin: 17px 0 13px;
+        padding: 3px;
+        background: #08121e;
+        border-radius: 9px;
+      }
+      .actions button {
+        flex: 1;
+        font-size: 13px;
+        white-space: nowrap;
+        padding-inline: 3px;
+        min-height: 33px;
+        border-color: transparent;
+        color: #c3d1e5;
+      }
+      .actions button[aria-pressed="true"] {
+        color: #fff5df;
+        background: #2a3d56;
+        border-color: #3a526c;
+      }
+      figure {
+        position: relative;
+      }
+      #large {
+        display: block;
+        background: #07101d;
+        width: 100%;
+        border: 1px solid #263950;
+        padding: 0;
+        position: relative;
+        overflow: hidden;
+        height: clamp(350px, 58vh, 670px);
+        cursor: zoom-in;
+      }
+      #photo {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+      #large svg {
+        position: absolute;
+        top: 9px;
+        right: 9px;
+        box-sizing: content-box;
+        padding: 6px;
+        border-radius: 8px;
+        background: #0c1b2eeb;
+        border: 1px solid #55718f;
+      }
+      #large:hover {
+        border-color: var(--warm);
+      }
+      figcaption {
+        font:
+          520 14px/1.4 Inter,
+          system-ui;
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        margin-top: 12px;
+        color: #dee8f6;
+      }
+      figcaption b {
+        font-family: var(--mono);
+        color: var(--warm);
+      }
+      dialog {
+        max-height: 92dvh;
+        max-width: 94vw;
+        color: inherit;
+        background: #101e31;
+        border: 1px solid #4b607c;
+        border-radius: 15px;
+        padding: 22px;
+      }
+      dialog::backdrop {
+        background: #010714df;
+      }
+      dialog .side-title {
+        margin-bottom: 15px;
+        gap: 24px;
+      }
+      dialog button {
+        padding: 0 14px;
+        border: 1px solid #526379;
+        font-size: 14px;
+      }
+      #info {
+        width: 550px;
+        line-height: 1.5;
+      }
+      #info h3 {
+        margin-top: 1em;
+        font-size: 16px;
+      }
+      #info p {
+        font-size: 14px;
+        color: #d4deed;
+        margin-top: 6px;
+      }
+      #info summary {
+        cursor: pointer;
+        margin-top: 16px;
+        font-size: 13px;
+        color: #c8d7ea;
+      }
+      #info pre {
+        background: #071120;
+        padding: 12px;
+        border-radius: 6px;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font: 13px/1.55 var(--mono);
+      }
+      #zoom {
+        padding: 13px;
+      }
+      #zoom img {
+        display: block;
+        max-width: min(83vw, 1080px);
+        max-height: 75dvh;
+        margin: auto;
+      }
+      #zoom h2 {
+        font:
+          600 15px/1.4 Inter,
+          system-ui;
+      }
+      @media (min-width: 961px) and (max-height: 805px) {
+        header {
+          height: 53px;
+        }
+        main {
+          padding-block: 18px 12px;
+        }
+        h1 {
+          font-size: 59px;
+          margin: 9px 0;
+        }
+        .scenario {
+          font-size: 15px;
+        }
+        .bar {
+          margin-top: 17px;
+        }
+        .panel {
+          padding: 13px 16px;
+        }
+        .seats {
+          gap: 5px;
+          grid-auto-rows: clamp(35px, 5.7vh, 46px);
+        }
+        .panel .actions {
+          margin-block: 10px;
+        }
+        #large {
+          height: clamp(330px, 61vh, 510px);
+        }
+      }
+      @media (max-width: 1130px) {
+        main {
+          gap: 25px;
+        }
+        .seats button {
+          flex-direction: column;
+          gap: 1px;
+          font-size: 13px;
+        }
+        .seats {
+          gap: 5px;
+          grid-auto-rows: clamp(41px, 5.8vh, 54px);
+        }
+        .bar button {
+          padding-inline: 10px;
+        }
+        .panel {
+          padding: 14px;
+        }
+      }
+      @media (max-width: 960px) {
+        header {
+          height: 55px;
+        }
+        header .tag {
+          font-size: 10px;
+        }
+        main {
+          grid-template-columns: minmax(0, 1fr) minmax(290px, 0.85fr);
+          gap: 19px;
+          padding-top: 21px;
+        }
+        h1 {
+          font-size: 48px;
+        }
+        .seats {
+          grid-template-columns: repeat(6, minmax(0, 1fr));
+        }
+        .seats button {
+          font-size: 12px;
+        }
+        .bar {
+          margin-top: 15px;
+          gap: 5px;
+        }
+        .bar button {
+          font-size: 12px;
+          padding-inline: 8px;
+        }
+        .bar button b {
+          margin-left: 3px;
+        }
+        .tag {
+          font-size: 11px;
+        }
+        .panel {
+          position: sticky;
+          top: 12px;
+        }
+        .panel .actions button {
+          font-size: 12px;
+        }
+      }
+      @media (max-width: 745px) {
+        header button {
+          font-size: 12px;
+          padding-inline: 10px;
+          gap: 5px;
+        }
+        header .tag {
+          display: none;
+        }
+        main {
+          display: flex;
+          flex-direction: column;
+          width: min(92%, 570px);
+          padding-block: 18px 12px;
+        }
+        h1 {
+          font-size: clamp(40px, 11vw, 55px);
+          margin: 9px 0;
+        }
+        .scenario {
+          font-size: 14px;
+        }
+        .bar {
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+        }
+        .bar button {
+          padding: 5px;
+          white-space: nowrap;
+        }
+        .seats {
+          grid-template-columns: repeat(8, minmax(0, 1fr));
+          gap: 5px;
+        }
+        .seats button {
+          font-size: 11px;
+        }
+        .panel {
+          position: static;
+          align-self: stretch;
+          scroll-margin-top: 10px;
+        }
+        #large {
+          height: min(61dvh, 600px);
+        }
+        #return {
+          display: block;
+          min-height: 42px;
+          margin: 14px auto 0;
+          color: var(--mint);
+          font-size: 14px;
+          padding-inline: 12px;
+        }
+      }
+      @media (max-width: 390px) {
+        .seats {
+          grid-template-columns: repeat(6, minmax(0, 1fr));
+        }
+        .bar button {
+          font-size: 11px;
+          padding-inline: 2px;
+        }
+        header .brand {
+          font-size: 23px;
+        }
+        .panel {
+          padding: 12px;
+        }
+      }
+      @media (min-width: 746px) {
+        #return {
+          display: none;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">BLACK<b>O</b>UT</div>
+      <span class="tag">Port Meridian · Test B-417</span>
+      <button id="method">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 11v6m0-10v.1" /></svg
+        >How we tested
+      </button>
+    </header>
+    <main>
+      <section aria-label="Scripted browser votes">
+        <div class="tag over">Checkout · 64 scripted voters</div>
+        <h1><b id="switched"></b> switched.</h1>
+        <p class="scenario">
+          A payment froze. The ledger showed the customer had already paid.
+          <strong id="gain"></strong> switched to finding the receipt.
+          <strong id="loss"></strong> switched to charging again.
+        </p>
+        <div
+          id="filters"
+          class="bar"
+          role="group"
+          aria-label="Filter voters"
+        ></div>
+        <div
+          class="seats"
+          id="grid"
+          role="group"
+          aria-label="Choose a browser"
+        ></div>
+        <p class="note">
+          Pick a seat to see its screens. A finds the receipt. B charges again.
+        </p>
+      </section>
+      <section class="panel" id="panel" aria-label="Seat viewer">
+        <div class="side-title">
+          <div aria-live="polite" aria-atomic="true">
+            <h2 id="seat" tabindex="-1"></h2>
+            <p id="engine"></p>
+          </div>
+          <div class="rim">
+            <button id="prev" aria-label="Previous seat">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M15 5 8 12l7 7" />
+              </svg>
+            </button>
+            <button id="next" aria-label="Next seat">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m9 5 7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div
+          class="actions"
+          id="steps"
+          role="group"
+          aria-label="Inspect a moment"
+        >
+          <button data-step="first">First vote</button>
+          <button data-step="final">Final vote</button>
+          <button data-step="reveal">Receipts</button>
+        </div>
+        <figure>
+          <button id="large" aria-label="Enlarge screen">
+            <img id="photo" alt="" /><svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path d="M14 4h6v6m0 4v6h-6M10 20H4v-6m0-4V4h6" />
+            </svg>
+          </button>
+          <figcaption aria-live="polite">
+            <b id="choice"></b><span id="caption"></span>
+          </figcaption>
+        </figure>
+        <button id="return">Back to seats</button>
+      </section>
+    </main>
+    <dialog id="zoom" aria-labelledby="big-title">
+      <div class="side-title">
+        <h2 id="big-title"></h2>
+        <button>Close</button>
+      </div>
+      <img alt="" id="enlarged" />
+    </dialog>
+    <dialog id="info" aria-labelledby="about">
+      <div class="side-title">
+        <h2 id="about">How we tested</h2>
+        <button>Close</button>
+      </div>
+      <p id="when"></p>
+      <h3>One room, 66 browser tabs</h3>
+      <p>
+        One tab hosted. A script opened 64 voters through the same invitation.
+        The next visitor could watch without a vote. Each tab used a separate
+        browser context. All ran on one machine with still graphics.
+      </p>
+      <h3>What the screens show</h3>
+      <p>
+        These are captures of the paid checkout. The test made choices by touch
+        or keyboard. It checked the first and final vote counts, each personal
+        score and the shared Sentry event. No people or real payments took part.
+      </p>
+      <p id="checks"></p>
+      <h3>Repeat the test from source</h3>
+      <p>
+        Install dependencies and the Playwright browsers. Start the local
+        backend. Run these commands in a second terminal.
+      </p>
+      <pre>
+npm run stage
+npm run test:classroom -- --report</pre>
+      <p>
+        The full test opens 66 browser tabs. Run
+        <code>npm run test:classroom</code>
+        to try eight voters.
+      </p>
+      <details>
+        <summary>Font licenses</summary>
+        <pre id="notices"></pre>
+      </details>
+    </dialog>
+    <noscript>Open the report in a browser with JavaScript enabled.</noscript>
+    <script id="capture" type="application/json">
+      RUN_DATA
+    </script>
+    <script>
+      const el = (id) => document.getElementById(id);
+      const run = JSON.parse(el("capture").textContent),
+        rows = run.screens;
+      el("capture").remove();
+      const label = (n) => String(n + 1).padStart(2, "0");
+      const letter = (n) => (n ? "B" : "A");
+      const kind = (s) =>
+        s.initial === s.chosen ? "stay" : s.initial ? "ba" : "ab";
+      const count = (k) => rows.filter((s) => kind(s) === k).length;
+      const all = Array.from(rows.keys());
+      const compact = matchMedia("(max-width:745px)");
+      let current = rows.findIndex((s) => kind(s) === "ba"),
+        active = "all",
+        phase = "reveal",
+        matches = all;
+      const filterButtons = [],
+        seats = [];
+      const summaries = ["Find the receipt", "Charge again"];
+      el("switched").textContent = count("ab") + count("ba");
+      el("gain").textContent = count("ba");
+      el("loss").textContent = count("ab");
+      el("when").textContent =
+        "Recorded " +
+        new Date(run.started).toISOString().slice(0, 10) +
+        " at " +
+        new Date(run.started).toISOString().slice(11, 16) +
+        " UTC.";
+      el("checks").textContent =
+        "Across two orders, " +
+        run.ballots +
+        " ballots were accepted. The test checked " +
+        run.restored +
+        " returns after a reload or lost connection. Every tab confirmed closure.";
+      el("notices").textContent = run.notices;
+      function describe(s) {
+        if (phase === "first")
+          return "First pick. " + summaries[s.initial] + ".";
+        if (phase === "final")
+          return (
+            (s.chosen === s.initial ? "Kept" : "Switched to") +
+            " " +
+            letter(s.chosen) +
+            ". " +
+            summaries[s.chosen] +
+            "."
+          );
+        return s.chosen
+          ? "B charged twice. Total $25.98."
+          : "A found the receipt. Total $12.99.";
+      }
+      function mark(button, pressed) {
+        button.setAttribute("aria-pressed", String(pressed));
+      }
+      function draw() {
+        const s = rows[current],
+          trail = letter(s.initial) + " → " + letter(s.chosen);
+        el("seat").textContent = "Seat " + label(current);
+        el("engine").textContent =
+          s.engine + " · " + s.width + " × " + s.height;
+        const src = "data:image/jpeg;base64," + s[phase];
+        el("photo").src = src;
+        const copy = "Seat " + label(current) + ". " + describe(s);
+        el("photo").alt = copy;
+        el("choice").textContent = trail;
+        el("caption").textContent = describe(s);
+        for (const b of filterButtons) mark(b, b.dataset.filter === active);
+        for (const b of el("steps").children) mark(b, b.dataset.step === phase);
+        seats.forEach((b, i) => {
+          mark(b, i === current);
+          b.hidden = active !== "all" && kind(rows[i]) !== active;
+          b.tabIndex = i === current ? 0 : -1;
+        });
+      }
+      function move(step, focus = false) {
+        const next = matches.indexOf(current) + step;
+        current =
+          matches[((next % matches.length) + matches.length) % matches.length];
+        draw();
+        if (focus) seats[current].focus();
+      }
+      for (const [key, title] of [
+        ["all", "All"],
+        ["ba", "B → A"],
+        ["ab", "A → B"],
+        ["stay", "Stayed"],
+      ]) {
+        const b = document.createElement("button");
+        b.dataset.filter = key;
+        b.append(title);
+        const amount = document.createElement("b");
+        amount.textContent = key === "all" ? rows.length : count(key);
+        b.append(" ", amount);
+        b.onclick = () => {
+          active = key;
+          matches = all.filter(
+            (i) => key === "all" || kind(rows[i]) === active,
+          );
+          if (!matches.includes(current)) current = matches[0];
+          draw();
+        };
+        el("filters").append(b);
+        filterButtons.push(b);
+      }
+      rows.forEach((s, i) => {
+        const b = document.createElement("button");
+        b.className = kind(s);
+        const text =
+          "Seat " +
+          label(i) +
+          ". " +
+          s.engine +
+          ". First " +
+          letter(s.initial) +
+          ". Final " +
+          letter(s.chosen) +
+          ".";
+        b.setAttribute("aria-description", text);
+        b.title = text;
+        const number = document.createElement("small"),
+          path = document.createElement("span");
+        number.textContent = label(i);
+        path.textContent = letter(s.initial) + "→" + letter(s.chosen);
+        b.append(number, path);
+        b.onclick = () => {
+          current = i;
+          draw();
+          if (compact.matches) {
+            el("seat").focus({ preventScroll: true });
+            el("panel").scrollIntoView({ block: "start" });
+          }
+        };
+        b.onkeydown = (e) => {
+          const cols = getComputedStyle(el("grid")).gridTemplateColumns.split(
+            " ",
+          ).length;
+          const by = {
+            ArrowRight: 1,
+            ArrowLeft: -1,
+            ArrowDown: cols,
+            ArrowUp: -cols,
+            Home: -matches.indexOf(current),
+            End: matches.length - 1 - matches.indexOf(current),
+          }[e.key];
+          if (by !== undefined) {
+            e.preventDefault();
+            move(by, true);
+          }
+        };
+        seats.push(b);
+        el("grid").append(b);
+      });
+      for (const b of el("steps").children)
+        b.onclick = () => {
+          phase = b.dataset.step;
+          draw();
+        };
+      el("prev").onclick = () => move(-1);
+      el("next").onclick = () => move(1);
+      el("return").onclick = () => seats[current].focus();
+      for (const dialog of document.querySelectorAll("dialog")) {
+        dialog.querySelector("button").onclick = () => dialog.close();
+      }
+      el("large").onclick = () => {
+        el("enlarged").src = el("photo").src;
+        el("enlarged").alt = el("photo").alt;
+        el("big-title").textContent = el("photo").alt;
+        el("zoom").showModal();
+      };
+      el("method").onclick = () => el("info").showModal();
+      draw();
+    </script>
+  </body>
+</html>
