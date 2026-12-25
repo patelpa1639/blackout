@@ -178,3 +178,51 @@ test("private picks and the next test stay reachable on a small or rotated scree
   }
   await check(page, ".ledger-row,.score-actions button", false, list);
 });
+
+test("a short voting screen still shows its countdown and every decision", async ({
+  page: host,
+  context,
+}) => {
+  test.setTimeout(70000);
+  const voter = await context.newPage();
+  const small = [
+    ...sizes,
+    [428, 510],
+    [480, 620],
+    [702, 575],
+    [801, 510],
+    [1024, 768],
+    [1366, 820],
+  ];
+  await host.goto("./#host");
+  await host.getByRole("button", { name: "60 sec" }).click();
+  await host.getByRole("button", { name: "Create vote room" }).click();
+  const link = await host.locator(".voting-invite a").getAttribute("href");
+  await voter.goto(link!);
+  await expect(host.locator(".lobby-start .primary")).toBeEnabled();
+  await check(host, ".lobby-start button,.voting-invite a", false, small);
+  await host.locator(".lobby-start .primary").press("Enter");
+  for (const i of [0, 1, 2]) {
+    await expect(voter.locator(".call-stage")).toHaveAttribute(
+      "data-stop",
+      String(i),
+    );
+    await expect(voter.locator("button.call-choice")).toHaveCount(2);
+    await voter.keyboard.press("b");
+    await expect(voter.locator(".call-choice.voted")).toBeVisible();
+    await host.locator(".vote-status .primary").press("Enter");
+    await expect(voter.locator(".call-clue")).toBeVisible();
+    await check(host, ".vote-status .primary,.vote-meter", false, small);
+    await check(voter, "button.call-choice,.vote-meter", false, small);
+    await voter.keyboard.press("a");
+    await expect(voter.locator(".call-choice.voted")).toBeVisible();
+    await host.locator(".vote-status .primary").press("Enter");
+    await check(host, ".room-next,.inspect-tests", false, small);
+    await check(voter, ".upcoming,.inspect-tests", false, small);
+    await host.locator(".room-next").press("Enter");
+  }
+  await check(host, ".score-actions button,.ledger-row", false, small);
+  await host.getByRole("button", { name: "Close this room" }).click();
+  await host.getByRole("button", { name: "Close and clear votes" }).click();
+  await expect(voter.locator(".call-headline")).toHaveText("Room closed.");
+});

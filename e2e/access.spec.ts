@@ -319,3 +319,71 @@ test("Make the call supports keyboard play through the order and its two receipt
   await page.keyboard.press("Escape");
   await expect(page.locator(".ledger-row").first()).toBeFocused();
 });
+
+test("host and voter can run the room without a pointer or announcement of other picks", async ({
+  page: host,
+  context,
+}) => {
+  test.setTimeout(110000);
+  const voter = await context.newPage();
+  await voter.setViewportSize({ width: 390, height: 844 });
+  const press = (p: Page, name: string) =>
+    p.getByRole("button", { name, exact: true }).press("Enter");
+  await host.goto("./#host");
+  await expect(host.locator(".vote-pace")).toBeVisible();
+  await audit(host, "Vote pace");
+  await press(host, "60 sec");
+  await press(host, "Create vote room");
+  await expect(host.locator(".vote-code")).toBeVisible();
+  await audit(host, "Projector lobby");
+  await host.locator("button.vote-room-code").press("Enter");
+  await expect(host.getByRole("dialog")).toBeVisible();
+  await audit(host, "Share room");
+  await host.keyboard.press("Escape");
+  await expect(host.locator("button.vote-room-code")).toBeFocused();
+  await voter.goto("./#join");
+  await expect(voter.getByRole("textbox")).toBeVisible();
+  await audit(voter, "Code form");
+  await voter
+    .getByRole("textbox")
+    .fill((await host.locator(".vote-code").textContent())!);
+  await voter.getByRole("textbox").press("Enter");
+  await expect(voter.locator(".vote-wait")).toBeVisible();
+  await audit(voter, "Waiting voter");
+  await expect(host.locator(".lobby-start .primary")).toBeEnabled();
+  await press(host, "Start voting");
+  for (const stop of [0, 1, 2]) {
+    await expect(voter.locator(".call-stage")).toHaveAttribute(
+      "data-phase",
+      "first",
+    );
+    await expect(voter.locator(".call-headline")).toBeFocused();
+    if (!stop) await audit(host, "First vote");
+    await voter.keyboard.press("a");
+    await expect(voter.locator(".call-choice.voted")).toBeVisible();
+    if (!stop) await audit(voter, "Locked first vote");
+    await press(host, "Show clue");
+    await expect(voter.locator(".call-clue")).toBeVisible();
+    if (!stop) await audit(voter, "Clue and new vote");
+    await voter.keyboard.press("b");
+    await expect(voter.locator(".call-choice.voted")).toBeVisible();
+    await press(host, "Test both fixes");
+    await expect(host.locator(".vote-bars")).toBeVisible();
+    if (!stop) {
+      await audit(host, "Vote split");
+      await audit(voter, "Private result");
+    }
+    await host.locator(".room-next").press("Enter");
+  }
+  await expect(host.locator(".group-log")).toBeVisible();
+  await audit(host, "Group score");
+  await host.locator(".ledger-row").first().press("Enter");
+  await expect(host.getByRole("dialog")).toBeVisible();
+  await audit(host, "Review paired votes");
+  await host.keyboard.press("Escape");
+  await press(host, "Close this room");
+  await audit(host, "Close confirmation");
+  await press(host, "Close and clear votes");
+  await expect(voter.locator(".call-headline")).toHaveText("Room closed.");
+  await audit(voter, "Ended room");
+});

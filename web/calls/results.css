@@ -49,6 +49,7 @@
   grid-column: 1;
   grid-row: 2;
   align-self: start;
+  pointer-events: auto;
 }
 .outcome-tickets,
 .order-ledger {
@@ -193,10 +194,9 @@
 }
 .calls-line {
   display: grid;
-  grid-template-columns: 22px minmax(60px, 1fr) 33px 19px 33px minmax(
-      70px,
-      1fr
-    ) 22px;
+  grid-template-columns:
+    22px minmax(60px, 1fr) 33px 19px 33px minmax(70px, 1fr)
+    22px;
   gap: 13px;
   align-items: center;
   color: #f6f9fa;
@@ -611,10 +611,9 @@
     height: 14px;
   }
   .calls-line {
-    grid-template-columns: 20px minmax(53px, 1fr) 27px 14px 27px minmax(
-        65px,
-        1fr
-      ) 18px;
+    grid-template-columns:
+      20px minmax(53px, 1fr) 27px 14px 27px minmax(65px, 1fr)
+      18px;
   }
   .calls-line b {
     font-size: 14px;

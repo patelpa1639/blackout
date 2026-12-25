@@ -25,7 +25,8 @@ import { incidentIds, briefs, type Incident } from "../../game/catalog";
 import { type Responder } from "../../game/engine";
 import { echo, headStart } from "../../game/recording";
 import type { Display } from "../city/City";
-import { sharedAvailable, localServer, openFeed } from "../session";
+import { sharedAvailable, localServer, openFeed, openVote } from "../session";
+import { audienceLimit } from "../../game/audience";
 import { asset, portable } from "../assets";
 import { personalBest } from "../storage";
 import { number, short } from "../format";
@@ -124,9 +125,20 @@ export function Help({
     <Modal title="Bring back the lights" kicker="How to play" onClose={close}>
       <div className="guide">
         <div>
+          <Bot />
+          <section>
+            <h3>Make the call</h3>
+            <p>
+              Choose a fix, read one new clue and vote again. Only your final
+              call scores. Compare both outcomes with Echo, a recorded AI
+              opponent.
+            </p>
+          </section>
+        </div>
+        <div>
           <MousePointer2 />
           <section>
-            <h3>Inspect a district</h3>
+            <h3>Start a timed incident</h3>
             <p>
               Each landmark runs one service. Red means a customer got stuck
               there. Amber means trouble nearby.
@@ -207,6 +219,16 @@ export function Picker({
       onClose={close}
       wide
     >
+      {together && sharedAvailable && connected && (
+        <section className="vote-shortcut" aria-label="Make the call together">
+          <div>
+            <b>Make the call</b>
+            <span>Up to {audienceLimit} voters</span>
+          </div>
+          <button onClick={() => openVote("host")}>Host a vote</button>
+          <button onClick={() => openVote("vote")}>Join a vote</button>
+        </section>
+      )}
       <div className="switches" role="group" aria-label="Game mode">
         {(["timed", "practice", "echo"] as const).map((m, i) => {
           const Icon = [Timer, RotateCcw, Bot][i];

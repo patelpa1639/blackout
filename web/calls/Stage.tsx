@@ -127,6 +127,7 @@ export function Stage({
   phase,
   children,
   live = false,
+  presenter = false,
   tools,
   feedback,
   onNext,
@@ -138,6 +139,7 @@ export function Stage({
   phase: Phase | "lobby" | "testing";
   children: ReactNode;
   live?: boolean;
+  presenter?: boolean;
   tools?: ReactNode;
   feedback?: ReactNode;
   onNext?: () => void;
@@ -221,7 +223,8 @@ export function Stage({
       className={
         "call-stage " +
         (motion ? "" : "no-motion ") +
-        (live ? "call-live" : "call-solo")
+        (live ? "call-live" : "call-solo") +
+        (presenter ? " projector" : "")
       }
       data-phase={phase}
       data-stop={turn}
@@ -238,7 +241,9 @@ export function Stage({
         const prev = lastTap.current;
         const { clientX: x, clientY: y, timeStamp: at } = e;
         if (
-          target.matches(".call-choice") &&
+          target.matches(
+            ".call-choice,.lobby-start .primary,.vote-status .primary,.room-next",
+          ) &&
           prev &&
           at - prev.at < 320 &&
           Math.hypot(x - prev.x, y - prev.y) < 34

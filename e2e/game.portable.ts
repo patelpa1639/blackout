@@ -257,6 +257,9 @@ test("Make the call and the opposite shipment work entirely in the offline file"
 }) => {
   const observed = await disconnected(page);
   await press(page, "Make the call");
+  await expect(page.getByRole("button", { name: "Host a vote" })).toHaveCount(
+    0,
+  );
   const first: string[] = [];
   for (const pass of [0, 1]) {
     for (const i of [0, 1, 2]) {

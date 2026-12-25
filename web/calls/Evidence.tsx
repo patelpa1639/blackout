@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Bot, Check, ChevronDown, TriangleAlert } from "lucide-react";
 import { calls, choices, letter, ticket, type Choice } from "../../game/calls";
 import { callRecording, echoCalls } from "../../game/echoCalls";
@@ -26,10 +26,12 @@ export function InspectCall({
   row,
   close,
   live = false,
+  summary,
 }: {
   row: Decision;
   close: () => void;
   live?: boolean;
+  summary?: ReactNode;
 }) {
   const { test, first, final } = row;
   const { results, turn, success, opening, clue, instrument } = test;
@@ -49,6 +51,7 @@ export function InspectCall({
         {live ? "Convex ran" : "Your browser ran"} the fixes on separate copies
         of the same order. These requests stay inside the test store.
       </p>
+      {summary}
       <div className="test-switches" role="group" aria-label="Test evidence">
         {choices.map((n) => (
           <button

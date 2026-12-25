@@ -27,6 +27,7 @@ import "./crew.css";
 import { CrewRoom } from "./components/Crew";
 import { GuidedDrill } from "./components/Lesson";
 import { Solo } from "./calls/SoloCall";
+import { VoteRoom } from "./calls/VoteRoom";
 import { RaceWall } from "./components/RaceWall";
 import { CrewGrid } from "./components/CrewGrid";
 import { Signals } from "./components/Signals";
@@ -174,7 +175,8 @@ function App() {
     !draft &&
     !session.lesson &&
     !session.wall &&
-    !session.call;
+    !session.call &&
+    !session.vote;
   const waiting = s?.phase === "waiting";
   const ended = !!s && finished(s);
   // Custom cases use Echo as a reference. Keep its decisions hidden until
@@ -398,6 +400,7 @@ function App() {
       if (
         session.lesson ||
         session.call ||
+        session.vote ||
         session.wall ||
         e.altKey ||
         e.metaKey ||
@@ -483,21 +486,25 @@ function App() {
       </main>
     );
   }
+  const callControls = {
+    display,
+    motion,
+    audio,
+    toggleSound,
+    full,
+    fullscreen,
+    shortcuts,
+    exit: menu,
+  };
+  if (session.vote) {
+    return <VoteRoom route={session.vote} controls={callControls} />;
+  }
   if (session.call) {
     return (
       <Solo
         key={session.call.visit}
         seed={session.call.seed}
-        controls={{
-          display,
-          motion,
-          audio,
-          toggleSound,
-          full,
-          fullscreen,
-          shortcuts,
-          exit: menu,
-        }}
+        controls={callControls}
         play={() => play("midnight")}
       />
     );

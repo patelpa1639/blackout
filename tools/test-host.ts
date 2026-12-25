@@ -298,10 +298,60 @@ async function rehearsal() {
     await expect(host.locator(".win")).toBeVisible();
     await expect(board.locator(".race-wins li")).toHaveCount(2);
     await expect(author.locator(".standings")).toContainText("2 players");
+    // Rehearse the same pair of phones in an anonymous audience. The
+    // visible QR must open the vote even when the projector is a phone.
+    await board.goto(site + "/?from=private#host");
+    await press(board, "60 sec");
+    await press(board, "Create vote room");
+    const qr = board.getByRole("img", { name: "Join vote QR code" });
+    const vote = await scan(qr);
+    const code = (await board.locator(".vote-code").textContent())!;
+    assert.equal(vote, site + "/#vote/" + code);
+    for (const [width, height] of [
+      [1024, 768],
+      [390, 844],
+      [320, 568],
+      [568, 320],
+      [1366, 768],
+    ]) {
+      await board.setViewportSize({ width, height });
+      await board.evaluate(() => window.scrollTo(0, 0));
+      assert.equal(await scan(qr), vote);
+    }
+    await Promise.all([host.goto(vote), peer.goto(vote)]);
+    await expect(board.locator(".lobby-start")).toContainText(
+      "2 voters joined",
+    );
+    await press(board, "Start voting");
+    for (const [phone, pick] of [
+      [host, 0],
+      [peer, 1],
+    ] as const)
+      await phone.locator("button.call-choice").nth(pick).click();
+    await expect(board.locator(".vote-meter")).toContainText("2 / 2 voted");
+    await board.locator("button.vote-room-code").click();
+    assert.equal(await scan(qr), vote);
+    await press(board, "Close dialog");
+    await press(board, "Show clue");
+    for (const phone of [host, peer]) {
+      await expect(phone.locator(".call-clue")).toBeVisible();
+      await phone.keyboard.press("b");
+    }
+    await expect(board.locator(".vote-meter")).toContainText("2 / 2 voted");
+    // Use the keyboard for the second host action. This automated pair of
+    // ballots can arrive faster than the touch double-tap guard.
+    await board.getByRole("button", { name: "Test both fixes" }).press("Enter");
+    await expect(board.locator(".vote-bar").last()).toHaveAttribute(
+      "aria-label",
+      /A received 0. B received 2/,
+    );
+    await press(board, "Blackout, back to menu");
+    await press(board, "Close and clear votes");
+    await expect(peer.locator(".call-headline")).toHaveText("Room closed.");
     assert.ok(connections >= 5);
     assert.deepEqual(errors, []);
     console.log(
-      "Rehearsal passed. The creator, players, audience and projector used local Convex for a challenge, a guided handoff and a two-crew group race.",
+      "Rehearsal passed. The creator, players, audience and projector used local Convex for a challenge, a guided handoff, a two-crew group race and a shared vote.",
     );
   } finally {
     await browser.close();

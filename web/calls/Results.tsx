@@ -124,6 +124,7 @@ export function Reveal({
   actions,
   room,
   nextLabel,
+  roomTitle,
 }: {
   row: Decision;
   next?: () => void;
@@ -131,6 +132,7 @@ export function Reveal({
   actions?: ReactNode;
   room?: ReactNode;
   nextLabel?: string;
+  roomTitle?: string;
 }) {
   const [inspect, setInspect] = useState(false);
   const { test, first, final } = row;
@@ -147,7 +149,7 @@ export function Reveal({
           data-call-title
           tabIndex={-1}
         >
-          {headline(row)}
+          {roomTitle ?? headline(row)}
         </h1>
         <p className="reveal-fact">{clue.detail}</p>
       </div>
@@ -155,7 +157,9 @@ export function Reveal({
       <div className="call-comparison">
         {room}
         <div className="duel">
-          <CallsLine first={first} final={final} success={success} />
+          {!roomTitle && (
+            <CallsLine first={first} final={final} success={success} />
+          )}
           <CallsLine
             first={initial.answer.pick}
             final={last.answer.pick}

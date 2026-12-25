@@ -6,10 +6,18 @@ import {
   FlipHorizontal,
   LoaderCircle,
   RotateCcw,
+  Radio,
 } from "lucide-react";
 import { mirror } from "../../game/calls";
 import { cue } from "../audio";
-import { callLink, localServer, openCall } from "../session";
+import {
+  callLink,
+  localServer,
+  openCall,
+  openVote,
+  sharedAvailable,
+} from "../session";
+import { useOnline } from "../connectivity";
 import { portable } from "../assets";
 import { CopyButton, Modal } from "../components/Common";
 import { Question, Stage, type Controls } from "./Stage";
@@ -66,6 +74,7 @@ export function Solo({
   play: () => void;
 }) {
   const game = useSoloCall(seed);
+  const online = useOnline();
   const { phase, turn } = game.progress;
   const { ballot, clue, history, pending, decide, proceed, error } = game;
   const row = history[turn];
@@ -86,6 +95,20 @@ export function Solo({
       controls={controls}
       turn={turn}
       phase={phase}
+      tools={
+        online &&
+        sharedAvailable && (
+          <button
+            className="vote-room-code host-link"
+            title="Host a vote"
+            aria-label="Host a vote"
+            onClick={() => openVote("host")}
+          >
+            <Radio />
+            <span>Host a vote</span>
+          </button>
+        )
+      }
       onPick={
         !pending && (phase === "first" || phase === "final")
           ? decide

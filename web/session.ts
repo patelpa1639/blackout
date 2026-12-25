@@ -42,6 +42,7 @@ import { guideCheckpoint, loadLesson, type Lesson } from "../game/lesson";
 import type { LiveBoard } from "../game/wall";
 import { callHash, parseShipment } from "../game/shipment";
 import { callCount } from "../game/calls";
+import { readVoteRoute, voteHash, type VoteRoute } from "./calls/routing";
 import { read, write, recordBest, sessionKey } from "./storage";
 import {
   loadSolo,
@@ -63,6 +64,7 @@ type Snapshot = {
   review: { id: RoomId | FeedId; position: number } | null;
   lesson: Lesson | null;
   call: { seed: number; visit: number } | null;
+  vote: VoteRoute | null;
   state: Shift | null;
   loading: boolean;
   pendingPage: "demo" | "wall" | null;
@@ -96,12 +98,14 @@ function client() {
     unsavedChangesWarning: false,
   }));
 }
+export { client as liveClient };
 const empty: Snapshot = {
   id: null,
   watchId: null,
   review: null,
   lesson: null,
   call: null,
+  vote: null,
   state: null,
   loading: false,
   pendingPage: null,
@@ -438,6 +442,16 @@ export function openCall(
 export function callLink(seed: number) {
   return baseUrl() + callHash(seed);
 }
+export function openVote(screen: VoteRoute["screen"], code?: string) {
+  if (view.loading) return;
+  // A screen may be projected. Leave the incoming page's query behind,
+  // including when a viewer converts a pasted host URL to a voting link.
+  address(baseUrl() + voteHash(screen, code));
+  void loadHash();
+}
+export function voteLink(code: string) {
+  return baseUrl() + voteHash("vote", code);
+}
 export function lessonLink(incident: Scenario, step?: number) {
   return (
     baseUrl() +
@@ -610,6 +624,11 @@ async function loadHash() {
     return;
   }
   const [kind, id] = route.split("/");
+  const vote = readVoteRoute(route);
+  if (vote) {
+    emit({ vote });
+    return;
+  }
   const seed = parseShipment(route);
   if (seed !== null) {
     emit({ call: { seed, visit: e } });

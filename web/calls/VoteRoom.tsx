@@ -1,0 +1,426 @@
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  ArrowRight,
+  Check,
+  Clock3,
+  Copy,
+  LoaderCircle,
+  Radio,
+  RotateCcw,
+  Users,
+  WifiOff,
+} from "lucide-react";
+import { calls, nextTurn } from "../../game/calls";
+import { isOpen, isWorking, type AudienceView } from "../../game/audience";
+import { openVote, openCall, sharedAvailable } from "../session";
+import { cue } from "../audio";
+import { Modal } from "../components/Common";
+import { useVoteRoom } from "./useVoteRoom";
+import type { VoteRoute } from "./routing";
+import { Question, Stage, type Controls, type Decision } from "./Stage";
+import { Reveal, Score } from "./Results";
+import { GroupScore, roomHeadline, VoteBars } from "./VoteReport";
+import { Setup, WaitingPage, Unavailable, Lobby, InviteModal } from "./Lobby";
+import "./vote.css";
+
+type Room = ReturnType<typeof useVoteRoom>;
+function Countdown({ until, offset }: { until: number; offset: number }) {
+  const left = () =>
+    Math.max(0, Math.ceil((until - Date.now() - offset) / 1000));
+  const [remaining, show] = useState(left);
+  useEffect(() => {
+    const refresh = () => show(left());
+    refresh();
+    const timer = window.setInterval(refresh, 250);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [until, offset]);
+  return (
+    <span role="timer" className={"room-time" + (remaining <= 5 ? " low" : "")}>
+      <Clock3 />
+      {remaining}s
+    </span>
+  );
+}
+function WaitingVote({ game, board }: { game: Room; board: AudienceView }) {
+  const { controls, identity, vote, count } = game;
+  const { phase, deadline, stalled } = board;
+  const chosen = vote && isOpen(phase) ? vote[phase] : null;
+  const reading = phase === "reading";
+  const working = isWorking(phase);
+  const open = phase === "first";
+  const sending = controls.busy && chosen === null && !controls.host;
+  const label = stalled ? "Retry test" : open ? "Show clue" : "Test both fixes";
+  const message = stalled
+    ? "The test paused."
+    : working
+      ? reading
+        ? "Reading evidence…"
+        : "Testing both fixes…"
+      : !controls.ready
+        ? "Reconnecting…"
+        : controls.readonly
+          ? "Watching the vote"
+          : sending
+            ? "Saving…"
+            : chosen !== null
+              ? "Vote locked"
+              : open
+                ? "Vote privately"
+                : "Only this vote scores";
+  return (
+    <div className="vote-status">
+      <div className="vote-meter">
+        {!controls.host && (
+          <b role="status">
+            {chosen !== null && !working && <Check />}
+            {message}
+          </b>
+        )}
+        <span>
+          <Users />
+          {count ? count.voted + " / " + count.joined : "…"} voted
+        </span>
+        {deadline && identity && (
+          <Countdown key={deadline} until={deadline} offset={identity.offset} />
+        )}
+      </div>
+      {controls.host && (
+        <button
+          className="primary"
+          disabled={!controls.ready || controls.busy || (working && !stalled)}
+          onClick={() => void controls.advance()}
+        >
+          {working && !stalled ? (
+            <>
+              <LoaderCircle className="spin" />
+              {message}
+            </>
+          ) : (
+            <>
+              {label}
+              <ArrowRight />
+            </>
+          )}
+        </button>
+      )}
+    </div>
+  );
+}
+
+function StopTimer({ game, board }: { game: Room; board: AudienceView }) {
+  const to = nextTurn(board.turn);
+  const { controls, identity } = game;
+  const text = to === null ? "See results" : "Next · " + calls[to].place;
+  const clock =
+    board.deadline && identity ? (
+      <Countdown until={board.deadline} offset={identity.offset} />
+    ) : null;
+  return controls.host ? (
+    <button
+      className="primary room-next"
+      disabled={!controls.ready || controls.busy}
+      onClick={() => void controls.advance()}
+    >
+      {text} {clock}
+      <ArrowRight />
+    </button>
+  ) : (
+    <div className="upcoming">
+      {to === null ? "Results" : "Next stop"} in {clock}
+    </div>
+  );
+}
+
+function EndOptions({
+  host,
+  quit,
+  end,
+}: {
+  host: boolean;
+  quit: () => void;
+  end: () => void;
+}) {
+  if (!host)
+    return (
+      <>
+        <button className="primary" onClick={() => openCall()}>
+          Try a solo order <ArrowRight />
+        </button>
+        <button className="soft" onClick={quit}>
+          Back to menu
+        </button>
+      </>
+    );
+  return (
+    <>
+      <button className="primary" onClick={() => openVote("host")}>
+        <RotateCcw />
+        Host a new vote
+        <ArrowRight />
+      </button>
+      <button className="soft" aria-haspopup="dialog" onClick={end}>
+        Close this room
+      </button>
+    </>
+  );
+}
+function Session({
+  route,
+  controls,
+}: {
+  route: VoteRoute & { code: string };
+  controls: Controls;
+}) {
+  const code = route.code;
+  const requestedHost = route.screen === "host";
+  const game = useVoteRoom(code, requestedHost);
+  const {
+    board,
+    controls: ops,
+    identity,
+    count,
+    issue,
+    notice,
+    expired,
+    hasKey,
+    votes,
+    vote,
+  } = game;
+  const [modal, show] = useState<"leave" | "invite" | null>(null);
+  const revision = board?.revision;
+  const last = useRef<number | null>(null);
+  useEffect(() => {
+    if (!board) return;
+    if (last.current !== null && last.current !== revision) {
+      const { phase } = board;
+      if (phase === "first") cue("trip");
+      if (phase === "final" || phase === "reveal") cue("focus");
+      if (phase === "complete") cue("restore");
+    }
+    last.current = board.revision;
+  }, [revision, board]);
+  if (!hasKey)
+    return (
+      <WaitingPage
+        controls={controls}
+        title="Voting screen."
+        body="The host controls stay in the original tab. You can still vote from this one."
+        action={
+          <button className="primary" onClick={() => openVote("vote", code)}>
+            Join this vote
+            <ArrowRight />
+          </button>
+        }
+      />
+    );
+  if (expired)
+    return (
+      <WaitingPage
+        controls={controls}
+        title="Room closed."
+        body="This room has ended. Its votes are no longer available."
+        action={
+          <button className="primary" onClick={controls.exit}>
+            Back to menu
+          </button>
+        }
+      />
+    );
+  if (issue)
+    return (
+      <Unavailable controls={controls} reason={issue} retry={ops.reconnect} />
+    );
+  if (!board || !identity || (identity.role === "player" && !votes)) {
+    return (
+      <WaitingPage
+        controls={controls}
+        title="Joining."
+        body={"Connecting to room " + code + "…"}
+        loading
+      />
+    );
+  }
+  const { phase, turn, clue } = board;
+  const records: Decision[] = board.history.map(({ test }) => ({
+    test,
+    first: votes?.[test.turn]?.first ?? null,
+    final: votes?.[test.turn]?.final ?? null,
+  }));
+  const host = ops.host;
+  const presenter = host || ops.readonly;
+  const active = phase === "first" || phase === "reading" ? "first" : "final";
+  const chosen = vote?.[active] ?? null;
+  const ask = () => show("leave");
+  const exit = host ? ask : controls.exit;
+  const stagePhase =
+    phase === "reading" ? "first" : phase === "testing" ? "final" : phase;
+  const unlock = () => void ops.advance();
+  const manual =
+    host &&
+    ops.ready &&
+    !ops.busy &&
+    ((phase === "lobby" && !!count?.joined) ||
+      isOpen(phase) ||
+      phase === "reveal" ||
+      board.stalled);
+  const tools = host ? (
+    <button
+      className="vote-room-code"
+      title="Show voting link"
+      aria-label={"Show voting link for room " + code}
+      aria-haspopup="dialog"
+      onClick={() => show("invite")}
+    >
+      <Copy />
+      {code}
+    </button>
+  ) : (
+    <span className="vote-room-code">
+      <Radio />
+      {code}
+    </span>
+  );
+  const feedback = (
+    <>
+      {(!ops.ready || notice) && (
+        <div className="vote-notice" role="status">
+          {!ops.ready ? (
+            <>
+              <WifiOff />
+              Reconnecting to the vote…
+            </>
+          ) : (
+            notice
+          )}
+        </div>
+      )}
+      {modal === "invite" && (
+        <InviteModal code={code} close={() => show(null)} />
+      )}
+      {modal === "leave" && (
+        <Modal
+          title="Close this room?"
+          kicker={"Host · " + code}
+          onClose={() => show(null)}
+        >
+          <p>
+            Closing ends the vote for everyone and clears the ballots. If you
+            just leave the screen, a running vote will finish on its own.
+          </p>
+          <button className="primary full" onClick={() => show(null)}>
+            Keep hosting
+          </button>
+          <button className="secondary full" onClick={controls.exit}>
+            Leave screen only
+          </button>
+          <button
+            className="soft full erase-votes"
+            disabled={ops.busy || !ops.ready}
+            onClick={() => void ops.erase()}
+          >
+            Close and clear votes
+          </button>
+        </Modal>
+      )}
+    </>
+  );
+  let content: ReactNode;
+  if (phase === "lobby") {
+    content = (
+      <Lobby
+        host={host}
+        code={code}
+        joined={count?.joined ?? 0}
+        seconds={board.seconds}
+        readonly={ops.readonly}
+        ready={ops.ready}
+        busy={ops.busy}
+        start={unlock}
+      />
+    );
+  } else if (phase === "complete") {
+    const actions = <EndOptions host={host} quit={controls.exit} end={ask} />;
+    content = presenter ? (
+      <GroupScore reviews={board.history} actions={actions} />
+    ) : (
+      <Score history={records} live actions={actions} />
+    );
+  } else if (phase === "reveal") {
+    const row = board.history[turn];
+    content = (
+      <Reveal
+        key={turn}
+        row={records[turn]}
+        live
+        roomTitle={presenter ? roomHeadline(row) : undefined}
+        room={<VoteBars row={row} personal={!presenter} />}
+        actions={<StopTimer game={game} board={board} />}
+      />
+    );
+  } else {
+    const actionable = !presenter && isOpen(phase) && chosen === null;
+    content = (
+      <Question
+        turn={turn}
+        clue={active === "final" ? clue : null}
+        first={vote?.first ?? null}
+        privatePick={chosen}
+        prompt={
+          presenter
+            ? active === "first"
+              ? "First vote"
+              : "Final vote"
+            : undefined
+        }
+        pick={actionable ? ops.choose : undefined}
+        pending={!ops.ready || ops.busy}
+        below={<WaitingVote game={game} board={board} />}
+      />
+    );
+  }
+  return (
+    <Stage
+      controls={{ ...controls, exit }}
+      phase={stagePhase}
+      turn={turn}
+      live
+      presenter={presenter}
+      tools={tools}
+      feedback={feedback}
+      onNext={manual ? unlock : undefined}
+      onPick={ops.canVote ? ops.choose : undefined}
+    >
+      {content}
+    </Stage>
+  );
+}
+
+export function VoteRoom({
+  route,
+  controls,
+}: {
+  route: VoteRoute;
+  controls: Controls;
+}) {
+  if (!sharedAvailable)
+    return (
+      <WaitingPage
+        controls={controls}
+        title="Online room."
+        body="Voting needs the connected edition of Blackout. You can play the same order solo on this device."
+      />
+    );
+  if (!route.code)
+    return <Setup controls={controls} host={route.screen === "host"} />;
+  return (
+    <Session
+      key={route.screen + route.code}
+      route={{ ...route, code: route.code }}
+      controls={controls}
+    />
+  );
+}
