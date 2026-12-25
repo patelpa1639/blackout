@@ -85,6 +85,10 @@ export default defineConfig({
             ? "code/[name]-[hash][extname]"
             : "assets/[name]-[hash][extname]",
         manualChunks(id) {
+          // Keep the stable runtime cacheable across changes to the game
+          // without deferring any code required by an already-open tab.
+          if (/\/node_modules\/(react|react-dom|scheduler)\//.test(id))
+            return "react";
           if (id.includes("/node_modules/three/"))
             return id.endsWith("/three.core.js") ? "three-core" : "three-webgl";
           if (id.includes("/node_modules/@sentry/")) return "sentry";
