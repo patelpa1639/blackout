@@ -258,8 +258,6 @@ export function Stage({
       data-stop={turn}
       data-delivery={film.current ? "open" : undefined}
       onClickCapture={(e) => {
-        // Some touch browsers report two clicks with detail=1 even when
-        // the new clue moves a different button under the same fingertip.
         if (!(e.target instanceof Element)) return;
         const target = e.target.closest("button");
         if (!target) return;
@@ -267,13 +265,14 @@ export function Stage({
         // dialog restores whichever element held focus before it opened.
         if (target.getAttribute("aria-haspopup") === "dialog")
           target.focus({ preventScroll: true });
-        const action = target.matches(".call-choice")
-          ? "answer"
-          : target.matches(
-                ".lobby-start .primary,.vote-status .primary,.room-next",
-              )
-            ? "host"
-            : null;
+        // Answer buttons handle the guard themselves so the player can
+        // see when a second tap did not submit the new decision.
+        if (target.matches(".call-choice")) return;
+        const action = target.matches(
+          ".lobby-start .primary,.vote-status .primary,.room-next",
+        )
+          ? "host"
+          : null;
         if (repeatedTap(e, action)) {
           e.preventDefault();
           e.stopPropagation();
@@ -417,6 +416,14 @@ export function Question({
 }) {
   const item = calls[turn];
   const final = !!clue;
+  const [ignored, remind] = useState<number | null>(null);
+  const retry = ignored !== null && !!pick && !pending;
+  useEffect(() => {
+    if (ignored === null) return;
+    const timer = window.setTimeout(() => remind(null), 2600);
+    return () => window.clearTimeout(timer);
+  }, [ignored]);
+  useEffect(() => remind(null), [turn, final, privatePick, discuss]);
   return (
     <main
       aria-label={pairedLabel("Order")}
@@ -446,24 +453,32 @@ export function Question({
         }
       >
         <div className="call-instruction">
-          <strong>
-            {prompt ??
-              (final ? "Make your final call" : "Make your first call")}
-          </strong>
-          <span>
-            {hint ??
-              (discuss
-                ? "No timer"
-                : prompt
-                  ? final
-                    ? "Only this one scores"
-                    : "Vote on your device"
-                  : final
-                    ? first === null
-                      ? "Choose a fix"
-                      : "Stay or switch"
-                    : "You’ll get one clue")}
-          </span>
+          {retry ? (
+            <strong role="status" className="warning">
+              Double tap ignored. Pick again.
+            </strong>
+          ) : (
+            <strong>
+              {prompt ??
+                (final ? "Make your final call" : "Make your first call")}
+            </strong>
+          )}
+          {!retry && (
+            <span>
+              {hint ??
+                (discuss
+                  ? "No timer"
+                  : prompt
+                    ? final
+                      ? "Only this one scores"
+                      : "Vote on your device"
+                    : final
+                      ? first === null
+                        ? "Choose a fix"
+                        : "Stay or switch"
+                      : "You’ll get one clue")}
+            </span>
+          )}
         </div>
         {choices.map((n) => {
           const fix = item.fixes[n];
@@ -495,7 +510,15 @@ export function Question({
               className={className}
               disabled={pending}
               onClick={(e) => {
-                if (e.detail <= 1) pick(n);
+                // A second contact can reach a newly mounted button, even
+                // when the browser reports two separate single clicks.
+                if (repeatedTap(e, "answer") || e.detail > 1) {
+                  e.preventDefault();
+                  remind(e.timeStamp);
+                  return;
+                }
+                remind(null);
+                pick(n);
               }}
             >
               {text}

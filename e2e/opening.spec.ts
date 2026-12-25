@@ -114,7 +114,11 @@ test("touches at the same spot across a vote and its clue only count once", asyn
       tap(button);
     });
   await expect(page.locator(".call-clue")).toBeVisible();
+  await expect(page.locator(".call-instruction")).toContainText(
+    "Double tap ignored. Pick again.",
+  );
   await page.keyboard.press("a");
+  await expect(page.locator(".call-instruction [role=status]")).toHaveCount(0);
   await expect(page.locator(".call-ticket.safe")).toContainText("$12.99");
 });
 
