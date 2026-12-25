@@ -338,6 +338,31 @@ test("Make the call supports keyboard play through the order and its two receipt
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.locator(".ledger-row").first()).toBeFocused();
+  await page.getByRole("button", { name: "Play the flip side" }).press("Enter");
+  for (const key of ["b", "a", "a"]) {
+    await expect(page.locator(".call-stage")).toHaveAttribute(
+      "data-phase",
+      "first",
+    );
+    await page.keyboard.press("b");
+    await expect(page.locator(".call-clue")).toBeVisible();
+    await page.keyboard.press(key);
+    await expect(page.locator(".call-reveal h1")).toBeFocused();
+    await page.keyboard.press("Enter");
+  }
+  const compare = page.getByRole("button", { name: "Compare orders" });
+  await compare.press("Enter");
+  await expect(page.locator(".comparison table")).toBeVisible();
+  await audit(page, "Compare the two completed orders");
+  await page
+    .getByRole("button", { name: "Market", exact: true })
+    .press("Enter");
+  await expect(
+    page.getByRole("region", { name: "Clues and working fixes" }),
+  ).toContainText("Both shelves");
+  await audit(page, "Compare market clues");
+  await page.keyboard.press("Escape");
+  await expect(compare).toBeFocused();
 });
 
 test("host and voter can run the room without a pointer or announcement of other picks", async ({
