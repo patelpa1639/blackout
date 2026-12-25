@@ -46,9 +46,23 @@ execFileSync(process.execPath, [hosting, "upload", "--build"], {
   env,
   stdio: "inherit",
 });
-const page = await fetch(site.origin + "/");
-if (!page.ok || (await page.text()) !== readFileSync("dist/index.html", "utf8"))
-  throw Error("The hosted page did not match the build.");
+for (const path of [
+  "index.html",
+  "echo.html",
+  ...readdirSync("dist/film").map((name) => "film/" + name),
+]) {
+  const response = await fetch(
+    site.origin + (path === "index.html" ? "/" : "/" + path),
+  );
+  if (
+    !response.ok ||
+    !readFileSync("dist/" + path).equals(
+      Buffer.from(await response.arrayBuffer()),
+    )
+  )
+    throw Error("Hosted file differs from the local build for " + path);
+}
+console.log("Game, playable clip, video files and captions verified");
 // Verify every code file, including optional lazy chunks. Node fetch decodes
 // Brotli before comparing bytes so this checks the full delivery path.
 const chunks = readdirSync("dist/code").filter((name) =>

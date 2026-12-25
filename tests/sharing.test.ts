@@ -14,6 +14,23 @@ test("public link previews point at the static site, including regional deployme
   );
 });
 
+test("the playable clip has a direct public link without room or player data", () => {
+  const tags = sharingTags("https://demo.eu-west-1.convex.cloud", true);
+  const url = "https://demo.eu-west-1.convex.site/echo.html";
+  const image = "https://demo.eu-west-1.convex.site/film/card.jpg";
+  assert.equal(tags.filter((tag) => tag.attrs?.content === image).length, 2);
+  assert.equal(tags.find((t) => t.tag === "link")?.attrs?.href, url);
+  assert.equal(
+    tags.find((t) => t.attrs?.property === "og:url")?.attrs?.content,
+    url,
+  );
+  assert.equal(
+    tags.find((t) => t.attrs?.property === "og:title")?.attrs?.content,
+    "Blackout | Beat Echo in three",
+  );
+  assert.doesNotMatch(JSON.stringify(tags), /#demo|#room|#watch/);
+});
+
 test("private, incomplete and local URLs never enter a social preview", () => {
   for (const url of [
     undefined,

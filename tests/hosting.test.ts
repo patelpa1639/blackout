@@ -1,6 +1,20 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { serveCode } from "../hosting/code";
+import { notices } from "../hosting/release";
+
+test("font notices survive direct URLs and CSS imports without duplicates", async () => {
+  const licenses = await notices("# Licenses");
+  for (const name of [
+    "@fontsource/anton",
+    "@fontsource/ibm-plex-mono",
+    "@fontsource-variable/inter",
+  ]) {
+    assert.equal(licenses.split("## " + name + " - ").length, 2);
+  }
+  assert.equal(await notices(licenses), licenses);
+});
+
 const path = "/code/index-hhRk_f23.js";
 const origin = "https://drill.test";
 const files = async (p: string) => ({

@@ -124,3 +124,9 @@
     display: none;
   }
 }
+.clip-link {
+  color: var(--aqua);
+  min-height: 28px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

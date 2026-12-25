@@ -24,8 +24,8 @@ function releaseFiles(): Plugin {
     configResolved({ env }) {
       cloudUrl = env.VITE_CONVEX_URL;
     },
-    transformIndexHtml() {
-      return sharingTags(cloudUrl);
+    transformIndexHtml(_html, context) {
+      return sharingTags(cloudUrl, context.path === "/echo.html");
     },
     async writeBundle({ dir }, files) {
       if (!dir) return;
@@ -60,6 +60,7 @@ export default defineConfig({
     target: "es2022",
     license: { fileName: "notices.txt" },
     rollupOptions: {
+      input: { index: "index.html", echo: "echo.html" },
       output: {
         entryFileNames: "code/[name]-[hash].js",
         chunkFileNames: "code/[name]-[hash].js",

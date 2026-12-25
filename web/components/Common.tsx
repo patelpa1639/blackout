@@ -199,6 +199,7 @@ export function Picker({
   close: () => void;
 }) {
   const [mode, setMode] = useState(initial);
+  const connected = useOnline();
   return (
     <Modal
       title={together ? "Play together" : "Choose an incident"}
@@ -273,7 +274,16 @@ export function Picker({
       {mode === "echo" && (
         <p className="fine">
           Echo played on a DGX Spark using Qwen4-35B-FP8. Mastra recorded each
-          decision and checked the outcome.
+          decision and checked the outcome.{" "}
+          {!portable && connected && (
+            <a
+              href="./echo.html"
+              className="clip-link"
+              referrerPolicy="no-referrer"
+            >
+              Watch the 10-second mistake
+            </a>
+          )}
         </p>
       )}
     </Modal>

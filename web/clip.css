@@ -1,0 +1,815 @@
+body {
+  margin: 0;
+  background: #070f1b;
+}
+#challenge {
+  color-scheme: dark;
+  font:
+    15px/1.5 "Inter Variable",
+    system-ui,
+    sans-serif;
+  --display: Anton, Impact, sans-serif;
+  --mono: "IBM Plex Mono", monospace;
+  -webkit-font-smoothing: antialiased;
+}
+#challenge * {
+  box-sizing: border-box;
+}
+#challenge :is(h1, p, h2) {
+  margin: 0;
+}
+#challenge :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  background: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#challenge :focus-visible {
+  outline: 3px solid var(--clip-amber);
+  outline-offset: 4px;
+}
+#challenge .clip-wait {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  font: 14px var(--mono);
+  color: #fdf5e6;
+  background: #07101be8;
+}
+#challenge {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  --clip-dim: #b2c0d3;
+  --clip-sky: #89efdb;
+  --clip-paper: #fffaed;
+  --clip-amber: #ffc362;
+  --clip-h: clamp(62px, 8.4svh, 90px);
+  background: #070f1b;
+  color: var(--clip-paper);
+}
+#challenge [hidden] {
+  display: none !important;
+}
+#challenge svg {
+  flex-shrink: 0;
+  height: 19px;
+  width: 19px;
+  stroke-width: 1.85;
+}
+#challenge .clip-bound {
+  width: min(86%, 1160px);
+  margin-inline: auto;
+}
+#challenge .clip-top,
+#challenge .clip-tail {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--clip-h);
+  gap: 18px;
+}
+#challenge :is(.clip-brand, .clip-solo, .clip-label, .clip-tag) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+#challenge .clip-brand {
+  font-weight: 855;
+  font-size: 20px;
+  letter-spacing: -0.9px;
+  gap: 10px;
+}
+#challenge .clip-brand img {
+  border: 1px solid #a2bfd450;
+  border-radius: 9px;
+}
+#challenge .clip-solo,
+#challenge .clip-tag,
+#challenge .clip-label {
+  font: 500 13px/1.3 var(--mono);
+  letter-spacing: 1.55px;
+  text-transform: uppercase;
+}
+#challenge .clip-solo {
+  font-size: 12px;
+  letter-spacing: 1.3px;
+  color: #bccce0;
+}
+#challenge .clip-solo svg,
+#challenge .clip-label svg {
+  color: var(--clip-sky);
+}
+#challenge .clip-main {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  flex: 1;
+  border-block: 1px solid #7b9fc838;
+  background: #07101d;
+}
+#challenge .clip-main:before,
+#challenge .clip-main:after {
+  content: "";
+  inset: 0;
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+}
+#challenge .clip-main:before {
+  background:
+    radial-gradient(ellipse 60% 100% at 75% 58%, #1e446975, transparent 78%),
+    linear-gradient(90deg, #070f1bf2, #070f1b6b 62%, #06101d73);
+}
+#challenge .clip-main:after {
+  background: linear-gradient(
+    180deg,
+    #050c1860,
+    transparent 31%,
+    transparent 73%,
+    #050c18a6
+  );
+}
+#challenge .clip-city {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: -2;
+  width: 92%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 48%;
+  opacity: 0.74;
+  mask-image: linear-gradient(90deg, transparent, #000 64%);
+}
+#challenge .clip-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  grid-template-areas: "copy demo" "play demo";
+  align-content: center;
+  padding-block: clamp(22px, 4.6svh, 52px);
+  gap: clamp(24px, 4svh, 42px) 5%;
+}
+#challenge .clip-tag {
+  color: var(--clip-sky);
+  font-weight: 600;
+  letter-spacing: 1.9px;
+}
+#challenge .clip-tag span {
+  color: #a9bbce;
+}
+#challenge .clip-tag i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--clip-sky);
+  box-shadow: 0 0 16px #49ead3a8;
+}
+#challenge .clip-copy {
+  grid-area: copy;
+  align-self: end;
+}
+#challenge .clip-copy h1 {
+  font: 400 clamp(67px, min(10vw, 13.4svh), 145px)/1 var(--display);
+  letter-spacing: -0.034em;
+  transform: skewX(-5.5deg);
+  transform-origin: left bottom;
+  text-transform: uppercase;
+  margin: clamp(20px, 3svh, 32px) 0 clamp(18px, 2.6svh, 30px);
+  text-wrap: nowrap;
+}
+#challenge .clip-copy h1 span {
+  display: block;
+  color: var(--clip-amber);
+}
+#challenge .clip-lead {
+  font:
+    450 clamp(16px, min(1.54vw, 2.3svh), 21px)/1.52 "Inter Variable",
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.015em;
+  max-width: 26em;
+  color: #d5e0f0;
+  text-wrap: pretty;
+}
+#challenge .clip-lead strong {
+  color: var(--clip-paper);
+  font-weight: 740;
+}
+#challenge .clip-lead strong:first-of-type {
+  color: #ff9389;
+}
+#challenge .clip-play {
+  grid-area: play;
+  align-self: start;
+}
+#challenge .clip-try {
+  background: var(--clip-amber);
+  color: #201606;
+  min-height: 56px;
+  padding: 0 23px;
+  font-size: 16px;
+  font-weight: 735;
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 1px #fff5cc45;
+  gap: 28px;
+  letter-spacing: -0.02em;
+}
+#challenge .clip-try:hover {
+  background: #ffd38b;
+}
+#challenge .clip-play p {
+  margin-top: 14px;
+  color: var(--clip-dim);
+  font-size: 14px;
+}
+#challenge .clip-play p strong {
+  font-weight: 600;
+  color: #e9eef5;
+}
+#challenge .clip-demo {
+  grid-area: demo;
+  justify-self: center;
+  align-self: center;
+  width: min(94%, max(281px, 41.4svh), 443px);
+  padding: 8px;
+  border: 1px solid #a4bbd561;
+  background: #0d1929cc;
+  box-shadow:
+    0 25px 70px #01040bad,
+    0 9px 24px #01040b99;
+  border-radius: 23px;
+  transform: translateX(3.7%);
+}
+#challenge .clip-frame {
+  overflow: hidden;
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 9/16;
+  width: 100%;
+  border-radius: 15px;
+  background: #081220;
+  container-type: inline-size;
+}
+#challenge .clip-poster,
+#challenge video {
+  inset: 0;
+  position: absolute;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  z-index: 0;
+  cursor: pointer;
+}
+#challenge video:focus-visible {
+  outline: 3px solid var(--clip-amber);
+  outline-offset: -4px;
+}
+#challenge .clip-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--clip-paper);
+  z-index: 2;
+  border-radius: 15px;
+}
+#challenge .clip-preview:focus-visible {
+  outline-offset: -5px;
+}
+
+#challenge .clip-preview span {
+  display: flex;
+  align-items: center;
+  position: absolute;
+  bottom: 23%;
+  gap: 10px;
+  padding: 14px 20px;
+  font:
+    690 16px/1.1 "Inter Variable",
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.3px;
+  background: #07101bf2;
+  border-radius: 100px;
+  box-shadow:
+    0 4px 26px #000b,
+    inset 0 0 0 1px #bed5e575;
+  transition: background 0.18s;
+}
+#challenge .clip-preview:hover span {
+  background: #192d44;
+}
+#challenge .clip-frame b {
+  font: 500 14px/1 var(--mono);
+  color: #dbe6f5;
+  letter-spacing: -0.2px;
+}
+#challenge .clip-frame svg {
+  width: 19px;
+  height: 19px;
+  color: var(--clip-amber);
+}
+#challenge .clip-end,
+#challenge .clip-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #071122b8, #040912fa 44%, #080f1be8);
+  text-align: center;
+  gap: 14px;
+  padding: 12px;
+  z-index: 3;
+}
+#challenge .clip-error {
+  background: #0a1421;
+  padding: 7%;
+  font-size: 15px;
+}
+#challenge .clip-status {
+  font: 400 18cqw/1.08 var(--display);
+  color: var(--clip-paper);
+  text-transform: uppercase;
+  transform: skewX(-5deg);
+  letter-spacing: -0.027em;
+  margin-bottom: 4cqw;
+}
+#challenge .clip-end button {
+  min-height: 46px;
+  min-width: 46px;
+  font-size: 15px;
+  font-weight: 640;
+  letter-spacing: -0.02em;
+}
+#challenge .clip-answer {
+  border-radius: 8px;
+  padding: 0 16px;
+  border: 1px solid #99aecb88;
+  color: var(--clip-paper);
+  background: #122237;
+}
+#challenge .clip-answer:hover {
+  background: #1c334e;
+}
+#challenge .clip-replay {
+  color: #d6e3f1;
+}
+#challenge .clip-replay svg {
+  color: var(--clip-sky);
+}
+#challenge .clip-tail {
+  position: relative;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  padding-block: calc((var(--clip-h) - 44px) / 2);
+}
+#challenge .clip-label {
+  min-height: 44px;
+  color: #b2c1d3;
+  letter-spacing: 1.3px;
+  font-size: 12px;
+}
+#challenge .clip-label i {
+  background: #778499;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+}
+#challenge .clip-tail > details {
+  margin: 0 0 0 auto;
+}
+#challenge summary {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 44px;
+  font-size: 14px;
+  list-style: none;
+  cursor: pointer;
+  font-weight: 590;
+  color: #dbe6f5;
+  gap: 10px;
+}
+#challenge summary::-webkit-details-marker {
+  display: none;
+}
+#challenge summary svg {
+  height: 16px;
+  width: 16px;
+}
+#challenge details[open] > summary svg {
+  transform: rotate(180deg);
+}
+#challenge .clip-words {
+  padding: 16px 0 18px;
+  max-width: 35em;
+  border-top: 1px solid #9abdda36;
+}
+#challenge .clip-words summary {
+  justify-content: flex-start;
+  color: var(--clip-amber);
+  margin-block: 7px;
+}
+#challenge .clip-words h2 {
+  font-size: 18px;
+  margin: 0 0 8px;
+}
+#challenge .clip-words p {
+  color: #ced7e3;
+}
+@container (max-width:244px) {
+  #challenge .clip-preview span {
+    padding: 11px 14px;
+    font-size: 14px;
+    gap: 7px;
+  }
+  #challenge .clip-frame b {
+    font-size: 12px;
+  }
+  #challenge .clip-end button {
+    font-size: 14px;
+    gap: 6px;
+  }
+  #challenge .clip-answer {
+    padding-inline: 9px;
+  }
+  #challenge .clip-frame svg {
+    height: 16px;
+    width: 16px;
+  }
+}
+@container (max-width:193px) {
+  #challenge .clip-frame b {
+    display: none;
+  }
+  #challenge .clip-end {
+    padding: 8px;
+    gap: 6px;
+  }
+  #challenge .clip-end button {
+    font-size: 13px;
+    gap: 4px;
+  }
+  #challenge .clip-answer {
+    padding-inline: 6px;
+  }
+  #challenge .clip-error {
+    font-size: 13px;
+  }
+}
+@media (max-width: 1000px) {
+  #challenge .clip-bound {
+    width: 88%;
+  }
+  #challenge .clip-copy h1 {
+    font-size: clamp(62px, min(10vw, 13.4svh), 110px);
+  }
+  #challenge .clip-demo {
+    transform: none;
+  }
+  #challenge .clip-grid {
+    column-gap: 4%;
+  }
+}
+@media (max-width: 805px) and (min-width: 681px) {
+  #challenge .clip-copy h1 {
+    font-size: 9.8vw;
+  }
+  #challenge .clip-tag {
+    font-size: 12px;
+    letter-spacing: 1.4px;
+  }
+  #challenge .clip-lead {
+    font-size: 15px;
+  }
+  #challenge .clip-label {
+    font-size: 11px;
+  }
+}
+@media (max-width: 680px) and (orientation: portrait), (max-width: 465px) {
+  #challenge {
+    --clip-h: 56px;
+  }
+  #challenge .clip-bound {
+    width: 89%;
+  }
+  #challenge .clip-top {
+    gap: 10px;
+  }
+  #challenge .clip-brand {
+    font-size: 17px;
+    gap: 7px;
+  }
+  #challenge .clip-brand img {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+  }
+  #challenge .clip-solo {
+    font-size: 10px;
+    letter-spacing: 1px;
+    gap: 7px;
+  }
+  #challenge .clip-solo svg {
+    height: 16px;
+    width: 16px;
+  }
+  #challenge .clip-main {
+    background: #07101d;
+  }
+  #challenge .clip-main:before {
+    background: linear-gradient(
+      180deg,
+      #07101dfa 0%,
+      #07101dbc 25%,
+      #07101d33 58%,
+      #07101df5 90%
+    );
+  }
+  #challenge .clip-city {
+    width: 100%;
+    opacity: 0.8;
+    mask-image: none;
+  }
+  #challenge .clip-grid {
+    grid-template-columns: 100%;
+    grid-template-rows: auto auto auto;
+    grid-template-areas: "copy" "demo" "play";
+    padding-block: 20px 17px;
+    text-align: center;
+    gap: 16px;
+  }
+  #challenge .clip-tag {
+    justify-content: center;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    gap: 10px;
+  }
+  #challenge .clip-tag i {
+    width: 6px;
+    height: 6px;
+  }
+  #challenge .clip-copy h1 {
+    font-size: clamp(31px, 10.8vw, 63px);
+    margin: 13px auto 11px;
+    letter-spacing: -0.026em;
+  }
+  #challenge .clip-copy h1 span {
+    display: inline;
+  }
+  #challenge .clip-lead {
+    font-size: clamp(14px, 3.75vw, 17px);
+    line-height: 1.42;
+    max-width: 30em;
+    text-wrap: balance;
+    margin: auto;
+  }
+  #challenge .clip-demo {
+    width: min(94%, clamp(176px, calc((100svh - 404px) * 0.5625), 323px));
+    padding: 4px;
+    border-radius: 15px;
+  }
+  #challenge .clip-frame {
+    border-radius: 11px;
+  }
+  #challenge .clip-try {
+    min-height: 50px;
+    width: min(100%, 340px);
+    font-size: 16px;
+    gap: 20px;
+    padding: 0 14px;
+  }
+  #challenge .clip-play p {
+    font-size: 13px;
+    margin-top: 8px;
+  }
+  #challenge .clip-tail {
+    gap: 0;
+    flex-wrap: nowrap;
+  }
+  #challenge .clip-tail > details[open] {
+    width: 100%;
+  }
+  #challenge .clip-label {
+    font-size: 11px;
+    letter-spacing: 1px;
+    gap: 8px;
+  }
+  #challenge .clip-label i:first-of-type,
+  #challenge .clip-label span:first-of-type {
+    display: none;
+  }
+  #challenge .clip-tail:has(> details[open]) .clip-label {
+    display: none;
+  }
+  #challenge .clip-tail summary {
+    font-size: 13px;
+    gap: 6px;
+  }
+}
+@media (max-width: 540px) {
+  #challenge .clip-label {
+    font-size: 11px;
+    gap: 7px;
+  }
+  #challenge .clip-label i,
+  #challenge .clip-label span {
+    display: none;
+  }
+  #challenge .clip-label svg {
+    height: 17px;
+    width: 17px;
+  }
+}
+@media (orientation: landscape) and (max-height: 585px) and (min-width: 466px) {
+  #challenge {
+    --clip-h: 52px;
+  }
+  #challenge .clip-bound {
+    width: 91%;
+  }
+  #challenge .clip-brand {
+    font-size: 16px;
+    gap: 7px;
+  }
+  #challenge .clip-brand img {
+    width: 28px;
+    height: 28px;
+  }
+  #challenge .clip-solo {
+    font-size: 10px;
+  }
+  #challenge .clip-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(134px, 39%);
+    gap: 13px 4%;
+    padding-block: 13px;
+  }
+  #challenge .clip-demo {
+    width: min(92%, clamp(140px, calc((100svh - 90px) * 0.5625 + 10px), 302px));
+    padding: 4px;
+    border-radius: 15px;
+  }
+  #challenge .clip-frame {
+    border-radius: 11px;
+  }
+  #challenge .clip-tag {
+    font-size: 10px;
+    gap: 9px;
+    letter-spacing: 1.2px;
+  }
+  #challenge .clip-copy h1 {
+    font-size: min(6.75vw, 13svh);
+    margin: 12px 0;
+  }
+  #challenge .clip-copy h1 span {
+    display: inline;
+  }
+  #challenge .clip-lead {
+    font-size: clamp(13px, 1.95vw, 16px);
+    line-height: 1.38;
+  }
+  #challenge .clip-try {
+    min-height: 44px;
+    font-size: 14px;
+    gap: 14px;
+    padding-inline: 15px;
+  }
+  #challenge .clip-play p {
+    margin-top: 8px;
+    font-size: 12px;
+  }
+  #challenge .clip-label {
+    font-size: 10px;
+    letter-spacing: 0.9px;
+    gap: 8px;
+  }
+  #challenge summary {
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #challenge * {
+    transition: none !important;
+  }
+}
+
+@media (max-width: 680px) and (max-height: 704px) and (orientation: portrait),
+  (max-width: 465px) and (max-height: 704px) {
+  #challenge {
+    --clip-h: 48px;
+  }
+  #challenge .clip-grid {
+    padding: 11px 0 10px;
+    gap: 11px;
+  }
+  #challenge .clip-copy h1 {
+    margin: 0 0 8px;
+    font-size: 10.2vw;
+  }
+  #challenge .clip-tag {
+    display: none;
+  }
+  #challenge .clip-lead {
+    font-size: 13px;
+    line-height: 1.41;
+  }
+  #challenge .clip-demo {
+    width: clamp(148px, calc((100svh - 309px) * 0.5625), 215px);
+  }
+  #challenge .clip-try {
+    min-height: 45px;
+    font-size: 15px;
+  }
+  #challenge .clip-play p {
+    font-size: 12px;
+    margin-top: 6px;
+  }
+}
+@media (orientation: landscape) and (max-height: 354px) and (min-width: 466px) {
+  #challenge {
+    --clip-h: 43px;
+  }
+  #challenge .clip-grid {
+    padding-block: 9px;
+    gap: 10px 3.8%;
+  }
+  #challenge .clip-demo {
+    width: clamp(135px, calc((100svh - 74px) * 0.5625 + 10px), 185px);
+  }
+  #challenge .clip-frame,
+  #challenge .clip-preview {
+    border-radius: 9px;
+  }
+  #challenge .clip-tail {
+    padding-block: 4px;
+  }
+}
+@media (orientation: landscape) and (max-width: 565px) and (min-width: 466px) {
+  #challenge .clip-label span:first-of-type,
+  #challenge .clip-label i:first-of-type {
+    display: none;
+  }
+  #challenge .clip-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(128px, 35%);
+  }
+  #challenge .clip-demo {
+    width: min(100%, calc((100svh - 70px) * 0.5625 + 10px));
+  }
+  #challenge .clip-tag {
+    font-size: 10px;
+    letter-spacing: 0.6px;
+  }
+  #challenge .clip-play p {
+    font-size: 12px;
+  }
+  #challenge .clip-play a {
+    font-size: 14px;
+  }
+}
+
+#challenge .clip-retry {
+  color: var(--clip-sky);
+  font-weight: 650;
+  min-height: 44px;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#challenge .clip-wait:focus {
+  outline: none;
+}
+@container (max-width:193px) {
+  #challenge .clip-error {
+    padding: 5%;
+    font-size: 12px;
+    line-height: 1.25;
+    gap: 5px;
+  }
+  #challenge .clip-retry {
+    font-size: 12px;
+  }
+}

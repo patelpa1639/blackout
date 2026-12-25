@@ -202,7 +202,21 @@ async function rehearsal() {
     await expect(board.locator(".race-wins li")).toHaveCount(1);
     // A guide code opens a decision in private. Only the separate crew
     // code should reserve a seat in the unranked exercise.
-    await host.goto(site + "/?source=private#demo/north?step=2");
+    await host.goto(site + "/echo.html?source=private");
+    await expect(host.locator('meta[property="og:image"]')).toHaveAttribute(
+      "content",
+      site + "/film/card.jpg",
+    );
+    await expect(host.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      site + "/echo.html",
+    );
+    await expect(host.locator('meta[property="og:url"]')).toHaveAttribute(
+      "content",
+      site + "/echo.html",
+    );
+    await host.getByRole("link", { name: "Play Echo’s mistake" }).click();
+    await expect(host).toHaveURL(site + "/#demo/north?step=2");
     await press(host, "Share this step");
     await press(host, "Show QR code");
     const guide = await scan(host.locator(".invite-qr svg"));

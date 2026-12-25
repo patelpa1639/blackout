@@ -3,24 +3,19 @@ import { join } from "node:path";
 import { readFile, writeFile, readdir } from "node:fs/promises";
 import { build } from "esbuild";
 
-// Vite collects JS and CSS module notices. Inter is loaded through a direct
-// Latin-only URL so that the other language subsets are not shipped unused.
+// Vite can miss fonts loaded by CSS @import and direct Latin-only URLs.
+// Keep both standalone files and the hosted site on the same license list.
 export async function notices(vite: string) {
-  if (!vite.includes("@fontsource-variable/inter")) {
-    const pkg = "node_modules/@fontsource-variable/inter/";
+  for (const name of [
+    "@fontsource/anton",
+    "@fontsource/ibm-plex-mono",
+    "@fontsource-variable/inter",
+  ]) {
+    if (vite.includes("## " + name + " - ")) continue;
+    const pkg = "node_modules/" + name + "/";
     const meta = JSON.parse(await readFile(pkg + "package.json", "utf8"));
     const license = await readFile(pkg + "LICENSE", "utf8");
-    return (
-      vite +
-      "\n\n## " +
-      meta.name +
-      " - " +
-      meta.version +
-      " (" +
-      meta.license +
-      ")\n\n" +
-      license
-    );
+    vite += `\n\n## ${meta.name} - ${meta.version} (${meta.license})\n\n${license}`;
   }
   return vite;
 }
@@ -31,6 +26,9 @@ export async function finishRelease(dir: string) {
   // Cache only public files from known asset families. Never glob the repo.
   const files = (await readdir(dir, { recursive: true }))
     .map((name) => name.replaceAll("\\", "/"))
+    // The playable clip is a separate entry point. It has its own standalone
+    // file, so the game cache never needs its player, cover or videos.
+    .filter((name) => !name.startsWith("code/echo-"))
     .filter((name) =>
       /^(?:index\.html|notices\.txt|blackout\.webmanifest|mark\.svg|icon-\d+\.png|island[-a-z]*\.webp|code\/[a-zA-Z0-9_-]+\.(?:js|css)|assets\/[a-zA-Z0-9_-]+\.woff2|sound\/[a-z]+\.mp3)$/.test(
         name,

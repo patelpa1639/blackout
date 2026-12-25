@@ -3,6 +3,7 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { build } from "vite";
 import react from "@vitejs/plugin-react";
 import { notices } from "../hosting/release";
+import { playableClip } from "./portable-clip";
 
 function data(mime: string, bytes: Buffer | string) {
   return "data:" + mime + ";base64," + Buffer.from(bytes).toString("base64");
@@ -56,8 +57,6 @@ if (
 
 const css = Buffer.from(styles[0].source).toString();
 const js = scripts[0].code;
-if (/<\/script/i.test(js) || /<!--/.test(js))
-  throw Error("A script delimiter cannot be embedded in the HTML file.");
 if (/<\/style/i.test(css) || /url\((?!["']?data:)/.test(css))
   throw Error("The portable CSS must embed every asset.");
 const files: Record<string, string> = {
@@ -73,42 +72,54 @@ for (const clip of ["harbor", "focus", "trip", "miss", "restore"]) {
   files[name] = data("audio/mpeg", await readFile("public/" + name));
 }
 const icon = data("image/png", await readFile("public/icon-180.png"));
-const hash = createHash("sha256").update(js).digest("base64");
-const policy = [
-  "default-src 'none'",
-  "base-uri 'none'",
-  "form-action 'none'",
-  "connect-src 'none'",
-  "img-src data: blob:",
-  "media-src data:",
-  "font-src data:",
-  "style-src 'unsafe-inline'",
-  "script-src 'sha256-" + hash + "'",
-].join("; ");
-const html = [
-  "<!doctype html>",
-  '<html lang="en"><head>',
-  '<meta charset="utf-8">',
-  '<meta http-equiv="Content-Security-Policy" content="' + policy + '">',
-  '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=contain">',
-  '<meta name="theme-color" content="#070d18">',
-  '<link rel="icon" href="' + icon + '">',
-  "<title>Blackout • Offline edition</title>",
-  "<style>" + css + "</style>",
-  '</head><body><div id="root"></div>',
-  "<noscript>Open this file in a browser with JavaScript enabled to play Blackout.</noscript>",
-  '<script type="application/json" id="blackout-assets">' +
-    JSON.stringify(files) +
-    "</script>",
-  "<script>" + js + "</script>",
-  "</body></html>",
-  "",
-].join("\n");
+function documentHtml(clip?: Awaited<ReturnType<typeof playableClip>>) {
+  const script = clip?.script ?? js;
+  if (/<\/script/i.test(script) || /<!--/.test(script))
+    throw Error("A script delimiter cannot be embedded in the HTML file.");
+  const hash = createHash("sha256").update(script).digest("base64");
+  const policy = [
+    "default-src 'none'",
+    "base-uri 'none'",
+    "form-action 'none'",
+    "connect-src 'none'",
+    "img-src data: blob:",
+    "media-src data:",
+    "font-src data:",
+    "style-src 'unsafe-inline'",
+    "script-src 'sha256-" + hash + "'",
+  ].join("; ");
+  return [
+    "<!doctype html>",
+    '<html lang="en"><head>',
+    '<meta charset="utf-8">',
+    '<meta http-equiv="Content-Security-Policy" content="' + policy + '">',
+    '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=contain">',
+    '<meta name="theme-color" content="#070d18">',
+    '<link rel="icon" href="' + icon + '">',
+    clip
+      ? "<title>Blackout | Beat Echo in three</title>"
+      : "<title>Blackout • Offline edition</title>",
+    "<style>" + css + "</style>" + (clip?.style ?? ""),
+    '</head><body><div id="root"></div>' + (clip?.intro ?? ""),
+    "<noscript>Open this file in a browser with JavaScript enabled to play Blackout.</noscript>",
+    '<script type="application/json" id="blackout-assets">' +
+      JSON.stringify(files) +
+      "</script>",
+    "<script>" + script + "</script>",
+    "</body></html>",
+    "",
+  ].join("\n");
+}
+async function save(path: string, html: string) {
+  await writeFile(path, html);
+  console.log(
+    path +
+      " · " +
+      (Buffer.byteLength(html) / 1e6).toFixed(2) +
+      " MB · standalone",
+  );
+}
 await mkdir("release", { recursive: true });
-await writeFile(file, html);
-console.log(
-  file +
-    " · " +
-    (Buffer.byteLength(html) / 1e6).toFixed(2) +
-    " MB · standalone",
-);
+await save(file, documentHtml());
+const clip = await playableClip(js, files["island-dark.webp"], data);
+await save("release/Blackout-Challenge.html", documentHtml(clip));

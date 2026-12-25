@@ -8,7 +8,7 @@ import { recording } from "../game/echo";
 const press = (page: Page, name: string) =>
   page.getByRole("button", { name, exact: true }).click();
 
-async function disconnected(page: Page) {
+async function disconnected(page: Page, clip = false) {
   const observed: string[] = [];
   page.on("pageerror", (error) => observed.push(error.message));
   page.on("request", (r) => {
@@ -21,13 +21,46 @@ async function disconnected(page: Page) {
   });
   await page.context().setOffline(true);
   const copy = test.info().outputPath("Blackout offline #1 (en).html");
-  await copyFile("release/Blackout.html", copy);
+  await copyFile(
+    clip ? "release/Blackout-Challenge.html" : "release/Blackout.html",
+    copy,
+  );
   await page.goto(pathToFileURL(copy).href);
-  await expect(
-    page.getByRole("button", { name: "Start incident" }),
-  ).toBeVisible();
+  if (clip) await expect(page.locator(".clip-preview")).toBeVisible();
+  else
+    await expect(
+      page.getByRole("button", { name: "Start incident" }),
+    ).toBeVisible();
   return observed;
 }
+
+test("the playable film opens a saved practice attempt without fetching media", async ({
+  page,
+}) => {
+  const observed = await disconnected(page, true);
+  const video = page.locator("video");
+  await page.getByRole("button", { name: /Watch 0:10/ }).click();
+  await expect
+    .poll(() =>
+      video.evaluate(
+        (v: HTMLVideoElement) => v.currentSrc.startsWith("data:") || !!v.error,
+      ),
+    )
+    .toBe(true);
+  await page.getByRole("link", { name: "Play Echo’s mistake" }).click();
+  await expect(page.locator("#challenge, video, #clip-assets")).toHaveCount(0);
+  await expect(page.locator(".lesson-note")).toContainText("30 seconds");
+  await press(page, "Take over here");
+  await expect(page.locator(".brief")).toContainText("test 2");
+  await page.reload();
+  for (const name of ["database", "cache", "workers"]) {
+    await page.locator("[data-node=" + name + "]").click();
+    await page.locator(".repair").click();
+    await expect(page.locator(".reading")).toHaveCount(0);
+  }
+  await expect(page.locator(".win")).toContainText("one fewer repair");
+  expect(observed).toEqual([]);
+});
 
 test("a cold file supports typed repairs, reload, sound and reports without any connections", async ({
   page,
@@ -48,6 +81,7 @@ test("a cold file supports typed repairs, reload, sound and reports without any 
     "three",
     "react",
     "@fontsource/anton",
+    "@fontsource/ibm-plex-mono",
     "@fontsource-variable/inter",
   ])
     expect(notices).toContain("## " + item + " -");
