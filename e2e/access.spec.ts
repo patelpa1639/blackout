@@ -213,4 +213,15 @@ test("the interactive guide and a service report support keyboard and screen rea
   await page.getByRole("slider").press("End");
   await expect(page.locator(".pin.ok")).toHaveCount(5);
   await audit(page, "Lesson completion");
+  await page
+    .getByRole("button", { name: "Recorded Echo", exact: true })
+    .click();
+  await page.locator(".echo-reports summary").press("Enter");
+  await page.locator(".echo-json summary").press("Enter");
+  await expect(page.locator(".echo-json pre")).toBeVisible();
+  await audit(page, "Recording inputs and decision controls");
+  await page.keyboard.press("Escape");
+  await expect(
+    page.getByRole("button", { name: "Recorded Echo", exact: true }),
+  ).toBeFocused();
 });

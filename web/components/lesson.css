@@ -4,6 +4,23 @@
   color: var(--aqua);
   min-height: 42px;
   padding-inline: 12px;
+  border-radius: 999px;
+  background: #081b28c7;
+  border: 1px solid #64ddcc45;
+}
+.lesson-host:hover {
+  border-color: var(--aqua);
+}
+.lesson-host svg:last-child {
+  width: 15px;
+}
+@media (max-width: 390px) {
+  .lesson-host {
+    padding-inline: 8px;
+  }
+  .lesson-host svg:last-child {
+    display: none;
+  }
 }
 .guided .eyebrow {
   justify-content: space-between;

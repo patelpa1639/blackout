@@ -14,7 +14,7 @@ In Blackout, each building runs part of a fictional store. Inspect a service, ma
 2. Select **Order trace**. Compare the successful HTTP reply with the inventory count. Open a building to read its report.
 3. Select **Take over here** before Echo finishes. Try a different repair. Compare your decisions with Echo’s on the results screen.
 
-For a harder start, open `#demo/north?step=2`. Echo has just wasted 30 seconds. Can you save a repair? Use **Share this step** to send someone else the same decision.
+For a harder start, open `#demo/north?step=2`. Echo has just wasted 30 seconds. Can you save a repair? Select **Recorded Echo** to see which reports it had opened before the mistake. Use **Share this step** to send someone else the same decision.
 
 ![A failed catalog check and the illuminated service map in Afterimage](docs/images/afterimage.jpg)
 

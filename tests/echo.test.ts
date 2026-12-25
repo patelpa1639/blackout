@@ -4,9 +4,13 @@ import { incidentIds, isDistrict, type District } from "../game/catalog";
 import { echo, headStart } from "../game/recording";
 import { recording } from "../game/echo";
 import { blackouts } from "../game/blackouts";
-import { playRecording, startRecording } from "../game/playback";
+import {
+  applyRecordedMove,
+  playRecording,
+  startRecording,
+} from "../game/playback";
 import { inspect, latest, misses } from "../game/engine";
-import { observation } from "../tools/observation";
+import { beforeDecision, observation } from "../game/observation";
 import { check } from "../lab/check";
 for (const id of [...incidentIds, ...blackouts])
   test("Echo can replay " + id, async () => {
@@ -75,4 +79,47 @@ test("the player and the recording pay the same penalty for the same mistake", a
   const skipped = structuredClone(take);
   skipped.moves.shift();
   await assert.rejects(playRecording(skipped), /inspection/);
+});
+
+test("every guided decision shows the model input before the move, without the answer", async () => {
+  let checked = 0;
+  for (const id of [...incidentIds, ...blackouts]) {
+    const take = recording(id);
+    const finished = await playRecording(take);
+    let live = await startRecording(id);
+    for (const [step, move] of take.moves.entries()) {
+      const earlier = take.moves.slice(0, step);
+      const { input, test } = beforeDecision(finished, earlier);
+      assert.equal(test, live.turns.length - 1);
+      assert.deepEqual(
+        input,
+        observation(live, earlier),
+        id + " decision " + (step + 1),
+      );
+      assert.equal(input.history.length, step);
+      assert(!JSON.stringify(input).includes("exchange"));
+      live = (await applyRecordedMove(live, move, move.duration)).state;
+      checked++;
+    }
+  }
+  assert(checked >= 100);
+});
+
+test("Echo had a warning about stale data before the first North penalty", async () => {
+  const north = recording("north");
+  const state = await playRecording(north);
+  const { input, test } = beforeDecision(state, north.moves.slice(0, 1));
+  assert.equal(test, 0);
+  assert.equal(input.trace.at(-1)?.status, 200);
+  assert.equal(input.board.filter((d) => d.report).length, 1);
+  assert.match(
+    input.board.find((d) => d.node === "cache")?.report ?? "",
+    /Fix the source first/,
+  );
+  const database = input.board.find((d) => d.node === "database");
+  assert.equal(database?.status, "unknown");
+  assert(!database?.report && !database?.repair);
+  assert.deepEqual(input.history, [
+    { kind: "inspect", node: "cache", penalty: 0 },
+  ]);
 });

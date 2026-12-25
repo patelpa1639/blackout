@@ -19,7 +19,7 @@
 
 - **Convex:** live rooms, service checks, shared scores, rate limits and static hosting (`convex/convex.config.ts`, `convex/schema.ts`, `convex/shifts.ts`, `convex/probes.ts`, `convex/boards.ts`, `convex/http.ts`)
 - **Daytona:** optional build tooling for a disposable reproduction sandbox, tested locally with a simulated remote adapter (`tools/reproduce.ts`, `tools/sandbox/runner.ts`, `tests/sandbox.test.ts`)
-- **Mastra:** recording workflow for the Echo opponent and interactive guide (`tools/record.ts`, `tools/observation.ts`, `game/echo/north.json`, `game/playback.ts`)
+- **Mastra:** recording workflow for the Echo opponent and interactive guide (`tools/record.ts`, `game/observation.ts`, `game/echo/north.json`, `game/playback.ts`)
 - **Sentry:** captures test-store exceptions and request breadcrumbs through an in-memory SDK transport (`lab/sentry.ts`, `lab/check.ts`, `game/evidence.ts`, `web/components/Proof.tsx`)
 
 ## Log

@@ -23,6 +23,12 @@ For an alternate demonstration, append `#demo/north?step=2` to the game address.
 
 On the web, use **Share this step** in the guide to pause it and copy the link. A recipient starts at the same decision. Guided practice runs in the browser. It needs no room and adds no score to any board.
 
+## Check Echo’s decision
+
+Open **Recorded Echo** on a guided run. **What Echo saw** shows the test before the selected move. Expand the report count to see which services Echo had inspected. Select **View model input** to read or save the reconstructed data in JSON, a text format for structured data.
+
+In North at decision 2, the Cache report already told Echo to fix the source. The Database report was still closed. Select **Try from test 1** to act before the mistake. Starting from test 1 lets you beat Echo by two repairs. **Take over here** on the main guide starts after the move, on test 2. You can still beat Echo by one.
+
 ## Play as a team
 
 1. Select **Play together**. Pick an incident and mode.

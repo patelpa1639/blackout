@@ -11,7 +11,7 @@ import {
   type Scenario,
 } from "../game/catalog";
 import type { Shift } from "../game/engine";
-import { observation } from "./observation";
+import { observation } from "../game/observation";
 import type { Recording, RivalMove } from "../game/recording";
 import { startRecording, applyRecordedMove } from "../game/playback";
 

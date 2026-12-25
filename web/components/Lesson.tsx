@@ -5,6 +5,7 @@ import {
   ArrowRight,
   Bot,
   Check,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   GitBranch,
@@ -23,7 +24,7 @@ import {
   type District,
 } from "../../game/catalog";
 import { lessonFrame, type Lesson } from "../../game/lesson";
-import { recording } from "../../game/echo";
+import { EchoDecision } from "./EchoDecision";
 import { City, type Display } from "../city/City";
 import { statusMap } from "../city/signals";
 import { cue } from "../audio";
@@ -132,8 +133,14 @@ export function GuidedDrill({
           <ArrowLeft />
           <Wordmark />
         </button>
-        <button className="lesson-host" onClick={() => examine("about")}>
+        <button
+          className="lesson-host"
+          aria-haspopup="dialog"
+          title="See what Echo knew before each decision"
+          onClick={() => examine("about")}
+        >
           <Bot /> Recorded Echo
+          <ChevronDown aria-hidden />
         </button>
         <nav aria-label="Guide controls">
           {!portable && (
@@ -252,8 +259,8 @@ export function GuidedDrill({
         <button
           className="history"
           onClick={() => examine("about")}
-          aria-description="View Echo’s recording notes"
-          title="View Echo’s recording notes"
+          aria-description="See what Echo knew before each decision"
+          title="See what Echo knew before each decision"
         >
           <Bot />
           <span>Echo</span>
@@ -283,29 +290,7 @@ export function GuidedDrill({
         </Modal>
       )}
       {open === "about" && (
-        <Modal title="How Echo played" kicker="Recorded replay" onClose={close}>
-          <p>
-            Mastra recorded a run by {recording(state.incident).model} on a DGX
-            Spark. The model inspected services and chose repairs. The game
-            checked each order.
-          </p>
-          <div className="notice">
-            <Bot />
-            <span>
-              {move
-                ? "“" + move.radio + "”"
-                : "Waiting for the first inspection."}
-            </span>
-          </div>
-          <p>
-            The guide slows down each step so you can read it. Echo’s clock
-            shows its recorded time and penalties. Solo practice and replay run
-            on this device.
-          </p>
-          <button className="primary full" onClick={close}>
-            Back to guide
-          </button>
-        </Modal>
+        <EchoDecision state={state} step={step} jump={jump} close={close} />
       )}
       {peek && (
         <Modal

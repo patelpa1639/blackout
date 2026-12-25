@@ -1,0 +1,145 @@
+.decision .stepper {
+  margin: 14px 0;
+  color: var(--text);
+}
+.decision .stepper button {
+  min-width: 44px;
+  min-height: 38px;
+}
+.decision-meta,
+.echo-trace,
+.echo-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.decision-meta {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.decision-meta h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 17px;
+}
+.decision-meta span {
+  font: 12px var(--mono);
+  color: var(--muted);
+}
+.echo-input,
+.echo-choice {
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: #091322;
+  padding: 16px 18px;
+}
+.echo-trace {
+  margin-top: 10px;
+  gap: 6px 12px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--text);
+}
+.echo-trace code {
+  color: var(--red);
+}
+.echo-input p,
+.echo-choice p {
+  margin-top: 10px;
+}
+.echo-input p b {
+  color: var(--ink);
+}
+.echo-choice {
+  margin-top: 10px;
+  background: #15253b;
+}
+.echo-choice h3 svg {
+  color: var(--sun);
+}
+.echo-choice > b {
+  font-size: 13px;
+  margin-top: 7px;
+  display: block;
+}
+.echo-await {
+  margin-top: 17px;
+}
+.echo-reports {
+  margin-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.echo-reports summary {
+  padding: 12px 0 0;
+  color: var(--aqua);
+}
+.echo-reports dl {
+  display: grid;
+  gap: 10px;
+  font-size: 13px;
+  margin: 15px 0 0;
+}
+.echo-reports dl div {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: 76px 1fr;
+}
+.echo-reports dt {
+  font-weight: 650;
+}
+.echo-reports dd {
+  margin: 0;
+  color: var(--text);
+}
+.echo-json {
+  margin-top: 5px;
+}
+.echo-json summary {
+  padding: 11px 0;
+}
+.echo-json pre {
+  font: 12px/1.65 var(--mono);
+  color: #d4f2f5;
+  background: #030a13;
+  padding: 13px;
+  border-radius: 7px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow: auto;
+  max-height: min(340px, 40vh);
+}
+.echo-json pre:focus-visible {
+  outline: 2px solid var(--sun);
+}
+.echo-json a {
+  margin-bottom: 14px;
+}
+.echo-actions {
+  margin-top: 6px;
+}
+.decision .echo-actions .full + .full {
+  margin: 0;
+}
+@media (max-width: 525px) {
+  .echo-actions {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .echo-input,
+  .echo-choice {
+    padding: 13px;
+  }
+  .echo-reports dl div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .echo-trace {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .decision-meta h3 {
+    font-size: 16px;
+  }
+}
