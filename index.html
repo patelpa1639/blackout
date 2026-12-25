@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>Blackout • Incident simulator</title>
+  </head>
+  <body>
+    <header>
+      <strong
+        ><svg width="26" height="30" viewBox="0 0 26 30">
+          <path fill="#ffbf45" d="M12 0H24L14 12H24L4 30L10 17H1Z" />
+        </svg>
+        BLACKOUT</strong
+      ><span>INCIDENT SIMULATOR</span
+      ><button id="invite">Copy room link ↗</button>
+    </header>
+    <main>
+      <section id="map">
+        <canvas></canvas>
+        <div id="pins"></div>
+        <div id="legend">● Online　<b>● Offline</b></div>
+        <small>SECTOR 01　/　METRO</small>
+      </section>
+      <aside>
+        <div id="brief"></div>
+        <div id="panel"></div>
+      </aside>
+    </main>
+    <footer>
+      <div>EVENT LOG</div>
+      <section id="log" aria-live="polite"></section>
+    </footer>
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>
