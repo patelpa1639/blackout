@@ -1,16 +1,64 @@
 # Blackout
 
-Run a five-minute incident drill. Inspect the city, identify the failing service and choose a response. An unsuccessful response costs 30 seconds. Loss is a simulated $10,000 per minute, including penalties.
+![Blackout. Five minutes to fix the outage. One order to prove it. The city of Port Meridian at night.](public/blackout-card.jpg)
 
-## Local play
+**The store says 200 OK. Nobody can buy anything.** A cache has zero items. The warehouse has 12,402. Your crew has five minutes to find out why.
 
-Use Node 22.17 or later. Run `npm ci`, then `npm run backend`. Wait until Convex writes the local environment file. In another terminal run `npm run dev`. Open the Vite address. Copy a room link into a second tab to play together on this computer. Anyone with that link and backend access can act. Refresh to reconnect. Go to the root URL for the incident menu.
+In Blackout, each building runs part of a fictional store. Inspect a service, make a repair and watch order **B-417** travel through the city again. The lights come back when a test customer can enter, find the right stock, pay $12.99 and get a dispatch ticket.
 
-## Verification
+[Build Break log](hackathon.md) · [How to play](docs/play.md) · [How the tests work](docs/architecture.md) · [Run and verify](docs/run.md)
 
-- `npm test` checks the game rules and a standalone HTTP checkout reproduction. Release 2.8 sends the wrong field. Release 2.7 restores the expected field.
-- `npm run smoke` uses installed Chrome with both local servers running on default ports. It tests all three drills and shared actions.
-- `npm run build` builds the client against the configured Convex URL. A local URL only works on this machine.
-- Optional `npm run sandbox` runs the same checkout reproduction in Daytona with a shell-only DAYTONA_API_KEY. This creates a remote sandbox and may consume credits. The script requests deletion on exit.
+## Play in the first minute
 
-The city is an isometric canvas. The game uses simulated service state. The checkout reproduction is separate from the game. Before public release, connect the probe to incident resolution, add usage limits and room expiry, and configure a hosted backend.
+1. Open **Guided demo**. A recorded AI operator called Echo investigates the empty catalog. The demonstration takes about 27 seconds. With reduced motion, use **Next step**.
+2. Select **Order trace**. Compare the successful HTTP reply with the inventory count. Open a building to read its report.
+3. Select **Take over here** before Echo finishes. Try a different repair. Compare your decisions with Echo’s on the results screen.
+
+For a harder start, open `#demo/north?step=2`. Echo has just wasted 30 seconds. Can you save a repair?
+
+![A failed catalog check and the illuminated service map in Afterimage](docs/images/afterimage.jpg)
+
+## Start locally
+
+Use Node.js 22.22 or later and npm. The game needs no login. A fresh checkout can run the entire multiplayer game locally.
+
+```sh
+npm ci
+npm run backend
+```
+
+Wait for Convex to report that the functions are ready. Leave it running. In another terminal, run the following command.
+
+```sh
+npm run dev
+```
+
+Open [the game](http://127.0.0.1:5173/), [the guided repair](http://127.0.0.1:5173/#demo) or [Echo’s mistake](http://127.0.0.1:5173/#demo/north?step=2). The local links work on the computer running the two processes.
+
+**One file, offline.** After `npm ci`, run `npm run portable`. Open `release/Blackout.html` directly in a browser. It includes the city, campaign, recorded runs, puzzle builder and reports. Live rooms and standings need the backend.
+
+## Play with other people
+
+- **Play together** reserves up to four seats. Open the invitation in another tab. The host starts the clock. Select **Watch only** to give an observer a separate link.
+- **Break the city** lets one person choose the faults. Send the challenge to other crews. Every team gets a fresh copy. **Daily outage** gives everyone the same mystery for one UTC day.
+- **Race Echo** gives you a 20-second head start against a recorded model run. Echo can make mistakes. Its times stay off the human leaderboard.
+- **Replay** lets you revisit an earlier test. **Practice from here** starts a separate attempt and leaves the original score intact.
+
+![B-417 reached the docks. The city lights are back on.](docs/images/delivery.jpg)
+
+## Verify a repair
+
+```sh
+npm run reproduce -- replica cache database cache
+```
+
+This starts a temporary local server. The first cache refresh copies the same zero. Switching the read source fixes the database view. Only the second refresh supplies the correct stock. The final order returns `201` and ticket `B-417`. Run `npm run reproduce` to exercise all 29 scenarios.
+
+| Integration | What to inspect |
+| --- | --- |
+| [Convex](convex/shifts.ts) | Room state, seat checks, timers, subscriptions, [HTTP trials](convex/probes.ts), [leaderboards](convex/boards.ts) and [static hosting](convex/http.ts). |
+| [Sentry](lab/sentry.ts) | The SDK captures synthetic exceptions in memory. An order trace shows the failure, release, event ID and service requests. No Sentry account is needed. |
+| [Mastra](tools/record.ts) | A workflow recorded [29 Echo runs](game/echo) with Qwen4-35B-FP8 on a DGX Spark. Playback uses the same [rules](game/engine.ts) as a player. No live inference is needed. |
+| [Daytona](tools/reproduce.ts) | Optional developer tool for running the same order test in a disposable private sandbox. The local reproduction and automated tests need no Daytona account. |
+
+All orders, money and outages are simulated. The checks execute against a working test store. No payment processor, real merchant or production service is involved.

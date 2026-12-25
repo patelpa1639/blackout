@@ -1,0 +1,85 @@
+# Run and verify Blackout
+
+Use a recent macOS or Linux shell with Node.js 22.22 or later. The checkout includes `.nvmrc` and `package-lock.json`. Node 22.22.0 and npm 10.9.2 were used for local verification. The commands below assume a fresh copy of the repository.
+
+## Test the store without a backend
+
+```sh
+npm ci
+npm run verify
+npm run reproduce
+npm run reproduce -- replica cache database cache
+```
+
+`verify` runs TypeScript, the unit tests and a production build. The reproduction starts its own temporary loopback server on an available port. With no arguments, it tests the standard recovery path for each incident. The example replays the empty catalog, including a premature refresh. The final line should say `4 HTTP checks · 1/1 order delivered`.
+
+The first argument is a campaign ID or a [custom outage name](../game/blackouts.ts). The remaining arguments are ordered service IDs. Use `--initial` as the only argument after the ID to stop at the first test.
+
+## Play locally
+
+In one terminal run `npm run backend`. The Convex CLI sets up a local, anonymous deployment. Let it finish its first build. Leave the process running. In a second terminal run `npm run dev`. Open [the development server](http://127.0.0.1:5173/).
+
+| Address | Purpose |
+| --- | --- |
+| `http://127.0.0.1:5173/` | Vite development server with live editing. |
+| `http://127.0.0.1:3210` | Local Convex client connection. |
+| `http://127.0.0.1:3211/` | Local HTTP actions and the staged frontend. |
+| `http://127.0.0.1:3211/trial/replica` | A failed order with HTTP 200 and `passed: false`. |
+| `http://127.0.0.1:3211/trial/replica?fix=database,cache` | A delivered order with HTTP 201. |
+
+The dev server reads `VITE_CONVEX_URL` on startup. Restart Vite after creating or switching the local backend. If there is no compatible backend, the client offers solo play. A local link opened on another computer would refer to that computer’s own network interface.
+
+## Check the hosted build locally
+
+Keep the local backend running. The following commands create local test records.
+
+```sh
+npx playwright install chromium firefox webkit
+npm run test:backend
+npm run stage
+CI=1 npm run test:staged
+CI=1 npm run test:portable
+```
+
+`CI=1` selects Playwright’s Chromium. Omit it to use installed Google Chrome. The other projects use WebKit and Firefox. Browser installation is a one-time download for this Playwright version.
+
+- `test:backend` sends simultaneous room actions, verifies seats and compares server responses with the fixture in the checkout. Restart the local watcher if it missed a change outside the Convex folder.
+- `stage` verifies both local destinations before building and uploading to the local static hosting component. It compares the delivered JavaScript and CSS with the build, both compressed and plain. Open [the staged game](http://127.0.0.1:3211/) or [the demo](http://127.0.0.1:3211/#demo).
+- `test:staged` covers real rooms, reloads, scoreboards, the guide, accessibility, layout, offline caching and client recovery.
+- `test:portable` creates the single HTML file. It opens a renamed copy offline in all three engines. The tests check typed repairs, saved state, reports, named outages and attempted network connections.
+
+### Real-time multiplayer checks
+
+| Command | Exercise |
+| --- | --- |
+| `npm run test:crews -- 24` | 24 four-seat crews, each with a spectator, against one local board. Two responders submit the same repair. Only one can win the turn. A separate client checks the final rankings. |
+| `CI=1 npm run test:relay -- 1` | Four players and a spectator rotate through reloads across three browser engines. The number is the approximate practice duration in minutes. Run after local staging. |
+| `CI=1 npm run test:soak -- 6` | A temporary release build tests a real five-minute timeout and verifies recovery after a socket disconnect. Longer durations exercise repeated interruptions. |
+
+Use the default local ports. These scripts do not accept a public game URL. If room creation hits the local rate limit, let it refill before starting another batch.
+
+## Offline options
+
+In the staged or HTTPS game, open **Settings**. Select **Save** under **Play offline**. Reopen the game on the same device. Select **Remove** in Settings to remove that saved copy. Browser support and storage availability vary.
+
+For a file that can launch without a prior visit, use `npm run portable`. It writes `release/Blackout.html`. Open it in a current desktop browser that permits local JavaScript. Use **Open outage** to play an offline challenge by name. Moving the file or opening a private window can change access to saved browser data.
+
+## Optional developer tools
+
+**Echo recordings.** Configure `BLACKOUT_MODEL_URL` with an OpenAI-compatible loopback base URL, including the API version path. Set `BLACKOUT_MODEL` to the local model ID. If needed, supply `BLACKOUT_MODEL_KEY` in the shell. Run `npm run record -- replica` for one case or `npm run record -- --custom` for the builder cases. Review the recordings in `.work/recordings/`. The shipped files are never replaced automatically.
+
+**Daytona.** With a Daytona key already in the shell as `DAYTONA_API_KEY`, `npm run sandbox -- replica cache database cache` creates a remote sandbox and can use account credits. This is optional. The runner requests deletion even when execution fails. Check the Daytona dashboard if the network or cleanup call fails.
+
+## Production notes
+
+Use a separate Convex project for a public release. The local anonymous project is for development. Once the intended production target is configured, `npm run deploy` uses the static hosting CLI to deploy the backend and the frontend. This command modifies a remote deployment. The package builds the frontend with its production Convex URL.
+
+Open the target site from a clean browser profile. Check `#demo` and a single shared practice run. Check the two trial paths above on the same origin. Verify that the public links use the deployed host and that a read-only viewer cannot repair a service. Keep load tests on local data.
+
+### Privacy and access
+
+The app has no account login. Treat the invitation as permission to join a room. A random seat credential stays in tab storage and is separate from the shared URL. A watch-only link can view the incident and its history. The server stores game state, crew choices, synthetic evidence and board entries. Game records are scheduled for removal after 30 days. Local preferences and best times remain in the browser until cleared. Access to a completed board does not prove a player’s real identity.
+
+Keep `.env.local`, `.convex/`, `.work/`, test output and exported files out of the public repository. The browser needs only public service addresses. Do not put keys in variables prefixed with `VITE_`.
+
+[Architecture](architecture.md) · [Back to Blackout](../README.md)

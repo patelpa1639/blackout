@@ -1,0 +1,48 @@
+# What makes the city light up
+
+Blackout is an incident exercise for one to four players. The city visualizes the result of software checks. A player can request a repair. Only a completed test can mark a shared incident as restored.
+
+## Follow B-417
+
+The [store](../lab/store.ts) gives each test a fresh inventory configuration, payment ledger, connection pool and dispatch queue. The customer and the handlers exchange Web Standard `Request` and `Response` objects in memory. One outer HTTP request runs the exercise in a shared room. No live payment requests leave the exercise.
+
+| Attempted request | Condition for continuing | Possible failure |
+| --- | --- | --- |
+| `GET /store` | The entrance accepts shoppers. | The main route is closed. |
+| `GET /catalog` | The saved item count matches the warehouse. | A stale cache can answer `200` with zero items. |
+| `POST /payments` | The terminal charges 1,299 cents. | Release 2.8 sends `amount`. The terminal expects `amountCents`. |
+| `POST /orders` | The queue returns the paid ticket B-417. | Idle workers hold all eight database connections. |
+
+The customer stops on the first failed check. A test records only attempted requests. The [trace viewer](../web/components/OrderSteps.tsx) displays the actual fixture message bodies. It compares the selected order with its immediate predecessor. Older rooms without saved bodies keep their original summaries.
+
+**Why the database matters.** The cache reads stock from a replica. If that copy is behind, a refresh just saves zero again. Changing the source fixes one fault. The next refresh supplies the correct stock. In [the engine](../game/engine.ts), changing the source therefore counts as progress even if the order still fails at the catalog.
+
+## From a click to a crew result
+
+1. [The client](../web/session.ts) sends the service, seat credential and current test number. It subscribes to room state and the crew roster. A distinct read-only feed lets an observer follow the same state.
+2. [A Convex mutation](../convex/shifts.ts) checks the seat, rate limit, phase and test number. A mutation is a transaction. It records the pending repair, stops the decision clock and schedules the test. Concurrent submissions against an old test number cannot apply twice.
+3. [A scheduled action](../convex/probes.ts) asks the server for the current repair sequence. It calls [the trial route](../convex/http.ts). If that request fails, the action runs the same code inside Convex. An eight-second retry covers interrupted work. The trace identifies which path completed the turn.
+4. An internal mutation checks that the room still needs that result. It records the report, updates the clock and schedules the next deadline. Stale timeouts and duplicate test completions have no effect.
+5. A verified timed win on a shared challenge updates [the board](../convex/boards.ts) in the same transaction. Rankings use elapsed milliseconds and crew number. Practice, offline runs, spectators and Echo do not create leaderboard entries.
+
+[The schema](../convex/schema.ts) keeps shifts, members, feeds and boards separate. Indexes support lookups by room and UTC day. Scheduled functions remove game records after 30 days. The [rate limiter and static host](../convex/convex.config.ts) are registered Convex components.
+
+## Evidence and replay
+
+**Sentry.** [The drill client](../lab/sentry.ts) creates a fresh SDK client and scope for each failed order. It captures the synthetic exception, release and a breadcrumb for each attempted request. A breadcrumb is a short record of what happened before the error. The final step can be an error even with a successful status code. A custom in-memory transport captures the event without sending it to an external Sentry project. [Grouping](../game/evidence.ts) uses the service and error type and stops at the selected point in the replay.
+
+**Mastra.** [The recording workflow](../tools/record.ts) ran Qwen4-35B-FP8 on a DGX Spark for the six campaign incidents and 23 custom outages. The model received a [limited view](../tools/observation.ts) of the city. In custom runs, an unopened service exposes its job, with its findings and repair hidden. The model picked an inspection or repair. The game measured each decision and computed the result. The [recordings](../game/echo) include the mistakes.
+
+[Playback](../game/playback.ts) repeats the decisions through the same checks. It verifies times, penalties and delivery. For example, [North](../game/echo/north.json) has two ineffective repairs. Those cost Echo 60 seconds. The race gives the player a separate 20-second head start. The [guided demonstration](../game/lesson.ts) advances at reading speed and offers an unranked handoff at each unfinished test.
+
+**Rewind.** A practice branch reconstructs the service configuration at an earlier test. Only changes that actually altered a service survive when nested histories are shortened. The new attempt gets a fresh clock. No points or identity transfer from the source room.
+
+**Daytona.** The optional [sandbox runner](../tools/sandbox/runner.ts) bundles only the reproduction program and the selected plan. It requests a private, ephemeral sandbox with networking blocked, runs one fixed command and requests deletion in a `finally` block. Tests exercise the real bundle locally and simulate the remote adapter. No remote sandbox is required for gameplay.
+
+## Rendering and offline play
+
+[Three.js](../web/city/renderer.ts) renders a city built from procedural geometry, lights, traffic and harbor reflections. The [order path](../web/city/journey.ts) follows the attempted services. The [still view](../web/city/Still.tsx) projects the same state and controls onto pre-rendered city artwork when 3D is unavailable. Buildings have keyboard-accessible HTML controls.
+
+The [optional service worker](../hosting/offline-worker.ts) caches a versioned list of public assets. It excludes rooms, trials and subscription traffic. The [standalone edition](../tools/portable.ts) embeds its assets, omits deployment configuration and blocks outgoing connections. Both run the same store locally. Neither can submit an offline score.
+
+[Run and verify](run.md) · [Play](play.md) · [Back to Blackout](../README.md)

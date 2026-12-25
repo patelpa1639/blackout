@@ -1,0 +1,56 @@
+# Field guide to Port Meridian
+
+A red building marks the service where a customer stopped. Amber marks a related problem. A question mark means nobody on your crew has opened that service yet. You can select the buildings or use **All services**.
+
+## First run
+
+Select **Start incident**. The Payments report shows what changed in release 2.8. Open **Order trace** to read the test store’s reply. Return to Payments and choose the repair. The order runs again.
+
+The clock counts decision time. Each ineffective repair costs 30 seconds. Testing time is free. A useful repair can reduce the number of faults even when the order still fails. The sales counter models $10,000 per minute. **Practice** gives you ten ineffective repairs and no deadline.
+
+## A one-minute demonstration
+
+| Where | What to do | What to notice |
+| --- | --- | --- |
+| Home | Open **Guided demo**. | The catalog returns HTTP 200. Its inventory count is wrong. |
+| Afterimage | Open **Order trace**. | The catalog returns zero. The shopper never reaches Payments. |
+| Map | Select **Database**. | The main database has 12,402 items. Its read replica, a copy for serving queries, has zero. |
+| Guide | Advance to **Read from primary**. Select **Take over here**. | Fixing the source left the cached copy unchanged. |
+| Practice | Inspect Cache. Select **Refresh cache**. | The payment clears. The dispatch service returns ticket B-417. |
+| Results | Select **Compare repairs**. | Your attempt appears beside the rest of Echo’s recorded run. |
+
+For an alternate demonstration, append `#demo/north?step=2` to the game address. This opens the moment after Echo refreshed the wrong data. The step number in the link starts at zero. Select **Take over here**. In North, the crew must also get dispatch working.
+
+## Play as a team
+
+1. Select **Play together**. Pick an incident and mode.
+2. Send the **Join crew** invitation to up to three teammates. On a local server, open it in another tab on the same computer. On a public host, a phone can scan the on-screen QR code.
+3. Select **Watch only** for an audience. This link has a separate address. Observers can read reports and follow the crew without taking a seat.
+4. Teammates can mark themselves ready. The host selects **Start together**. The clock starts after the first test returns.
+5. Inspect a service. Select **Check**, **On it** or **Hold**. Select a teammate’s message to open that service. A new test clears old signals.
+
+A refresh in the same browser tab normally restores the seat. Keep that tab and its room address. A disconnected tab cannot submit a repair. The other players can continue. A full room admits additional visitors as spectators.
+
+## Train or compete
+
+- **Choose incident** offers six campaign incidents in timed, practice or Echo mode.
+- **Race Echo** replays a recorded AI run. The guide advances at reading speed. A race uses the recorded decision times and gives you 20 seconds before Echo starts.
+- **Break the city** opens the builder. Pick or shuffle faults. A preview shows where the test stops. **Create challenge** shares a fresh board. The offline file uses outage names in place of live links.
+- **Daily outage** picks one shared mystery at midnight UTC. Each entry creates a separate city and crew number. The board shows the eight fastest successful crews. A tied time goes to the earlier crew number.
+- **Challenge** on an eligible timed win creates a fresh attempt against the original result. **Replay** reviews inspections and tests. **Practice from here** lets you change a decision without changing anyone’s score.
+- **Incident report** explains causes and the repair sequence. Save the Markdown report for a debrief. Share the PNG scorecard when you want to keep the solution private.
+
+## Controls
+
+| Control | Effect |
+| --- | --- |
+| `1` through `5` | Inspect Gateway, Payments, Database, Workers or Cache, in that order. In the builder these keys switch faults. |
+| `Enter` | Activate the focused control. A number shortcut moves focus to the corresponding repair. |
+| `V` | Open the command channel. Type a command or use speech where available. Review the proposed action before confirming. |
+| `?` | Open the guide during regular play. |
+| `Esc` | Close a dialog, leave a selection or return from replay. |
+| **Settings** | Switch off motion, turn off shortcuts or choose the still image of the city. |
+
+Sound is optional. Voice input uses the browser’s speech service and can send audio to its provider. Blackout does not record the audio. In the standalone file the command channel accepts text only.
+
+[Back to Blackout](../README.md) · [Follow the order in code](architecture.md)
