@@ -1,14 +1,71 @@
 # Field guide to Port Meridian
 
+One order costs $12.99. Get **one payment**, **one packed item** and **one dispatch ticket**. You can play alone, host a vote or run a five-minute repair with a crew. All orders are fictional.
+
+[First call](#make-the-call) · [Host a vote](#host-a-vote) · [One-device rehearsal](#try-both-roles) · [Five-minute game](#run-a-full-incident) · [Controls](#controls)
+
+## Make the call
+
+1. Choose **Find the receipt** or **Charge again**. Your first guess is free. You can also press **A** or **B**.
+2. Read the new clue. Make the same choice again or switch. This answer counts.
+3. Compare both receipts. Look at Echo’s final answer. The AI made its picks in a recording before you played.
+4. Continue to **Market** and **Docks**. The game uses the working fix to move the order on, even if you missed it. Your score keeps the mistake.
+5. Select **Watch delivery** for a replay. Select **Play the flip side** for the same problems with three new clues. Finish it to unlock **Compare orders**.
+
+### Try one example
+
+Open `/#start/beacon`. You have one symptom and two possible causes. In this example the player starts with **Charge again**.
+
+![Choose a response to a frozen payment on the opening screen.](images/checkout.jpg)
+
+The ledger, a record of payments, shows one charge. The attempt is closed. Nothing is pending. You can still change your answer.
+
+![The new clue reports one payment. The first pick is B.](images/clue.jpg)
+
+Select **Find the receipt**. A returns the original receipt. B would create a second payment. In `/#start/lantern` the same screen freeze hides a closed attempt with **no** charge. The two answers trade places.
+
+![The two copies show $12.99 paid once and $25.98 paid twice.](images/receipts.jpg)
+
+**What if?** changes the clue without changing your score. Try **Reuse the original payment ID** at checkout. This test store can return a receipt it already has. It rejects a repeat of a closed unpaid attempt. Those are rules of the simulation. A frozen checkout alone is never proof that a payment failed.
+
+### Read the evidence
+
+- **Inspect tests** shows each request, its reply and the error for the failed fix. Open Echo’s tab to see the model, its words and the input it received.
+- **Share this order** opens a scorecard and a written debrief after the third stop. In the standalone game choose **Save results**. A challenge link starts a fresh run of the same order.
+- **Verify** runs the six tests again. Select **Rerun 6 tests**. The test file has no room, voter or score data. Save the debrief separately if you want your own decisions.
+
+## Host a vote
+
+1. Select **Host a vote** on the shared screen. Pick **Discuss** for control of each step. For automatic play, pick a 15, 30 or 60 second voting window.
+2. Select **Create vote room**. Share the voting link. On the hosted game, voters can scan the QR code or use **Join a vote** with the six-character code. For a local test use **Open voting tab** on the same computer.
+3. After someone joins, select **Start voting**. Each light represents a seat. It shows participation. A and B counts stay hidden.
+4. In Discuss mode, let everyone vote. Select **Show clue**. Ask the question on screen before selecting **Open final vote**.
+5. After the second vote, select **Test both fixes**. Compare the first and final bars. Ask which evidence mattered. Go to the next stop.
+6. At the end, open **Room results** for the group debrief. Voters can save their personal results. **Play the flip side** keeps the code and seats. Save any reports you need before starting the next order.
+
+**Scoring.** The room earns a point for a correct majority of final votes. A tie earns no point. A late voter can still answer an open question. Only a seat that answered both times can count as a switch or an improvement. A vote locks on selection.
+
+**Leaving.** The host controls belong to the original tab. Return to **Host a vote** in that tab to resume. Timed voting can continue without the host. Discuss needs the host to advance. The room expires two hours after creation. Use **Close and clear votes** to end it early.
+
+## Try both roles
+
+Select **Host a vote**, then **Rehearse both roles**. The direct link `/#rehearse` opens a **Start rehearsal** button. You get a real host view and a single voter on one device. Follow the instruction at the top. A narrow display switches between roles. There is no voting timer.
+
+![Host beside a voter. Both show the same receipts. Only the voter has a personal pick.](images/rehearsal.jpg)
+
+## Run a full incident
+
+Choose **All modes** from the opening. The rest of this guide covers the larger city game.
+
 A red building marks the service where a customer stopped. Amber marks a related problem. A question mark means nobody on your crew has opened that service yet. You can select the buildings or use **All services**.
 
-## First run
+### First run
 
 Select **Start incident**. The Payments report shows what changed in release 2.8. Open **Order trace** to read the test store’s reply. Return to Payments and choose the repair. The order runs again.
 
 The clock counts decision time. Each ineffective repair costs 30 seconds. Testing time is free. A useful repair can reduce the number of faults even when the order still fails. The sales counter models $10,000 per minute. **Practice** gives you ten ineffective repairs and no deadline.
 
-## A one-minute demonstration
+### A one-minute demonstration
 
 | Where | What to do | What to notice |
 | --- | --- | --- |
@@ -108,6 +165,8 @@ In a completed shared game, select **Replay**. Move the slider to the inspection
 The recipient can select **Practice from here** to make a separate attempt. After the attempt, **Previous results** returns to the shared replay. A replay link expires with its original room.
 
 ## Controls
+
+For the three-stop order use **A** or **1** and **B** or **2**. The table covers the full incident.
 
 | Control | Effect |
 | --- | --- |
