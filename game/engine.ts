@@ -5,7 +5,7 @@ import {
   type District,
   type Incident,
 } from "./catalog";
-import { configuration, remaining } from "../lab/store";
+import { configuration, remaining, effectiveActions } from "../lab/store";
 import type { Report } from "../lab/check";
 
 export type Mode = "timed" | "practice";
@@ -26,7 +26,19 @@ export type Discovery = {
   turn: number;
   at: number;
 };
+export type PathStep = {
+  node: District;
+  summary: string;
+  passed: boolean;
+  progress: boolean;
+};
+export type Rewind = {
+  setup: District[];
+  test: number;
+  original: PathStep[];
+};
 export type Shift = {
+  rewind?: Rewind;
   incident: Incident;
   mode: Mode;
   phase: Phase;
@@ -65,13 +77,58 @@ export function loss(ms: number) {
   );
 }
 export const saved = (s: Shift) =>
-  s.phase === "won" ? loss(limitMs) - loss(s.spent) : 0;
+  s.phase === "won" && s.mode === "timed" ? loss(limitMs) - loss(s.spent) : 0;
 export const actions = (s: Shift) =>
   s.turns.flatMap((t) => (t.node ? [t.node] : []));
-export const pendingActions = (s: Shift) => [
-  ...actions(s),
-  ...(s.pending?.node ? [s.pending.node] : []),
-];
+export function testActions(
+  s: Shift,
+  count = s.turns.length - 1,
+  pending = false,
+) {
+  const list = [
+    ...(s.rewind?.setup ?? []),
+    ...actions(s).slice(0, Math.max(0, count)),
+    ...(pending && s.pending?.node ? [s.pending.node] : []),
+  ];
+  return s.rewind ? effectiveActions(s.incident, list) : list;
+}
+export const pendingActions = (s: Shift) =>
+  testActions(s, s.turns.length, true);
+export function pathAfter(s: Shift, index = 0): PathStep[] {
+  return s.turns.slice(index + 1).flatMap((t) =>
+    t.node
+      ? [
+          {
+            node: t.node,
+            progress: t.progress,
+            summary: t.report.summary,
+            passed: t.report.passed,
+          },
+        ]
+      : [],
+  );
+}
+
+// A rewind starts a fresh, unranked room from a completed test. Never copy
+// the source room ID, seat keys, clock, or event IDs into the new room.
+export function rewind(s: Shift, index: number, now: number): Shift | null {
+  if (
+    !finished(s) ||
+    !Number.isSafeInteger(index) ||
+    index < 0 ||
+    index >= s.turns.length ||
+    s.turns[index].report.passed
+  )
+    return null;
+  return {
+    ...begin(s.incident, "practice", now),
+    rewind: {
+      test: index + 1,
+      setup: effectiveActions(s.incident, testActions(s, index)),
+      original: pathAfter(s, index),
+    },
+  };
+}
 export const misses = (s: Shift) =>
   s.turns.filter((turn) => turn.penalty > 0).length;
 
@@ -132,7 +189,7 @@ export function settle(
 ): Shift {
   if (s.phase !== "checking" || !s.pending || s.turns.length !== revision)
     return s;
-  const before = configuration(s.incident, actions(s));
+  const before = configuration(s.incident, testActions(s));
   const after = configuration(s.incident, pendingActions(s));
   const progress = remaining(after) < remaining(before);
   const penalty = s.pending.node && !progress && !report.passed ? penaltyMs : 0;

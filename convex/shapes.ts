@@ -54,6 +54,20 @@ export const via = v.union(
   v.literal("local"),
 );
 export const shift = v.object({
+  rewind: v.optional(
+    v.object({
+      setup: v.array(node),
+      test: v.number(),
+      original: v.array(
+        v.object({
+          node,
+          progress: v.boolean(),
+          passed: v.boolean(),
+          summary: v.string(),
+        }),
+      ),
+    }),
+  ),
   incident,
   mode,
   phase: v.union(

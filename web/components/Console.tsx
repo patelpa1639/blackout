@@ -21,12 +21,14 @@ import {
   Play,
   Pause,
   MousePointer2,
+  GitBranch,
 } from "lucide-react";
 import {
   districts,
   briefs,
   incidentIds,
   limitMs,
+  penaltyMs,
   callsigns,
   type District,
 } from "../../game/catalog";
@@ -44,9 +46,10 @@ import {
 import { headStart, type Race } from "../../game/recording";
 import { serverTime } from "../session";
 import { clock, number, short, money } from "../format";
+import { comparisonText } from "./Review";
 import { icons } from "../icons";
 
-function useElapsed(s: Shift) {
+export function useElapsed(s: Shift) {
   const [now, setNow] = useState(serverTime);
   useEffect(() => {
     if (s.phase !== "live" || s.mode === "practice") return;
@@ -56,13 +59,23 @@ function useElapsed(s: Shift) {
   }, [s.phase, s.changedAt, s.mode]);
   return elapsed(s, now);
 }
-export function Stats({ state: s }: { state: Shift }) {
-  const t = useElapsed(s);
+export function Stats({
+  state: s,
+  snapshot,
+}: {
+  state: Shift;
+  snapshot?: number;
+}) {
+  const live = useElapsed(s);
+  const t = snapshot ?? live;
   if (s.mode === "practice")
     return (
       <div className="stats practice">
-        <span className="label">Practice</span>
-        <strong>{10 - misses(s)} tries left</strong>
+        <span className="label">{s.rewind ? "Rewind" : "Practice"}</span>
+        <strong>
+          {10 - Math.floor(t / penaltyMs)}{" "}
+          {t === 9 * penaltyMs ? "try" : "tries"} left
+        </strong>
       </div>
     );
   return (
@@ -141,6 +154,17 @@ export function momentText(moment: Moment) {
 }
 function statusText(s: Shift) {
   const t = s.turns.at(-1)!;
+  if (!t.node && s.rewind) {
+    const first = s.rewind.original[0];
+    return (
+      "Rewound to test " +
+      s.rewind.test +
+      ". " +
+      (first
+        ? "Last time you chose “" + districts[first.node].action + "”."
+        : "Time ran out here.")
+    );
+  }
   if (!t.node) return briefs[s.incident].alert;
   if (t.penalty)
     return (
@@ -179,7 +203,7 @@ export function Inspector({
   const r = latest(s)!;
   const current = s.turns.at(-1)!;
   const cause = r.hops.at(-1)!.district;
-  const hint = s.incident === "checkout" && s.turns.length === 1;
+  const hint = !s.rewind && s.incident === "checkout" && s.turns.length === 1;
   const reading = selected ? r.readings[selected] : null;
   const service = selected ? districts[selected] : null;
   const Icon = selected ? icons[selected] : Search;
@@ -286,6 +310,8 @@ export function Outcome({
   retry,
   next,
   proof,
+  compare,
+  previous,
   canShare,
 }: {
   state: Shift;
@@ -295,19 +321,24 @@ export function Outcome({
   retry: () => void;
   next: () => void;
   proof: () => void;
+  compare: () => void;
+  previous?: () => void;
   canShare: boolean;
 }) {
   const won = s.phase === "won",
     practice = s.mode === "practice",
     count = s.turns.length - 1;
   const fixes = count + " repair" + (count === 1 ? "" : "s");
-  const timedResult = race
-    ? s.spent === race.spent
-      ? "Tied with " + race.name
-      : s.spent < race.spent
-        ? "Beat " + race.name + " by " + short(race.spent - s.spent)
-        : race.name + " was " + short(s.spent - race.spent) + " faster"
-    : "";
+  const timedResult =
+    !won && race
+      ? "Compare with " + race.name
+      : race
+        ? s.spent === race.spent
+          ? "Tied with " + race.name
+          : s.spent < race.spent
+            ? "Beat " + race.name + " by " + short(race.spent - s.spent)
+            : race.name + " was " + short(s.spent - race.spent) + " faster"
+        : "";
   return (
     <section
       className={"panel console outcome " + (won ? "win" : "fail")}
@@ -321,9 +352,11 @@ export function Outcome({
         {won ? "Power restored" : practice ? "No tries left" : "Time’s up"}
       </h1>
       <p>
-        {won
-          ? "Order B-417 reached the docks. All five services are back online."
-          : briefs[s.incident].tip}
+        {s.rewind
+          ? comparisonText(s)
+          : won
+            ? "Order B-417 reached the docks. All five services are back online."
+            : briefs[s.incident].tip}
       </p>
       <div className="score">
         <span>
@@ -338,27 +371,33 @@ export function Outcome({
         </strong>
         <div>
           {practice
-            ? misses(s) + " mistakes"
+            ? misses(s) + (misses(s) === 1 ? " mistake" : " mistakes")
             : short(s.spent) +
               "  /  " +
               fixes +
               "  /  " +
               misses(s) +
-              " misses"}
+              (misses(s) === 1 ? " miss" : " misses")}
         </div>
       </div>
-      {race && won && (
-        <p className="rival-result">
+      {race && (
+        <button className="rival-result" onClick={compare} title="Compare runs">
           <Flag />
           {timedResult}
-        </p>
+          <ChevronRight />
+        </button>
       )}
-      <button className="primary full" onClick={won ? next : retry}>
-        {won
-          ? s.incident === incidentIds.at(-1)
-            ? "Choose incident"
-            : "Next incident"
-          : "Try again"}
+      <button
+        className="primary full"
+        onClick={s.rewind ? compare : won ? next : retry}
+      >
+        {s.rewind
+          ? "Compare repairs"
+          : won
+            ? s.incident === incidentIds.at(-1)
+              ? "Choose incident"
+              : "Next incident"
+            : "Try again"}
         <ArrowRight />
       </button>
       <div className="debrief-actions">
@@ -376,10 +415,17 @@ export function Outcome({
         )}
       </div>
       <div className="utilities">
-        <button onClick={won ? retry : next}>
-          {won ? <RotateCcw /> : <FastForward />}
-          {won ? "Try again" : "Next incident"}
-        </button>
+        {previous ? (
+          <button onClick={previous}>
+            <RotateCcw />
+            Previous results
+          </button>
+        ) : (
+          <button onClick={won || s.rewind ? retry : next}>
+            {won ? <RotateCcw /> : <FastForward />}
+            {s.rewind ? "Start over" : won ? "Try again" : "Next incident"}
+          </button>
+        )}
         {canShare && won && !practice ? (
           <button onClick={proof}>
             <ShieldCheck />
@@ -401,6 +447,8 @@ export function Replay({
   setPosition,
   onClose,
   onProof,
+  onPractice,
+  busy,
   onShare,
 }: {
   state: Shift;
@@ -408,6 +456,8 @@ export function Replay({
   setPosition: (i: number) => void;
   onClose: () => void;
   onProof: () => void;
+  onPractice: (index: number) => void;
+  busy: boolean;
   onShare?: () => void;
 }) {
   const frames = timeline(s),
@@ -433,7 +483,11 @@ export function Replay({
       </div>
       <h1>{briefs[s.incident].title}</h1>
       <div className="scrub">
-        <strong>+{clock(frame.at)}</strong>
+        <strong>
+          {s.mode === "practice"
+            ? "Test " + (frame.index + 1)
+            : "+" + clock(frame.at)}
+        </strong>
         <span>
           {position + 1} / {frames.length}
         </span>
@@ -479,7 +533,11 @@ export function Replay({
             ? turn.report.readings[frame.discovery.node].detail
             : frame.kind === "timeout"
               ? "Order test still failing."
-              : (turn.penalty ? "+30s · " : "") + turn.report.summary}
+              : (turn.penalty
+                  ? s.mode === "practice"
+                    ? "−1 try · "
+                    : "+30s · "
+                  : "") + turn.report.summary}
         </p>
       </div>
       <div className="utilities">
@@ -492,7 +550,22 @@ export function Replay({
           </button>
         )}
       </div>
-      <button className="secondary full" onClick={onClose}>
+      <button
+        className="primary full branch"
+        disabled={busy}
+        onClick={() => {
+          setPlaying(false);
+          onPractice(turn.report.passed ? frame.index - 1 : frame.index);
+        }}
+      >
+        <GitBranch />
+        {busy
+          ? "Starting practice…"
+          : turn.report.passed
+            ? "Retry final repair"
+            : "Practice from here"}
+      </button>
+      <button className="soft" onClick={onClose}>
         Back to results <ArrowRight />
       </button>
     </section>

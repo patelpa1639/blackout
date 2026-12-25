@@ -26,6 +26,8 @@ import {
   start,
   send,
   clearError,
+  practiceFrom,
+  previousResults,
   link,
   sharedAvailable,
 } from "./session";
@@ -47,6 +49,7 @@ import {
   Replay,
   Stats,
   RaceBar,
+  useElapsed,
   momentText,
 } from "./components/Console";
 import {
@@ -59,6 +62,8 @@ import {
   Wordmark,
   Modal,
 } from "./components/Common";
+import { CompareRepairs, CompareRace, RivalRadio } from "./components/Review";
+import type { Race } from "../game/recording";
 import { Voice } from "./components/Voice";
 import { read, write } from "./storage";
 import { setSound, cue } from "./audio";
@@ -74,9 +79,13 @@ type Dialog =
   | "challenge"
   | "share"
   | "proof"
+  | "compare"
   | "services"
   | "log"
   | "voice";
+function RivalStatus({ state, race }: { state: Shift; race: Race }) {
+  return <RivalRadio race={race} time={useElapsed(state)} />;
+}
 function App() {
   const session = useSession();
   const {
@@ -130,6 +139,17 @@ function App() {
           ? event.turn.node
           : null
       : selected;
+  const snapshot =
+    replay !== null && event
+      ? event.at + (event.kind === "test" ? event.turn.penalty : 0)
+      : undefined;
+  const previous =
+    s?.rewind && session.previous
+      ? () => {
+          clean();
+          previousResults();
+        }
+      : undefined;
   const canAct = seat >= 0 && connected;
   const visible = !!s && !!report && !loading;
   const close = () => open(null);
@@ -156,6 +176,19 @@ function App() {
     clean();
     setIntent({ id, mode, rival });
     void start(id, mode, rival, solo);
+  }
+  async function fork(index: number) {
+    if (busy.current) return;
+    busy.current = true;
+    lock(true);
+    try {
+      if (await practiceFrom(index)) clean();
+    } catch {
+      notify("Couldn’t start practice. Your original replay is intact.");
+    } finally {
+      busy.current = false;
+      lock(false);
+    }
   }
   function choose() {
     open("pick");
@@ -328,7 +361,7 @@ function App() {
             <Wordmark />
           </button>
         )}
-        {visible && <Stats state={s} />}
+        {visible && <Stats state={s} snapshot={snapshot} />}
         <nav aria-label="Game controls">
           {showCrew && (
             <button
@@ -421,6 +454,8 @@ function App() {
                 <Replay
                   state={s}
                   position={replay}
+                  onPractice={fork}
+                  busy={sending}
                   setPosition={setReplay}
                   onClose={() => setReplay(null)}
                   onProof={() => open("proof")}
@@ -430,6 +465,8 @@ function App() {
                 <Outcome
                   state={s}
                   race={race}
+                  previous={previous}
+                  compare={() => open("compare")}
                   proof={() => open("proof")}
                   replay={() => setReplay(0)}
                   canShare={!!id}
@@ -593,6 +630,12 @@ function App() {
                 close={close}
               />
             )}
+          {dialog === "compare" && s && s.rewind && (
+            <CompareRepairs state={s} previous={previous} close={close} />
+          )}
+          {dialog === "compare" && s && race && (
+            <CompareRace state={s} race={race} close={close} />
+          )}
           {dialog === "proof" && s && report && (
             <Proof s={s} index={currentTurn} close={close} />
           )}
@@ -631,6 +674,7 @@ function App() {
               kicker={briefs[s.incident].title}
               onClose={close}
             >
+              {race && <RivalStatus race={race} state={s} />}
               <div className="event-list">
                 {frames
                   .slice()

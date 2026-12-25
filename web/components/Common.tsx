@@ -22,7 +22,7 @@ import {
   callsigns,
   districts,
 } from "../../game/catalog";
-import { type Shift, type Responder, actions } from "../../game/engine";
+import { type Shift, type Responder, testActions } from "../../game/engine";
 import { echo, headStart } from "../../game/recording";
 import type { Display } from "../city/City";
 import { trialPath } from "../../lab/path";
@@ -455,7 +455,7 @@ export function Proof({
     issue = r.issue;
   const url =
     trialBase && turn.via === "http"
-      ? trialBase + trialPath(s.incident, actions(s).slice(0, cursor))
+      ? trialBase + trialPath(s.incident, testActions(s, cursor))
       : null;
   return (
     <Modal

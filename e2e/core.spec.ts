@@ -188,3 +188,72 @@ test("number keys move focus to the new repair and shortcuts can be disabled", a
   await page.keyboard.press("Enter");
   await expect(page.locator(".win")).toBeVisible();
 });
+
+test("a replay can branch, finish in fewer moves and return to the untouched original", async ({
+  page,
+  browser,
+}) => {
+  await menu(page);
+  await player(page, "Choose incident").click();
+  await page.locator(".mission-row").nth(4).click();
+  await expect(page.locator(".first-look")).toBeVisible();
+  await fix(page, "database");
+  await fix(page, "workers");
+  await fix(page, "cache");
+  await expect(page.locator(".score")).toContainText("3 repairs");
+  const source = page.url();
+  const originalScore = await page.locator(".score").textContent();
+  await player(page, "Replay").click();
+  await player(page, "Next event").click();
+  await player(page, "Next event").click();
+  await expect(page.locator(".frame")).toContainText("Read from primary");
+  await player(page, "Practice from here").click();
+  await expect(page.locator(".stats")).toContainText("Rewind");
+  await expect(page.locator(".brief")).toContainText("Rewound to test 2");
+  await expect(page).not.toHaveURL(source);
+  const target = page.url();
+  await page.reload();
+  await expect(page.locator(".stats")).toContainText("10 tries left");
+  await fix(page, "cache");
+  await expect(page.locator(".outcome")).toContainText("one fewer repair");
+  await player(page, "Compare repairs").click();
+  await expect(page.locator(".route-steps").first().locator("li")).toHaveCount(
+    2,
+  );
+  await expect(page.locator(".route-steps").last().locator("li")).toHaveCount(
+    1,
+  );
+  const reviewer = await browser.newPage({ reducedMotion: "reduce" });
+  try {
+    await reviewer.goto(target);
+    await expect(reviewer.locator(".win")).toBeVisible();
+    await expect(player(reviewer, "Previous results")).toHaveCount(0);
+    await expect(reviewer.locator(".outcome")).toContainText(
+      "one fewer repair",
+    );
+  } finally {
+    await reviewer.close();
+  }
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Previous results" })
+    .click();
+  await expect(page).toHaveURL(source);
+  await expect(page.locator(".score")).toHaveText(originalScore!);
+});
+test("a solo replay can be retried and its result recovered", async ({
+  page,
+}) => {
+  await page.goto("./#room/unavailable");
+  await player(page, "Play solo").click();
+  await fix(page, "cache");
+  await fix(page, "payments");
+  await player(page, "Replay").click();
+  await player(page, "Practice from here").click();
+  await expect(page.locator(".stats")).toContainText("Rewind");
+  await fix(page, "payments");
+  await expect(page.locator(".outcome")).toContainText("one fewer repair");
+  await player(page, "Previous results").click();
+  await expect(page.locator(".score")).toContainText("2 repairs");
+  await expect(page.locator(".stats")).toContainText("Time left");
+});

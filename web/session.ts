@@ -16,6 +16,7 @@ import {
   finished,
   inspect,
   pendingActions,
+  rewind,
   settle,
   submit,
   type Shift,
@@ -38,6 +39,7 @@ type Snapshot = {
   source: Source;
   race: Race | null;
   rivalRoom: RoomId | null;
+  previous: string | null;
   challengeId: RoomId | null;
   challengeState: Shift | null;
 };
@@ -69,6 +71,7 @@ const empty: Snapshot = {
   source: "room",
   race: null,
   rivalRoom: null,
+  previous: null,
   challengeId: null,
   challengeState: null,
 };
@@ -151,7 +154,12 @@ function follow(
   if (e !== epoch) return;
   const c = client();
   offset = Math.round(when - (requestTime + Date.now()) / 2);
-  emit({ id, seat, connected: c.connectionState().isWebSocketConnected });
+  emit({
+    id,
+    seat,
+    previous: read("from:" + id, true),
+    connected: c.connectionState().isWebSocketConnected,
+  });
   const fail = (error: Error) => {
     if (epoch === e) setError(error);
   };
@@ -201,9 +209,16 @@ function updateSolo(state: Shift) {
 }
 function startSolo(state: Shift, e: number) {
   address("#solo" + (view.race ? "?echo" : ""));
-  emit({ source: "solo", roster: [{ seat: 0, focus: null, at: Date.now() }] });
+  emit({
+    source: "solo",
+    previous: state.rewind ? read("from:solo", true) : null,
+    roster: [{ seat: 0, focus: null, at: Date.now() }],
+  });
   updateSolo(expire(state, Date.now()));
-  if (state.phase === "checking") void resolveSolo(state, e).catch(setError);
+  if (state.phase === "checking")
+    void resolveSolo(state, e).catch((err) => {
+      if (e === epoch) setError(err);
+    });
   const timer = window.setInterval(() => {
     const s = view.state;
     if (s && s.phase === "live" && elapsed(s, Date.now()) >= limitMs)
@@ -211,6 +226,47 @@ function startSolo(state: Shift, e: number) {
   }, 250);
   stops.push(() => clearInterval(timer));
 }
+// The parent link stays in this tab, never in a shared room or invite URL.
+export async function practiceFrom(index: number) {
+  const { state, id, source } = view;
+  const originalHash = location.hash;
+  const guard = epoch;
+  if (!state || view.loading) return false;
+  if (source === "solo") {
+    const copy = rewind(state, index, Date.now());
+    if (!copy) return false;
+    write("from:solo", originalHash, true);
+    write("before-rewind", JSON.stringify(state), true);
+    const e = reset();
+    startSolo(copy, e);
+    return true;
+  }
+  if (!id) return false;
+  const requestTime = Date.now();
+  const result = await timeout(
+    client().mutation(api.shifts.branch, { id, index, key: sessionKey() }),
+  );
+  if (guard !== epoch) return false;
+  const e = reset();
+  write("from:" + result.id, originalHash, true);
+  emit({ loading: true });
+  address("#room/" + result.id);
+  follow(result.id, 0, result.now, requestTime, e);
+  return true;
+}
+export function previousResults() {
+  const { previous, state, source } = view;
+  if (!previous || !state?.rewind || !finished(state)) return;
+  if (source === "solo") {
+    const saved = read("before-rewind", true);
+    if (!saved) return;
+    write("solo", saved, true);
+    write("from:solo", "", true);
+  }
+  address(previous);
+  void loadHash();
+}
+
 export async function start(
   incident: Incident,
   mode: Mode,

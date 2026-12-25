@@ -61,8 +61,19 @@ for (const viewport of [
       await page.locator(".repair").click();
       await expect(page.locator(".win")).toBeVisible();
       await audit(page, "Success");
+      await page.locator(".rival-result").click();
+      await expect(page.locator(".comparisons")).toContainText("Your crew");
+      await expect(page.locator("dialog")).toContainText("Mastra recorded");
+      await audit(page, "Recorded rival");
+      await dismiss();
       await press("Replay");
       await audit(page, "Replay");
+      await press("Practice from here");
+      await expect(page.locator(".brief")).toContainText("Rewound");
+      await page.locator("[data-node=cache]").click();
+      await page.locator(".repair").click();
+      await press("Compare repairs");
+      await audit(page, "Compare repairs");
     },
   );
 }

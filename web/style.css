@@ -957,6 +957,11 @@ small {
   color: var(--muted);
 }
 .rival-result {
+  width: 100%;
+  text-align: left;
+  font-size: 14px;
+  justify-content: flex-start;
+  min-height: 30px;
   color: var(--sun);
   display: flex;
   align-items: center;
@@ -966,6 +971,9 @@ small {
 .rival-result svg {
   width: 17px;
   height: 17px;
+}
+.rival-result svg:last-child {
+  margin-left: auto;
 }
 .debrief-actions {
   display: flex;
@@ -1047,6 +1055,91 @@ small {
     transform: rotate(360deg);
   }
 }
+/* Replaying and comparing independent runs */
+.replay .branch {
+  margin-top: 12px;
+  min-height: 44px;
+  font-size: 14px;
+}
+.replay .soft {
+  min-height: 36px;
+  margin-top: 7px;
+  font-size: 13px;
+}
+.comparisons {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+  margin-block: 18px;
+}
+.route-steps {
+  padding: 15px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #091222;
+}
+.route-steps h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 15px;
+}
+.route-steps h3 span {
+  font: 12px var(--mono);
+  letter-spacing: -0.02em;
+}
+.route-steps ol {
+  padding: 0;
+  margin: 14px 0 0;
+  list-style: none;
+}
+.route-steps li {
+  display: flex;
+  align-items: flex-start;
+  padding: 9px 0;
+  gap: 9px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+.route-steps li:last-child {
+  padding-bottom: 0;
+}
+.route-steps svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.route-steps time {
+  font: 11px/1.75 var(--mono);
+  color: var(--sun);
+}
+.route-steps small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 3px;
+  line-height: 1.5;
+}
+.route-steps p.fine {
+  margin: 13px 0 0;
+}
+@media (max-width: 570px) {
+  .comparisons {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+  }
+  .route-steps {
+    padding: 13px;
+  }
+  .route-steps li {
+    padding: 8px 0;
+  }
+  .replay .branch {
+    margin-top: 6px;
+  }
+}
 /* Task panels */
 dialog {
   color: var(--ink);
@@ -1106,6 +1199,16 @@ body:has(dialog[open]) {
 .modal-inner p + .full,
 .modal-inner .primary + .fine {
   margin-top: 18px;
+}
+.modal-inner .full + .full {
+  margin-top: 10px;
+}
+.modal-inner .comparisons + p.fine,
+.modal-inner .route-steps p.fine {
+  margin-bottom: 0;
+}
+.modal-inner .comparisons + p.fine + .full {
+  margin-top: 14px;
 }
 .modal-inner > p.fine:last-child {
   margin: 16px 0 0;

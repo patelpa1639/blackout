@@ -66,6 +66,30 @@ export function configuration(
   return actions.reduce(repair, setup(incident));
 }
 
+// Replays can themselves be rewound. Only carry changes that actually
+// altered a service. Each of the five services can transition at most once.
+// In particular, refreshing an empty cache *before* switching the database
+// must not turn into a successful refresh when the history is shortened.
+export function effectiveActions(
+  incident: Incident,
+  history: readonly District[],
+) {
+  let state = setup(incident);
+  const result: District[] = [];
+  for (const node of history) {
+    const next = repair(state, node);
+    if (
+      (Object.keys(next) as (keyof Configuration)[]).some(
+        (key) => next[key] !== state[key],
+      )
+    ) {
+      result.push(node);
+      state = next;
+    }
+  }
+  return result;
+}
+
 // Count invalid state, including faults hidden behind an earlier failure.
 // Switching the source can make progress even before the cache is refilled.
 export function remaining(c: Configuration) {

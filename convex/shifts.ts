@@ -26,6 +26,7 @@ import {
   finished,
   inspect,
   pendingActions,
+  rewind,
   settle,
   submit,
   type Shift,
@@ -68,31 +69,47 @@ async function save(ctx: MutationCtx, id: Room, previous: Shift, state: Shift) {
   if (previous === state) return;
   await ctx.db.patch("shifts", id, { state });
 }
+const newRoom = v.object({ id: v.id("shifts"), now: v.number() });
+async function openRoom(ctx: MutationCtx, state: Shift, key: string) {
+  validateKey(key);
+  if (!(await limits.limit(ctx, "create")).ok)
+    throw new ConvexError("All rooms are busy. Try solo practice.");
+  const now = state.changedAt;
+  const id = await ctx.db.insert("shifts", {
+    state,
+  });
+  await ctx.db.insert("members", {
+    shift: id,
+    key,
+    seat: 0,
+    focus: null,
+    at: now,
+  });
+  await scheduleTest(ctx, id, 0);
+  await ctx.scheduler.runAfter(
+    30 * 24 * 60 * 60 * 1000,
+    internal.shifts.remove,
+    { id },
+  );
+  return { id, now };
+}
 export const create = mutation({
   args: { incident, mode, key: v.string() },
-  returns: v.object({ id: v.id("shifts"), now: v.number() }),
-  handler: async (ctx, args) => {
-    validateKey(args.key);
-    if (!(await limits.limit(ctx, "create")).ok)
-      throw new ConvexError("All rooms are busy. Try solo practice.");
-    const now = Date.now();
-    const id = await ctx.db.insert("shifts", {
-      state: begin(args.incident, args.mode, now),
-    });
-    await ctx.db.insert("members", {
-      shift: id,
-      key: args.key,
-      seat: 0,
-      focus: null,
-      at: now,
-    });
-    await scheduleTest(ctx, id, 0);
-    await ctx.scheduler.runAfter(
-      30 * 24 * 60 * 60 * 1000,
-      internal.shifts.remove,
-      { id },
-    );
-    return { id, now };
+  returns: newRoom,
+  handler: (ctx, args) =>
+    openRoom(ctx, begin(args.incident, args.mode, Date.now()), args.key),
+});
+export const branch = mutation({
+  args: { ...identity, index: v.number() },
+  returns: newRoom,
+  handler: async (ctx, { id, index, key }) => {
+    // Any replay viewer can practice independently. The server reconstructs
+    // the original checkpoint. No client-authored action history is accepted.
+    const original = await ctx.db.get("shifts", id);
+    const state = original && rewind(original.state, index, Date.now());
+    if (!state)
+      throw new ConvexError("Choose a failed test in a completed replay.");
+    return openRoom(ctx, state, key);
   },
 });
 export const join = mutation({

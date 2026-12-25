@@ -97,3 +97,49 @@ for (const incident of incidentIds) {
 console.log(
   latencies.length + " HTTP trials, slowest " + Math.max(...latencies) + " ms",
 );
+
+// Rewind as a new player. Re-run the HTTP check from the selected moment.
+const key = crypto.randomUUID();
+const source = await client.mutation(api.shifts.create, {
+  key,
+  incident: "replica",
+  mode: "practice",
+});
+let original = await ready(source.id);
+const newKey = crypto.randomUUID();
+const branch = (index: number) =>
+  client.mutation(api.shifts.branch, { id: source.id, index, key: newKey });
+await assert.rejects(branch(0), /completed replay/);
+for (const node of ["database", "workers", "cache"] as const) {
+  assert(
+    await client.mutation(api.shifts.act, {
+      id: source.id,
+      node,
+      revision: original.turns.length,
+      key,
+    }),
+  );
+  original = await ready(source.id);
+}
+await assert.rejects(branch(3), /completed replay/);
+const replay = await branch(1);
+let state = await ready(replay.id);
+assert.equal(state.mode, "practice");
+assert.equal(state.turns[0].via, "http");
+assert.deepEqual(state.turns[0].report.hops, original.turns[1].report.hops);
+assert.equal(state.rewind?.original[0].node, "workers");
+assert(
+  await client.mutation(api.shifts.act, {
+    id: replay.id,
+    node: "cache",
+    revision: 1,
+    key: newKey,
+  }),
+);
+state = await ready(replay.id);
+assert.equal(state.phase, "won");
+assert.equal(state.turns.length, 2);
+assert.deepEqual(await ready(source.id), original);
+console.log(
+  "Replay · an independent practice room skipped one mistake and preserved the original.",
+);
