@@ -185,7 +185,7 @@ function statusText(s: Shift) {
       "No improvement. " +
       (s.mode === "practice" ? "One try used." : "30 seconds lost.")
     );
-  if (s.incident === "replica" && t.node === "database")
+  if (t.node === "database" && t.report.hops.at(-1)?.stage === "catalog")
     return "The source is fixed. The cache still holds the empty copy.";
   return "Partial recovery. " + t.report.summary + ".";
 }

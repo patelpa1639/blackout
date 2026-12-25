@@ -21,7 +21,17 @@ The clock counts decision time. Each ineffective repair costs 30 seconds. Testin
 
 For an alternate demonstration, append `#demo/north?step=2` to the game address. This opens the moment after Echo refreshed the wrong data. The step number in the link starts at zero. Select **Take over here**. In North, the crew must also get dispatch working.
 
-On the web, use **Share this step** in the guide to pause it and copy the link. A recipient starts at the same decision. Guided practice runs in the browser. It needs no room and adds no score to any board.
+On the web, use **Share this step** in the guide to pause it and copy the link. A recipient starts at the same decision. The link opens a separate guide. It does not reserve a seat. **Take over here** starts a private practice run in the browser, even offline.
+
+## Take over a mistake together
+
+1. Open the guide at an unfinished step. Select **Play together**. On small screens, look for the two-person button beside **Take over here**.
+2. Select **Open crew room**. The ready room shows the guide step and the test number. An inspection advances the guide step. Only a repair adds another test.
+3. Share **Join crew** with a teammate. Use **Watch only** for a viewer. Wait for your teammate to join. Select **Start together**.
+4. Split the work. In North at step 3, one player can switch the inventory source. A teammate can refresh the cache. Then restart the workers.
+5. Select **Compare repairs**. Everyone can compare the same attempt with Echo’s remaining moves. Select **Back to guide** to revisit the original step.
+
+Practice has no timer. It uses a separate room and does not change anyone’s best time or leaderboard position.
 
 ## Check Echo’s decision
 

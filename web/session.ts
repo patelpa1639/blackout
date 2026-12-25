@@ -37,7 +37,7 @@ import {
   type BoardId,
 } from "../game/blackouts";
 import { challenge, echo, type Race } from "../game/recording";
-import { loadLesson, lessonFrame, type Lesson } from "../game/lesson";
+import { guideCheckpoint, loadLesson, type Lesson } from "../game/lesson";
 import type { LiveBoard } from "../game/wall";
 import { read, write, recordBest, sessionKey } from "./storage";
 import {
@@ -289,7 +289,15 @@ function onState(state: Shift) {
   if (state.contest && view.source === "room" && !view.boardId)
     watchBoard(state.contest.id, epoch);
   if (view.seat >= 0) recordBest(state);
-  emit({ state, loading: false, error: "" });
+  const step = state.rewind?.lesson;
+  emit({
+    state,
+    loading: false,
+    error: "",
+    ...(step !== undefined
+      ? { previous: "#demo/" + state.incident + "?step=" + step }
+      : {}),
+  });
 }
 function follow(
   target: { id: RoomId; seat: number } | { watchId: FeedId },
@@ -358,11 +366,7 @@ function startSolo(state: Shift, e: number) {
   emit({
     source: "solo",
     previous:
-      state.rewind?.lesson !== undefined
-        ? "#demo/" + state.incident + "?step=" + state.rewind.lesson
-        : state.rewind
-          ? parentHash()
-          : null,
+      state.rewind && state.rewind.lesson === undefined ? parentHash() : null,
     roster: [{ seat: 0, focus: null, at: Date.now() }],
   });
   updateSolo(expire(state, Date.now()));
@@ -403,12 +407,34 @@ export function reviewLink(
 }
 export function takeOver(step: number) {
   const example = view.lesson?.state;
-  if (!example || !Number.isSafeInteger(step) || step < 0) return;
-  const frame = lessonFrame(example, step);
-  const copy = rewind(example, frame.test, Date.now());
-  if (!copy?.rewind || step > frame.last) return;
-  copy.rewind.lesson = step;
-  startSolo(copy, reset());
+  if (!example) return;
+  const base = guideCheckpoint(example, step);
+  if (!base) return;
+  startSolo(
+    { ...begin(example.incident, "practice", Date.now()), rewind: base },
+    reset(),
+  );
+}
+export async function takeOverTogether(step: number, signal: AbortSignal) {
+  const example = view.lesson?.state;
+  if (!example || signal.aborted) return;
+  if (!online() || !sharedAvailable) throw Error("Connect to start a crew.");
+  const guard = epoch;
+  const requestTime = Date.now();
+  const result = await timeout(
+    client().action(api.guide.assemble, {
+      incident: example.incident,
+      step,
+      key: sessionKey(),
+    }),
+  );
+  // A slow reply must not take the player out of a different guide or a
+  // solo attempt they started after dismissing the dialog.
+  if (guard !== epoch || signal.aborted) return;
+  const e = reset();
+  emit({ loading: true });
+  address("#room/" + result.id);
+  follow({ id: result.id, seat: 0 }, result.now, requestTime, e);
 }
 // The parent link stays in this tab, never in a shared room or invite URL.
 export async function practiceFrom(index: number) {

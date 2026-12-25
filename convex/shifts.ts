@@ -12,6 +12,7 @@ import {
 } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
 import {
+  checkpoint,
   incident,
   job,
   mode,
@@ -169,6 +170,26 @@ export const branch = mutation({
     return openRoom(ctx, state, key);
   },
 });
+// Only the server replay can supply a checkpoint. Crew members provide a
+// step number, never a repair sequence, result, time or board assignment.
+export const fromGuide = internalMutation({
+  args: {
+    incident,
+    base: v.object({ ...checkpoint, lesson: v.number() }),
+    key: v.string(),
+  },
+  returns: newRoom,
+  handler: (ctx, { incident, base, key }) =>
+    openRoom(
+      ctx,
+      {
+        ...begin(incident, "practice", Date.now()),
+        rewind: base,
+      },
+      key,
+      true,
+    ),
+});
 export const join = mutation({
   args: identity,
   returns: v.union(v.null(), v.object({ seat: v.number(), now: v.number() })),
@@ -216,9 +237,13 @@ export const watch = query({
   returns: v.union(v.null(), shift),
   handler: async (ctx, { id }) => {
     const target = await readRoom(ctx, id);
-    return target
-      ? ((await ctx.db.get("shifts", target))?.state ?? null)
-      : null;
+    const state = target && (await ctx.db.get("shifts", target))?.state;
+    if (!state) return null;
+    // Keep Echo's remaining route out of every live room and audience
+    // update. Reveal the comparison only when the attempt ends.
+    if (state.rewind?.lesson !== undefined && !finished(state))
+      return { ...state, rewind: { ...state.rewind, original: [] } };
+    return state;
   },
 });
 export const roster = query({

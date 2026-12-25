@@ -87,5 +87,10 @@ test("short and rotated phones keep the first repair and guide controls in view"
   await page.locator(".repair").click();
   await check(page, ".outcome .primary");
   await page.goto("./#demo");
-  await check(page, ".lesson-card .primary, .lesson-card .player button");
+  const controls =
+    ".lesson-card .primary, .lesson-card .player button, .lesson-crew button";
+  await check(page, controls);
+  await page.goto("./#demo/north?step=2");
+  await expect(page.locator(".lesson-note")).toContainText("cost 30 seconds");
+  await check(page, controls);
 });

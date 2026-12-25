@@ -202,6 +202,12 @@ test("the interactive guide and a service report support keyboard and screen rea
   await page.goto("./#demo");
   await expect(page.locator(".lesson-note")).toBeVisible();
   await audit(page, "Guided overview");
+  await page
+    .getByRole("button", { name: "Play together", exact: true })
+    .click();
+  await expect(page.getByRole("dialog")).toContainText("Take over together");
+  await audit(page, "Shared guide practice");
+  await page.getByRole("button", { name: "Close dialog" }).click();
   await page.getByRole("button", { name: "Share this step" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await audit(page, "Share this guided step");

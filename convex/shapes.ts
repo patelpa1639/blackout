@@ -73,22 +73,22 @@ export const via = v.union(
   v.literal("inline"),
   v.literal("local"),
 );
+export const checkpoint = {
+  setup: v.array(node),
+  test: v.number(),
+  original: v.array(
+    v.object({
+      node,
+      progress: v.boolean(),
+      passed: v.boolean(),
+      summary: v.string(),
+    }),
+  ),
+};
 export const shift = v.object({
   contest: v.optional(v.object({ id: v.id("boards"), team: v.number() })),
   rewind: v.optional(
-    v.object({
-      lesson: v.optional(v.number()),
-      setup: v.array(node),
-      test: v.number(),
-      original: v.array(
-        v.object({
-          node,
-          progress: v.boolean(),
-          passed: v.boolean(),
-          summary: v.string(),
-        }),
-      ),
-    }),
+    v.object({ ...checkpoint, lesson: v.optional(v.number()) }),
   ),
   incident,
   mode,

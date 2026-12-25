@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Activity,
   ArrowLeft,
@@ -9,17 +9,20 @@ import {
   ChevronLeft,
   ChevronRight,
   GitBranch,
+  LoaderCircle,
   Pause,
   Play,
   RotateCcw,
   Search,
   Share2,
+  Users,
   Volume2,
   VolumeX,
 } from "lucide-react";
 import {
   briefs,
   districts,
+  isDistrict,
   isIncident,
   type District,
 } from "../../game/catalog";
@@ -30,7 +33,13 @@ import { statusMap } from "../city/signals";
 import { cue } from "../audio";
 import { icons } from "../icons";
 import { raceTime } from "../format";
-import { lessonLink, takeOver } from "../session";
+import {
+  lessonLink,
+  sharedAvailable,
+  takeOver,
+  takeOverTogether,
+} from "../session";
+import { useOnline } from "../connectivity";
 import { portable } from "../assets";
 import { onLoopback } from "../deployment";
 import { CopyButton, Modal, Wordmark } from "./Common";
@@ -60,17 +69,16 @@ export function GuidedDrill({
     motion && !lesson.paused && !document.hidden,
   );
   const [open, setOpen] = useState<
-    District | "proof" | "about" | "share" | null
+    District | "proof" | "about" | "share" | "crew" | null
   >(null);
   const { state } = lesson;
   const frame = lessonFrame(state, step);
   const { report, node, move, last } = frame;
   const stop = report.hops.at(-1)!;
   const done = step === last;
-  const peek =
-    open && open !== "proof" && open !== "about" && open !== "share"
-      ? open
-      : null;
+  const online = useOnline();
+  const canInvite = !done && !portable && sharedAvailable && online;
+  const peek = isDistrict(open) ? open : null;
   const url = lessonLink(state.incident, step);
   const focus = peek ?? node;
   const signals = statusMap(report, null, frame.visible, focus);
@@ -231,29 +239,45 @@ export function GuidedDrill({
                 <ChevronRight />
               </button>
             </div>
-            <button
-              className="primary full"
-              onClick={() => {
-                window.scrollTo(0, 0);
-                if (done) play();
-                else takeOver(step);
-              }}
-            >
-              {done ? <Play /> : <GitBranch />}
-              {done
-                ? isIncident(state.incident)
-                  ? "Race Echo"
-                  : "Play this outage"
-                : "Take over here"}
-              <ArrowRight />
-            </button>
-            <span className="risk">
-              {done
-                ? isIncident(state.incident)
-                  ? "Timed race · You get a 20-second head start."
-                  : "Five minutes · Fresh unranked city"
-                : "Practice at this step. No timer or score."}
-            </span>
+            <div className={canInvite ? "lesson-handoff" : undefined}>
+              <button
+                className="primary full"
+                onClick={() => {
+                  window.scrollTo(0, 0);
+                  if (done) play();
+                  else takeOver(step);
+                }}
+              >
+                {done ? <Play /> : <GitBranch />}
+                {done
+                  ? isIncident(state.incident)
+                    ? "Race Echo"
+                    : "Play this outage"
+                  : "Take over here"}
+                <ArrowRight />
+              </button>
+              {canInvite ? (
+                <div className="lesson-crew">
+                  <span>No timer or score.</span>
+                  <button
+                    aria-haspopup="dialog"
+                    aria-label="Play together"
+                    title="Play together"
+                    onClick={() => examine("crew")}
+                  >
+                    <Users /> <span>Play together</span>
+                  </button>
+                </div>
+              ) : (
+                <span className="risk">
+                  {done
+                    ? isIncident(state.incident)
+                      ? "Timed race · You get a 20-second head start."
+                      : "Five minutes · Fresh unranked city"
+                    : "Practice at this step. No timer or score."}
+                </span>
+              )}
+            </div>
           </section>
         </div>
         <button
@@ -270,6 +294,21 @@ export function GuidedDrill({
         </button>
       </main>
       {open === "proof" && <Proof s={state} index={frame.test} close={close} />}
+      {open === "crew" && (
+        <Modal
+          title="Take over together"
+          kicker={briefs[state.incident].title + " · Step " + (step + 1)}
+          onClose={close}
+        >
+          {canInvite ? (
+            <GuideCrew primary step={step} test={frame.test + 1} />
+          ) : (
+            <p role="status">
+              Reconnect to open a crew room. Close this dialog to play solo.
+            </p>
+          )}
+        </Modal>
+      )}
       {open === "share" && (
         <Modal
           title="Share this step"
@@ -287,6 +326,7 @@ export function GuidedDrill({
           )}
           <CopyButton text={url} label="Copy guide link" />
           <InviteOptions url={url} />
+          {canInvite && <GuideCrew step={step} test={frame.test + 1} />}
         </Modal>
       )}
       {open === "about" && (
@@ -312,5 +352,60 @@ export function GuidedDrill({
         </Modal>
       )}
     </div>
+  );
+}
+
+function GuideCrew({
+  step,
+  test,
+  primary = false,
+}: {
+  step: number;
+  test: number;
+  primary?: boolean;
+}) {
+  const request = useRef<AbortController | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => () => request.current?.abort(), []);
+  async function openRoom() {
+    if (request.current) return;
+    const controller = new AbortController();
+    request.current = controller;
+    setFailed(false);
+    setBusy(true);
+    try {
+      await takeOverTogether(step, controller.signal);
+    } catch {
+      if (!controller.signal.aborted) setFailed(true);
+    } finally {
+      request.current = null;
+      if (!controller.signal.aborted) setBusy(false);
+    }
+  }
+  return (
+    <section
+      className={primary ? "crew-start" : "guide-crew"}
+      aria-label="Play together"
+    >
+      {!primary && <h3>Take over together</h3>}
+      <p>
+        Start at test {test} with up to four players. Invite your crew before
+        you begin. Compare your repairs with Echo’s at the end.
+      </p>
+      <button
+        className={primary ? "primary full" : "secondary full"}
+        onClick={openRoom}
+        disabled={busy}
+      >
+        {busy ? <LoaderCircle className="spin" /> : <Users />}
+        {busy ? "Opening room…" : "Open crew room"}
+      </button>
+      {failed && (
+        <p className="fine" role="alert">
+          The room did not open. Try again or close this dialog to play solo.
+        </p>
+      )}
+    </section>
   );
 }

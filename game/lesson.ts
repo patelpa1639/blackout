@@ -1,7 +1,7 @@
 import { districts, type Scenario } from "./catalog";
 import { isBlackout } from "./blackouts";
 import { recording } from "./echo";
-import { timeline, type Shift } from "./engine";
+import { rewind, timeline, type Shift } from "./engine";
 import { playRecording } from "./playback";
 
 export type Lesson = {
@@ -9,6 +9,23 @@ export type Lesson = {
   step: number;
   paused: boolean;
 };
+
+// Inspections leave the last customer test unchanged.
+function testAtStep(incident: Scenario, step: number) {
+  return recording(incident)
+    .moves.slice(0, step)
+    .filter((m) => m.kind === "repair").length;
+}
+
+// Both the offline guide and the server use the displayed customer test.
+export function guideCheckpoint(example: Shift, step: number) {
+  const { moves } = recording(example.incident);
+  if (!Number.isSafeInteger(step) || step < 0 || step >= moves.length)
+    return null;
+  const index = testAtStep(example.incident, step);
+  const base = rewind(example, index, 0)?.rewind;
+  return base ? { ...base, lesson: step } : null;
+}
 
 export async function loadLesson(
   incident: Scenario,
@@ -35,7 +52,7 @@ export function lessonFrame(state: Shift, step: number) {
   const { moves } = recording(incident);
   const move = moves[step - 1];
   const at = move ? move.at + move.penalty : 0;
-  const test = moves.slice(0, step).filter((m) => m.kind === "repair").length;
+  const test = testAtStep(incident, step);
   const turn = state.turns[test];
   const { report } = turn;
   const stop = report.hops.at(-1)!;
@@ -66,7 +83,7 @@ export function lessonFrame(state: Shift, step: number) {
   } else if (move.penalty) {
     explanation =
       move.node === "cache" && report.readings.database.status === "warning"
-        ? "Echo refreshed the cache from the same empty copy. The order failed again. That cost 30 seconds."
+        ? "Echo copied the same empty catalog again. That cost 30 seconds."
         : "This repair fixed no faults. Echo lost 30 seconds. The order still fails at " +
           stop.path +
           ".";

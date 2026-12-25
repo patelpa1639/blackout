@@ -200,10 +200,47 @@ async function rehearsal() {
     await expect(audience.locator(".win")).toBeVisible();
     await expect(author.locator(".standings li")).toContainText("2 players");
     await expect(board.locator(".race-wins li")).toHaveCount(1);
+    // A guide code opens a decision in private. Only the separate crew
+    // code should reserve a seat in the unranked exercise.
+    await host.goto(site + "/?source=private#demo/north?step=2");
+    await press(host, "Share this step");
+    await press(host, "Show QR code");
+    const guide = await scan(host.locator(".invite-qr svg"));
+    assert.equal(guide, site + "/#demo/north?step=2");
+    await peer.goto(guide);
+    await expect(peer.locator(".lesson-note")).toContainText("cost 30 seconds");
+    await press(host, "Open crew room");
+    await expect(host.locator(".assembly")).toContainText("Echo · Step 3");
+    await expect(host.locator(".occupied")).toHaveCount(1);
+    await press(host, "Show QR code");
+    const drill = await scan(host.locator(".invite-qr svg"));
+    assert.match(drill, /\/#room\/[a-z0-9]+$/);
+    assert(!drill.includes("private"));
+    assert.notEqual(drill, room);
+    await peer.goto(drill);
+    await press(peer, "I’m ready");
+    await press(host, "Start together");
+    await expect(peer.locator(".brief")).toContainText("took over at test 2");
+    for (const [p, id] of [
+      [peer, "database"],
+      [host, "cache"],
+      [peer, "workers"],
+    ] as const) {
+      await p.locator("[data-node=" + id + "]").click();
+      await p.locator(".repair").click();
+      await expect(p.locator(".reading")).toHaveCount(0);
+      if (id === "database")
+        await expect(host.locator(".brief")).toContainText("source is fixed");
+      if (id === "cache")
+        await expect(peer.locator(".trace-row")).toContainText("/orders");
+    }
+    for (const p of [host, peer])
+      await expect(p.locator(".win")).toContainText("one fewer repair");
+    await expect(board.locator(".race-wins li")).toHaveCount(1);
     assert.ok(connections >= 5);
     assert.deepEqual(errors, []);
     console.log(
-      "Rehearsal passed. Two players, one viewer, one race board and one creator used local Convex.",
+      "Rehearsal passed. Two players, one viewer, one race board, one creator and one guided crew used local Convex.",
     );
   } finally {
     await browser.close();

@@ -34,7 +34,7 @@ export type PathStep = {
   progress: boolean;
 };
 export type Rewind = {
-  // Local tutorial branches return to the exact recorded decision.
+  // Guided practice returns to the exact recorded decision.
   lesson?: number;
   setup: District[];
   test: number;
@@ -83,7 +83,14 @@ export function begin(incident: Scenario, mode: Mode, now: number): Shift {
 // A crew can assemble on a real room link before its first customer test.
 // No timer or pending action exists until the host releases the incident.
 export function assemble(state: Shift): Shift {
-  if (state.turns.length || state.phase !== "checking" || state.rewind)
+  if (
+    state.turns.length ||
+    state.phase !== "checking" ||
+    (state.rewind &&
+      (state.rewind.lesson === undefined ||
+        state.mode !== "practice" ||
+        state.contest))
+  )
     throw Error("Only a fresh incident can wait for a crew.");
   return { ...state, phase: "waiting", pending: null };
 }

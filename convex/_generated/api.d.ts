@@ -9,6 +9,7 @@
  */
 
 import type * as boards from "../boards.js";
+import type * as guide from "../guide.js";
 import type * as http from "../http.js";
 import type * as probes from "../probes.js";
 import type * as shapes from "../shapes.js";
@@ -22,6 +23,7 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   boards: typeof boards;
+  guide: typeof guide;
   http: typeof http;
   probes: typeof probes;
   shapes: typeof shapes;

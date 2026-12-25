@@ -52,21 +52,31 @@ export function CrewRoom({
           </div>
           <h1>{briefs[state.incident].title}</h1>
           <p className="crew-mode">
-            {race
-              ? "Race " + race.name
-              : state.contest
-                ? "Crew challenge"
-                : state.mode === "practice"
-                  ? "Practice"
-                  : "Timed incident"}{" "}
+            {state.rewind?.lesson !== undefined
+              ? "Echo · Step " + (state.rewind.lesson + 1)
+              : race
+                ? "Race " + race.name
+                : state.contest
+                  ? "Crew challenge"
+                  : state.mode === "practice"
+                    ? "Practice"
+                    : "Timed incident"}{" "}
             · {state.mode === "practice" ? "No clock" : "5 minutes"}
           </p>
           <p>
             {watching
               ? "You’re watching the crew. Their inspections and repairs will appear here."
-              : host
-                ? "Invite your crew. The incident starts when you say go."
-                : "Let Kite know you’re ready. Everyone starts together."}
+              : state.rewind?.lesson !== undefined
+                ? host
+                  ? "Invite your crew to take over from Echo at test " +
+                    state.rewind.test +
+                    "."
+                  : "Take over from Echo at test " +
+                    state.rewind.test +
+                    ". Tell Kite when you’re ready."
+                : host
+                  ? "Invite your crew. The incident starts when you say go."
+                  : "Let Kite know you’re ready. Everyone starts together."}
           </p>
           <CrewGrid roster={roster} seat={seat} waiting />
           {watching ? (

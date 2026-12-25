@@ -16,6 +16,8 @@ In Blackout, each building runs part of a fictional store. Inspect a service, ma
 
 For a harder start, open `#demo/north?step=2`. Echo has just wasted 30 seconds. Can you save a repair? Select **Recorded Echo** to see which reports it had opened before the mistake. Use **Share this step** to send someone else the same decision.
 
+**Want to solve it together?** On any unfinished step, select **Play together** and then **Open crew room**. Invite a teammate. Convex starts your shared practice at the same failed test. Finish the delivery to see how many repairs Echo needed from there.
+
 ![A failed catalog check and the illuminated service map in Afterimage](docs/images/afterimage.jpg)
 
 ## Start locally
