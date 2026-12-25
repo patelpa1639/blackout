@@ -1,0 +1,458 @@
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  ChevronRight,
+  CircleHelp,
+  FileCheck2,
+  Maximize,
+  Minimize,
+  Package,
+  ReceiptText,
+  Ship,
+  Volume2,
+  VolumeX,
+  Radio,
+  Signal,
+  Split,
+  MousePointerClick,
+  Bot,
+} from "lucide-react";
+import {
+  calls,
+  choices,
+  letter,
+  ticket,
+  turns,
+  type Choice,
+  type Clue,
+  type Turn,
+} from "../../game/calls";
+import type { Phase } from "../../game/shipment";
+import type { CallTest } from "../../lab/calls";
+import { City, type Display } from "../city/City";
+import type { Signals } from "../city/signals";
+import { Modal, Wordmark } from "../components/Common";
+import "./stage.css";
+
+export type Controls = {
+  display: Display;
+  motion: boolean;
+  audio: boolean;
+  toggleSound: () => void;
+  full: boolean;
+  fullscreen: () => void;
+  shortcuts: boolean;
+  exit: () => void;
+};
+export type Decision = {
+  test: CallTest;
+  first: Choice | null;
+  final: Choice | null;
+};
+const landmarks = [ReceiptText, Package, Ship];
+
+function Help({ close, live }: { close: () => void; live: boolean }) {
+  return (
+    <Modal
+      title="Make the call"
+      kicker={"Test order " + ticket}
+      onClose={close}
+    >
+      <div className="guide">
+        <div>
+          <MousePointerClick />
+          <section>
+            <h3>Pick a fix</h3>
+            <p>
+              Choose A or B at each stop. Your first call is a guess. It costs
+              you nothing.
+            </p>
+          </section>
+        </div>
+        <div>
+          <Radio />
+          <section>
+            <h3>Read one new clue</h3>
+            <p>
+              Choose again. Keep your first pick or switch. Only the final call
+              scores.
+            </p>
+          </section>
+        </div>
+        <div>
+          <Split />
+          <section>
+            <h3>See both outcomes</h3>
+            <p>
+              We run both fixes on separate copies of the same fictional order.
+              The working copy goes to the next stop. No real payment is made.
+            </p>
+          </section>
+        </div>
+        <div>
+          <Bot />
+          <section>
+            <h3>Beat Echo</h3>
+            <p>
+              Echo is a recorded AI opponent. It got the same report and clue as
+              you. See its exact inputs after each test.
+            </p>
+          </section>
+        </div>
+      </div>
+      {live && (
+        <p className="fine">
+          Votes are private until the reveal. The room shows totals without
+          names.
+        </p>
+      )}
+      <button className="primary full" onClick={close}>
+        Got it <ArrowRight />
+      </button>
+    </Modal>
+  );
+}
+
+export function Stage({
+  controls,
+  turn,
+  phase,
+  children,
+  live = false,
+  tools,
+  feedback,
+  onNext,
+  onPick,
+  canLeave = true,
+}: {
+  controls: Controls;
+  turn: Turn;
+  phase: Phase | "lobby" | "testing";
+  children: ReactNode;
+  live?: boolean;
+  tools?: ReactNode;
+  feedback?: ReactNode;
+  onNext?: () => void;
+  onPick?: (n: Choice) => void;
+  canLeave?: boolean;
+}) {
+  const {
+    exit,
+    audio,
+    toggleSound,
+    display,
+    motion,
+    full,
+    fullscreen,
+    shortcuts,
+  } = controls;
+  const [help, showHelp] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const lastTap = useRef<{ at: number; x: number; y: number } | null>(null);
+  const item = calls[turn];
+  const solved = phase === "reveal" || phase === "complete";
+  const signals: Signals = {
+    gateway: "ok",
+    database: "ok",
+    payments: "ok",
+    cache: "ok",
+    workers: "ok",
+  };
+  for (const step of turns) {
+    if (phase !== "lobby" && (step > turn || (step === turn && !solved))) {
+      signals[calls[step].district] = step === turn ? "down" : "warning";
+    }
+  }
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+    if (!document.querySelector("dialog[open]"))
+      root.current
+        ?.querySelector<HTMLElement>("[data-call-title]")
+        ?.focus({ preventScroll: true });
+  }, [phase, turn]);
+  useEffect(() => {
+    function key(e: KeyboardEvent) {
+      if (
+        e.defaultPrevented ||
+        e.altKey ||
+        e.ctrlKey ||
+        e.metaKey ||
+        e.isComposing ||
+        e.repeat ||
+        document.querySelector("dialog[open]") ||
+        (e.target instanceof HTMLElement &&
+          (e.target.isContentEditable ||
+            e.target.matches("input, textarea, select, a")))
+      )
+        return;
+      if (e.key === "Escape" && canLeave) {
+        exit();
+        return;
+      }
+      if (!shortcuts) return;
+      const k = e.key.toLowerCase();
+      if (k === "?") showHelp(true);
+      if (onPick && ["a", "b", "1", "2"].includes(k)) {
+        e.preventDefault();
+        onPick(k === "a" || k === "1" ? 0 : 1);
+      } else if (
+        onNext &&
+        e.key === "Enter" &&
+        !(e.target instanceof HTMLButtonElement)
+      ) {
+        e.preventDefault();
+        onNext();
+      }
+    }
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  });
+  return (
+    <div
+      ref={root}
+      className={
+        "call-stage " +
+        (motion ? "" : "no-motion ") +
+        (live ? "call-live" : "call-solo")
+      }
+      data-phase={phase}
+      data-stop={turn}
+      onClickCapture={(e) => {
+        // Some touch browsers report two clicks with detail=1 even when
+        // the new clue moves a different button under the same fingertip.
+        if (!e.detail || !(e.target instanceof Element)) return;
+        const target = e.target.closest("button");
+        if (!target) return;
+        // A tap in WebKit does not focus the trigger by default. The shared
+        // dialog restores whichever element held focus before it opened.
+        if (target.getAttribute("aria-haspopup") === "dialog")
+          target.focus({ preventScroll: true });
+        const prev = lastTap.current;
+        const { clientX: x, clientY: y, timeStamp: at } = e;
+        if (
+          target.matches(".call-choice") &&
+          prev &&
+          at - prev.at < 320 &&
+          Math.hypot(x - prev.x, y - prev.y) < 34
+        ) {
+          e.preventDefault();
+          e.stopPropagation();
+          return;
+        }
+        lastTap.current = { at, x, y };
+      }}
+    >
+      <City
+        home
+        signals={signals}
+        designing={false}
+        selected={null}
+        onSelect={() => {}}
+        motion={motion}
+        display={display}
+        roster={[]}
+        seat={-1}
+        interactive={false}
+        spotlight={
+          phase === "complete" || phase === "lobby"
+            ? undefined
+            : { district: item.district, label: item.place }
+        }
+      />
+      <header className="call-header">
+        <button
+          className="call-home"
+          onClick={exit}
+          aria-label="Blackout, back to menu"
+          title="Back to menu"
+        >
+          <ArrowLeft />
+          <Wordmark />
+        </button>
+        <nav aria-label="Order progress" className="call-path">
+          {turns.map((i) => {
+            const Icon = landmarks[i];
+            const done =
+              phase !== "lobby" && (i < turn || (i === turn && solved));
+            return (
+              <div
+                key={i}
+                className={done ? "delivered" : i === turn ? "here" : ""}
+                aria-current={turn === i ? "step" : undefined}
+              >
+                <span>{done ? <Check /> : <Icon />}</span>
+                <b>{calls[i].place}</b>
+                {done && <span className="sr-text">complete</span>}
+              </div>
+            );
+          })}
+        </nav>
+        <div className="call-tools">
+          {tools}
+          <button
+            className="circle"
+            aria-label="How to play"
+            title="How to play"
+            aria-haspopup="dialog"
+            onClick={() => showHelp(true)}
+          >
+            <CircleHelp />
+          </button>
+          <button
+            className="circle"
+            aria-label={audio ? "Mute sound" : "Enable sound"}
+            title={audio ? "Mute sound" : "Enable sound"}
+            onClick={toggleSound}
+          >
+            {audio ? <Volume2 /> : <VolumeX />}
+          </button>
+          {document.fullscreenEnabled && (
+            <button
+              className="circle fullscreen"
+              aria-label={full ? "Exit fullscreen" : "Fullscreen"}
+              title={full ? "Exit fullscreen" : "Fullscreen"}
+              onClick={fullscreen}
+            >
+              {full ? <Minimize /> : <Maximize />}
+            </button>
+          )}
+        </div>
+      </header>
+      {children}
+      {feedback}
+      {help && <Help close={() => showHelp(false)} live={live} />}
+    </div>
+  );
+}
+
+export function Docket({ turn, tag }: { turn: Turn; tag?: string }) {
+  return (
+    <div className="docket">
+      <span>Test order {ticket}</span>
+      <i />
+      {tag ?? "Stop 0" + (turn + 1) + " / 03"}
+      <i />
+      {calls[turn].place}
+    </div>
+  );
+}
+
+export function Question({
+  turn,
+  first,
+  clue,
+  pick,
+  pending = false,
+  extra,
+  below,
+  privatePick = null,
+  prompt,
+}: {
+  turn: Turn;
+  first: Choice | null;
+  clue: Clue | null;
+  pick?: (n: Choice) => void;
+  pending?: boolean;
+  extra?: ReactNode;
+  below?: ReactNode;
+  privatePick?: Choice | null;
+  prompt?: string;
+}) {
+  const item = calls[turn];
+  const final = !!clue;
+  return (
+    <main className={"call-question" + (final ? " final" : "")}>
+      <div className="question-copy">
+        <Docket turn={turn} />
+        <h1 className="call-headline" data-call-title tabIndex={-1}>
+          {item.title}
+        </h1>
+        <p className="call-report">{item.report}</p>
+        {clue && (
+          <div className="call-clue" role="status">
+            <div>
+              <Signal /> New clue <i /> {clue.source}
+            </div>
+            <p>{clue.detail}</p>
+          </div>
+        )}
+        {extra}
+      </div>
+      <div
+        className="call-options"
+        role="group"
+        aria-label={final ? "Final call" : "First call"}
+      >
+        <div className="call-instruction">
+          <strong>
+            {prompt ??
+              (final ? "Make your final call" : "Make your first call")}
+          </strong>
+          <span>
+            {final
+              ? first === null
+                ? "Choose a fix"
+                : "Stay or switch"
+              : "You’ll get one clue"}
+          </span>
+        </div>
+        {choices.map((n) => {
+          const fix = item.fixes[n];
+          const committed = privatePick === n;
+          const remembered = first === n && final;
+          const text = (
+            <>
+              <span className="choice-key">{letter[n]}</span>
+              <span className="choice-copy">
+                <strong>
+                  {fix.name}
+                  {(remembered || committed) && (
+                    <small>{committed ? "Locked" : "First pick"}</small>
+                  )}
+                </strong>
+                <span>{fix.effect}</span>
+              </span>
+              {committed ? <Check /> : pick && <ChevronRight />}
+            </>
+          );
+          const className =
+            "call-choice" +
+            (committed ? " voted" : "") +
+            (remembered ? " prior" : "");
+          return pick ? (
+            <button
+              key={n}
+              data-fix={n}
+              className={className}
+              disabled={pending}
+              onClick={(e) => {
+                if (e.detail <= 1) pick(n);
+              }}
+            >
+              {text}
+            </button>
+          ) : (
+            <div key={n} className={className} data-fix={n}>
+              {text}
+            </div>
+          );
+        })}
+        <div className="call-caption">
+          <FileCheck2 />
+          <span>
+            {item.goal} {!final && !below && "Only your final call counts."}
+          </span>
+        </div>
+        {below}
+      </div>
+    </main>
+  );
+}

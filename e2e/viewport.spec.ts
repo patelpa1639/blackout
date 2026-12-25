@@ -150,3 +150,31 @@ test("the first landscape layout moves the city labels off the replay controls",
     page.getByRole("button", { name: "Pause", exact: true }),
   ).toBeVisible();
 });
+
+test("private picks and the next test stay reachable on a small or rotated screen", async ({
+  page,
+}) => {
+  const list = [
+    ...sizes,
+    [428, 510],
+    [375, 667],
+    [768, 1024],
+    [801, 510],
+    [1024, 768],
+  ];
+  await page.goto("./#call");
+  for (const t of [0, 1, 2]) {
+    await expect(page.locator(".call-stage")).toHaveAttribute(
+      "data-stop",
+      String(t),
+    );
+    await check(page, ".call-choice", false, list);
+    await page.keyboard.press("2");
+    await expect(page.locator(".call-clue")).toBeVisible();
+    await check(page, ".call-choice", false, list);
+    await page.keyboard.press("a");
+    await check(page, ".reveal-actions button", false, list);
+    await page.keyboard.press("Enter");
+  }
+  await check(page, ".ledger-row,.score-actions button", false, list);
+});

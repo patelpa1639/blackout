@@ -26,6 +26,7 @@ import "./board.css";
 import "./crew.css";
 import { CrewRoom } from "./components/Crew";
 import { GuidedDrill } from "./components/Lesson";
+import { Solo } from "./calls/SoloCall";
 import { RaceWall } from "./components/RaceWall";
 import { CrewGrid } from "./components/CrewGrid";
 import { Signals } from "./components/Signals";
@@ -43,6 +44,7 @@ import {
   useSession,
   createPuzzle,
   openLesson,
+  openCall,
   leave,
   start,
   send,
@@ -166,7 +168,13 @@ function App() {
   const prev = useRef<Shift | null>(null);
   const busy = useRef(false);
   const network = useOnline();
-  const home = !s && !loading && !draft && !session.lesson && !session.wall;
+  const home =
+    !s &&
+    !loading &&
+    !draft &&
+    !session.lesson &&
+    !session.wall &&
+    !session.call;
   const waiting = s?.phase === "waiting";
   const ended = !!s && finished(s);
   // Custom cases use Echo as a reference. Keep its decisions hidden until
@@ -389,6 +397,7 @@ function App() {
     function key(e: KeyboardEvent) {
       if (
         session.lesson ||
+        session.call ||
         session.wall ||
         e.altKey ||
         e.metaKey ||
@@ -418,8 +427,10 @@ function App() {
         return;
       }
       if (e.key === "Enter" && !(e.target instanceof HTMLButtonElement)) {
-        if (home) launch();
-        else if (selected) void act(selected);
+        if (home) {
+          if (puzzle || campaign || challengeState) launch();
+          else openCall();
+        } else if (selected) void act(selected);
         return;
       }
       if (draft && /^[1-5]$/.test(e.key))
@@ -470,6 +481,25 @@ function App() {
             : "Connecting to the race…"}
         </div>
       </main>
+    );
+  }
+  if (session.call) {
+    return (
+      <Solo
+        key={session.call.visit}
+        seed={session.call.seed}
+        controls={{
+          display,
+          motion,
+          audio,
+          toggleSound,
+          full,
+          fullscreen,
+          shortcuts,
+          exit: menu,
+        }}
+        play={() => play("midnight")}
+      />
     );
   }
   if (session.wall && boardId) {

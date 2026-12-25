@@ -40,6 +40,8 @@ import {
 import { challenge, echo, type Race } from "../game/recording";
 import { guideCheckpoint, loadLesson, type Lesson } from "../game/lesson";
 import type { LiveBoard } from "../game/wall";
+import { callHash, parseShipment } from "../game/shipment";
+import { callCount } from "../game/calls";
 import { read, write, recordBest, sessionKey } from "./storage";
 import {
   loadSolo,
@@ -60,6 +62,7 @@ type Snapshot = {
   watchId: FeedId | null;
   review: { id: RoomId | FeedId; position: number } | null;
   lesson: Lesson | null;
+  call: { seed: number; visit: number } | null;
   state: Shift | null;
   loading: boolean;
   pendingPage: "demo" | "wall" | null;
@@ -98,6 +101,7 @@ const empty: Snapshot = {
   watchId: null,
   review: null,
   lesson: null,
+  call: null,
   state: null,
   loading: false,
   pendingPage: null,
@@ -421,6 +425,19 @@ export function openLesson(incident: Scenario = "replica", step?: number) {
   address("#demo/" + incident + (step === undefined ? "" : "?step=" + step));
   void loadHash();
 }
+// Menu play samples the deck uniformly. A shared URL always names one
+// specific shipment, so a friend can play through exactly the same clues.
+export function openCall(
+  seed = crypto.getRandomValues(new Uint8Array(1))[0] % callCount,
+) {
+  if (view.loading) return;
+  write("calls", "", true);
+  address(callHash(seed));
+  void loadHash();
+}
+export function callLink(seed: number) {
+  return baseUrl() + callHash(seed);
+}
 export function lessonLink(incident: Scenario, step?: number) {
   return (
     baseUrl() +
@@ -593,6 +610,11 @@ async function loadHash() {
     return;
   }
   const [kind, id] = route.split("/");
+  const seed = parseShipment(route);
+  if (seed !== null) {
+    emit({ call: { seed, visit: e } });
+    return;
+  }
   const params = new URLSearchParams(query);
   emit({
     loading: true,

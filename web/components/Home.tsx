@@ -12,6 +12,7 @@ import {
   ArrowRight,
   Play,
   Timer,
+  Package,
   Users,
   Layers,
   Bot,
@@ -26,6 +27,7 @@ import {
   createPuzzle,
   openDaily,
   openLesson,
+  openCall,
   sharedAvailable,
 } from "../session";
 import { personalBest } from "../storage";
@@ -114,36 +116,53 @@ export function Home({
           <p>
             When orders stop, the city goes dark.
             <br />
-            Find the fault. Bring back the lights.
+            Two fixes. One clue. Can you beat Echo?
           </p>
         )}
       </div>
       <div className="launch">
         <div className="facts">
-          <span>
-            <Timer />5 minutes
-          </span>
-          <i />
-          <span>
-            <Users />
-            {!connected
-              ? "Offline solo"
-              : sharedAvailable
-                ? "1–4 players"
-                : "Solo"}
-          </span>
-          {standard && (
+          {standard ? (
             <>
+              <span>
+                <Package />
+                {connected ? "1 order" : "Offline solo"}
+              </span>
               <i />
               <span>
-                <Layers />6 incidents
+                <Layers />3 stops
+              </span>
+              <i />
+              <span>
+                <Bot />1 AI rival
+              </span>
+            </>
+          ) : (
+            <>
+              <span>
+                <Timer />5 minutes
+              </span>
+              <i />
+              <span>
+                <Users />
+                {!connected
+                  ? "Offline solo"
+                  : sharedAvailable
+                    ? "1–4 players"
+                    : "Solo"}
               </span>
             </>
           )}
         </div>
         <button
           className="primary launch-button"
-          onClick={group && !group.accepting ? onBoard : onStart}
+          onClick={
+            standard
+              ? () => openCall()
+              : group && !group.accepting
+                ? onBoard
+                : onStart
+          }
         >
           <Play fill="currentColor" strokeWidth={0} />
           {group
@@ -156,7 +175,9 @@ export function Home({
               ? "Start challenge"
               : challenge
                 ? "Accept challenge"
-                : "Start incident"}
+                : standard
+                  ? "Make the call"
+                  : "Start incident"}
           <ArrowRight />
         </button>
         {puzzle ? (
@@ -179,19 +200,23 @@ export function Home({
           </button>
         ) : (
           <div className="launch-options">
+            <button onClick={onStart} title="Play a five-minute incident">
+              <Timer />
+              Start incident
+            </button>
             <button onClick={onChoose}>
               <Layers />
               Choose incident
-            </button>
-            <button onClick={onEcho}>
-              <Bot />
-              Race Echo
             </button>
           </div>
         )}
       </div>
       {standard && (
         <div className="record">
+          <button className="race-link" onClick={onEcho}>
+            <Bot />
+            Race Echo
+          </button>
           {portable && (
             <select
               className="named-case"

@@ -37,6 +37,7 @@ type Props = {
   roster: Responder[];
   seat: number;
   interactive: boolean;
+  spotlight?: { district: District; label: string };
 };
 type Control = {
   rotate: (radians: number) => void;
@@ -70,6 +71,7 @@ export function City(props: Props) {
   const bounds = useRef<HTMLDivElement>(null),
     flat = useRef<HTMLDivElement>(null);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
+  const beacon = useRef<HTMLDivElement>(null);
   const lines = useRef<(SVGLineElement | null)[]>([]);
   const dots = useRef<(SVGCircleElement | null)[]>([]);
   const controls = useRef<Control | null>(null);
@@ -138,6 +140,17 @@ export function City(props: Props) {
     }
     function pins(coords: Pin[]) {
       projected = coords;
+      const focus = current.current.spotlight;
+      if (focus && beacon.current) {
+        const p = coords[districtIds.indexOf(focus.district)];
+        if (p)
+          beacon.current.style.transform =
+            "translate3d(" +
+            Math.round(p.x) +
+            "px," +
+            Math.round(p.y) +
+            "px,0)";
+      }
       const first = buttons.current[0];
       if (!first || current.current.home) return;
       const bw = first.offsetWidth,
@@ -250,7 +263,7 @@ export function City(props: Props) {
       }
       renderer.follow(home ? undefined : report);
       const drawn = renderer.render(view, motion ? dt : 0);
-      if (!home) pins(drawn);
+      if (!home || current.current.spotlight) pins(drawn);
       if (intro) {
         setReady(true);
         intro = false;
@@ -380,7 +393,16 @@ export function City(props: Props) {
   }, [display]);
   useLayoutEffect(() => {
     controls.current?.refresh();
-  }, [code, home, motion, showMap, display, report?.issue?.id, hasPeers]);
+  }, [
+    code,
+    home,
+    motion,
+    showMap,
+    display,
+    report?.issue?.id,
+    hasPeers,
+    props.spotlight?.district,
+  ]);
   return (
     <div
       ref={root}
@@ -390,13 +412,23 @@ export function City(props: Props) {
       data-engine={ready ? "webgl" : fallback ? "flat" : "loading"}
     >
       <Still
-        signals={fallback && !home ? signals : undefined}
+        signals={fallback && (!home || props.spotlight) ? signals : undefined}
         container={flat}
         report={fallback && !home ? report : undefined}
       />
       <canvas ref={canvas} aria-hidden="true" />
       <div className="grade" />
       <div ref={bounds} className="bounds" aria-hidden="true" />
+      {props.spotlight && (
+        <div
+          ref={beacon}
+          aria-hidden="true"
+          className={"map-beacon " + signals[props.spotlight.district]}
+        >
+          <span>{props.spotlight.label}</span>
+          <i />
+        </div>
+      )}
       {!home && showMap && (
         <>
           <svg className="tethers" aria-hidden="true">

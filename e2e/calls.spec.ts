@@ -1,0 +1,225 @@
+import { test, expect, type Page } from "@playwright/test";
+import {
+  calls,
+  choices,
+  mirror,
+  turns,
+  type Choice,
+  type Turn,
+} from "../game/calls";
+import { callHash, parseShipment } from "../game/shipment";
+import { testBoth } from "../lab/calls";
+
+const button = (page: Page, name: string) =>
+  page.getByRole("button", { name, exact: true });
+const take = (page: Page, n: Choice) => page.locator('[data-fix="' + n + '"]');
+const phase = (page: Page, value: string) =>
+  expect(page.locator(".call-stage")).toHaveAttribute("data-phase", value);
+const pick = (page: Page, n: Choice) =>
+  page.keyboard.press(n === 0 ? "a" : "b");
+const forward = async (page: Page, turn: Turn) => {
+  await page.locator(".reveal-actions .primary").click();
+  if (turn === 2) await phase(page, "complete");
+  else
+    await expect(page.locator(".call-stage")).toHaveAttribute(
+      "data-stop",
+      String(turn + 1),
+    );
+};
+test("one fictional order, two working copies and a replay with opposite clues", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("./");
+  await button(page, "Make the call").click();
+  await phase(page, "first");
+  const seed = parseShipment(new URL(page.url()).hash.slice(1));
+  if (seed === null) throw Error("Expected a shipment URL");
+  for (const code of [seed, mirror(seed)]) {
+    for (const turn of turns) {
+      const item = calls[turn];
+      const check = await testBoth(code, turn);
+      const bad = check.success === 0 ? 1 : 0;
+      await phase(page, "first");
+      await expect(page.locator(".call-headline")).toHaveText(item.title);
+      await expect(page.locator(".call-report")).toHaveText(item.report);
+      await expect(page.locator(".call-caption")).toContainText(item.goal);
+      await expect(
+        page.locator(".call-clue,.test-event,.call-ticket,.echo-quote"),
+      ).toHaveCount(0);
+      for (const n of choices) {
+        await expect(take(page, n)).toContainText(item.fixes[n].name);
+        await expect(take(page, n)).toContainText(item.fixes[n].effect);
+      }
+      await take(page, bad).click();
+      await phase(page, "final");
+      await expect(page.locator(".call-clue")).toContainText(check.clue.detail);
+      await expect(take(page, bad)).toContainText("First pick");
+      await expect(
+        page.locator(".test-event,.call-ticket,.echo-quote"),
+      ).toHaveCount(0);
+      await take(page, check.success).click();
+      await phase(page, "reveal");
+      await expect(page.locator(".calls-line").first()).toContainText(
+        "Switched",
+      );
+      for (const n of choices) {
+        const ticket = page.locator(".call-ticket").nth(n);
+        await expect(ticket).toContainText(check.results[n].value);
+        await expect(ticket).toContainText(check.results[n].title);
+        await expect(ticket).toContainText(check.results[n].detail);
+      }
+      await expect(page.locator(".call-ticket.safe")).toContainText(
+        "Your call",
+      );
+      await forward(page, turn);
+    }
+    await expect(page.locator(".final-pair>div").first()).toContainText("3/3");
+    await expect(page.locator(".order-ledger .ledger-row")).toHaveCount(3);
+    if (code === seed) {
+      await page.locator(".score-actions .primary").click();
+      await phase(page, "first");
+      expect(new URL(page.url()).hash).toBe(callHash(mirror(seed)));
+    }
+  }
+  await page.locator(".ledger-row").first().click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await button(page, "Close dialog").click();
+  await expect(page.locator(".ledger-row").first()).toBeFocused();
+  await button(page, "Share this order").click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await button(page, "Close dialog").click();
+  await expect(button(page, "Share this order")).toBeFocused();
+  await button(page, "Start a full incident").click();
+  await expect(page.locator(".brief h1")).toContainText("Midnight rush");
+  expect(errors).toEqual([]);
+});
+test("the ledger catches a second debit even after HTTP 201, with the recorded input available", async ({
+  page,
+}) => {
+  await page.goto("./#call");
+  await phase(page, "first");
+  await pick(page, 1);
+  await phase(page, "final");
+  await expect(page.locator(".call-clue")).toContainText(
+    "One $12.99 charge posted",
+  );
+  await pick(page, 1);
+  await phase(page, "reveal");
+  await expect(page.locator(".call-headline")).toContainText("Charged twice");
+  await expect(page.locator(".call-ticket.failed")).toContainText("$25.98");
+  await button(page, "Inspect tests").click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText("DuplicateCharge");
+  const hops = dialog.locator(".test-exchange");
+  await expect(hops).toHaveCount(4);
+  await expect(hops.nth(2)).toContainText("201");
+  await hops.nth(2).locator("summary").click();
+  await expect(hops.nth(2).locator("dd").first()).toContainText("B-417-02");
+  await expect(hops.nth(3).locator("dd")).toContainText('"charges":2');
+  await dialog.locator(".test-event summary").click();
+  await expect(dialog.locator(".test-event")).toContainText(
+    "payments/DuplicateCharge",
+  );
+  await expect(dialog.locator(".test-event")).toContainText(
+    "4. GET /ledger/B-417",
+  );
+  await button(page, "Echo").click();
+  await expect(dialog).toContainText("Qwen4-35B-FP8");
+  await dialog.locator(".test-utterance summary").first().click();
+  await dialog.locator(".test-utterance summary").last().click();
+  const before = JSON.parse(
+    (await dialog.locator("pre").first().textContent())!,
+  );
+  const after = JSON.parse((await dialog.locator("pre").last().textContent())!);
+  expect(before.clue).toBeUndefined();
+  expect(after.clue.detail).toContain("One $12.99 charge posted");
+  expect(after.success).toBeUndefined();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(button(page, "Inspect tests")).toBeFocused();
+});
+test("reloading the clue, the receipt and the score replays only this tab’s decisions", async ({
+  page,
+}) => {
+  await page.goto("./#call/lantern");
+  await phase(page, "first");
+  await pick(page, 0);
+  await expect(page.locator(".call-clue")).toContainText("No charge posted");
+  await page.reload();
+  await phase(page, "final");
+  await expect(take(page, 0)).toContainText("First pick");
+  await page.keyboard.press("2");
+  await phase(page, "reveal");
+  await page.reload();
+  await phase(page, "reveal");
+  await expect(page.locator(".call-ticket.safe")).toContainText("Charge again");
+  await expect(
+    page.locator(".calls-line").last().locator(".vote-tile").last(),
+  ).toHaveClass(/down/);
+  await page.keyboard.press("Enter");
+  for (const t of [1, 2] as const) {
+    await phase(page, "first");
+    await pick(page, 1);
+    await phase(page, "final");
+    await pick(page, 0);
+    await phase(page, "reveal");
+    await forward(page, t);
+  }
+  await phase(page, "complete");
+  await page.reload();
+  await phase(page, "complete");
+  await expect(page.locator(".call-headline")).toHaveText("You beat Echo.");
+  await expect(page.locator(".final-pair")).toContainText("2/3");
+  await button(page, "Blackout, back to menu").click();
+  await button(page, "Make the call").click();
+  await phase(page, "first");
+  await expect(page.locator(".call-clue")).toHaveCount(0);
+});
+test("double clicks do not skip the clue and help does not cast a vote", async ({
+  page,
+}) => {
+  await page.goto("./#call");
+  await phase(page, "first");
+  await button(page, "How to play").click();
+  await pick(page, 0);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await phase(page, "first");
+  await expect(button(page, "How to play")).toBeFocused();
+  await take(page, 0).dblclick();
+  await expect(page.locator(".call-clue")).toBeVisible();
+  await phase(page, "final");
+  await page.keyboard.press("1");
+  await phase(page, "reveal");
+  await button(page, "Blackout, back to menu").click();
+  await expect(button(page, "Start incident")).toBeVisible();
+});
+test("the first call runs offline without sending order data", async ({
+  page,
+  context,
+}) => {
+  const routes: string[] = [];
+  page.on("request", (r) => {
+    if (
+      r.url().includes("drill.invalid") ||
+      r.url().includes("blackout.invalid")
+    )
+      routes.push(r.url());
+  });
+  await page.goto("./");
+  await expect(button(page, "Make the call")).toBeVisible();
+  await context.setOffline(true);
+  await button(page, "Make the call").click();
+  for (const turn of turns) {
+    await phase(page, "first");
+    await pick(page, 1);
+    await phase(page, "final");
+    await pick(page, 0);
+    await phase(page, "reveal");
+    await forward(page, turn);
+  }
+  expect(routes).toEqual([]);
+  await expect(page.locator(".final-pair")).toBeVisible();
+});

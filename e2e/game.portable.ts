@@ -251,3 +251,40 @@ test("an offline report can undo a wasted repair and still return to the origina
   });
   expect(errors).toEqual([]);
 });
+
+test("Make the call and the opposite shipment work entirely in the offline file", async ({
+  page,
+}) => {
+  const observed = await disconnected(page);
+  await press(page, "Make the call");
+  const first: string[] = [];
+  for (const pass of [0, 1]) {
+    for (const i of [0, 1, 2]) {
+      await expect(page.locator(".call-stage")).toHaveAttribute(
+        "data-phase",
+        "first",
+      );
+      await page.keyboard.press("b");
+      const clue = page.locator(".call-clue");
+      await expect(clue).toBeVisible();
+      if (pass === 0) first.push(await clue.innerText());
+      else expect(await clue.innerText()).not.toBe(first[i]);
+      await page.keyboard.press("a");
+      await expect(page.locator(".call-ticket")).toHaveCount(2);
+      if (i === 0) {
+        await press(page, "Inspect tests");
+        await expect(page.locator(".test-event")).toContainText("Sentry");
+        await press(page, "Echo");
+        await expect(page.locator(".test-echo")).toContainText("Qwen4");
+        await press(page, "Close dialog");
+      }
+      await page.locator(".reveal-actions .primary").click();
+    }
+    await expect(page.locator(".order-ledger")).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Share this order" }),
+    ).toHaveCount(0);
+    if (pass === 0) await press(page, "Play the flip side");
+  }
+  expect(observed).toEqual([]);
+});

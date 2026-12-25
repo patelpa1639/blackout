@@ -277,3 +277,45 @@ test("a keyboard user can organize a group, project its start and race", async (
   await page.locator(".repair").press("Enter");
   await expect(publicBoard.locator(".race-wins li")).toHaveCount(1);
 });
+
+test("Make the call supports keyboard play through the order and its two receipts", async ({
+  page,
+}) => {
+  test.setTimeout(65000);
+  await page.goto("./#call");
+  await expect(page.locator(".call-headline")).toBeFocused();
+  await audit(page, "Initial call");
+  await page.keyboard.press("b");
+  await expect(page.locator(".call-clue")).toBeVisible();
+  await audit(page, "Same controls with new evidence");
+  await page.keyboard.press("a");
+  await expect(page.locator(".call-reveal h1")).toBeFocused();
+  await audit(page, "Receipt comparison");
+  await page.getByRole("button", { name: "Inspect tests" }).press("Enter");
+  await page.locator(".test-event summary").press("Enter");
+  await audit(page, "Sentry evidence");
+  await page.getByRole("button", { name: "Echo", exact: true }).press("Enter");
+  await page.locator(".test-utterance summary").last().press("Enter");
+  await audit(page, "Echo recording");
+  await page.keyboard.press("Escape");
+  await page.locator(".reveal-actions .primary").press("Enter");
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const stop of [1, 2]) {
+    await expect(page.locator(".call-stage")).toHaveAttribute(
+      "data-stop",
+      String(stop),
+    );
+    await page.keyboard.press("1");
+    await expect(page.locator(".call-clue")).toBeVisible();
+    await page.keyboard.press("a");
+    await expect(page.locator(".call-reveal h1")).toBeFocused();
+    if (stop === 1) await audit(page, "Missed market repair");
+    await page.keyboard.press("Enter");
+  }
+  await expect(page.locator(".call-score h1")).toBeFocused();
+  await audit(page, "Order report");
+  await page.locator(".ledger-row").first().press("Enter");
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".ledger-row").first()).toBeFocused();
+});

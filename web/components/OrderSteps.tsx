@@ -18,7 +18,7 @@ function Message({ text }: { text: string }) {
   );
 }
 
-function Body({ data }: { data: NonNullable<Hop["exchange"]> }) {
+export function ExchangeBody({ data }: { data: NonNullable<Hop["exchange"]> }) {
   return (
     <dl className="exchange">
       {data.sent && (
@@ -100,14 +100,14 @@ export function OrderSteps({
                   )}
                 </header>
                 <p>{check}</p>
-                {hop.exchange && <Body data={hop.exchange} />}
+                {hop.exchange && <ExchangeBody data={hop.exchange} />}
                 {changed === "different" && before && (
                   <details>
                     <summary>
                       Previous test · {before.status} · {before.detail}
                     </summary>
                     {before.exchange ? (
-                      <Body data={before.exchange} />
+                      <ExchangeBody data={before.exchange} />
                     ) : (
                       <p>This older test has no saved message body.</p>
                     )}
