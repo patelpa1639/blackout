@@ -1,8 +1,34 @@
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
+import { join } from "node:path";
+import { writeFile, readFile } from "node:fs/promises";
+import { brotliCompressSync, constants } from "node:zlib";
 import react from "@vitejs/plugin-react";
+
+// Static hosting stores the exact uploaded bytes. Produce both representations
+// ahead of time. The plain files keep the build portable to any static host.
+function compressChunks(): Plugin {
+  return {
+    name: "blackout:precompress",
+    apply: "build",
+    async writeBundle({ dir }, files) {
+      if (!dir) return;
+      for (const name of Object.keys(files)) {
+        if (!/^code\/[^/]+\.(js|css)$/.test(name)) continue;
+        const path = join(dir, name);
+        const bytes = await readFile(path);
+        await writeFile(
+          path + ".br",
+          brotliCompressSync(bytes, {
+            params: { [constants.BROTLI_PARAM_QUALITY]: 9 },
+          }),
+        );
+      }
+    },
+  };
+}
 export default defineConfig({
   base: "./",
-  plugins: [react()],
+  plugins: [react(), compressChunks()],
   server: {
     host: "127.0.0.1",
     port: 5173,
@@ -15,6 +41,12 @@ export default defineConfig({
     target: "es2022",
     rollupOptions: {
       output: {
+        entryFileNames: "code/[name]-[hash].js",
+        chunkFileNames: "code/[name]-[hash].js",
+        assetFileNames: (asset) =>
+          asset.names.some((name) => name.endsWith(".css"))
+            ? "code/[name]-[hash][extname]"
+            : "assets/[name]-[hash][extname]",
         manualChunks(id) {
           if (id.includes("/node_modules/three/"))
             return id.endsWith("/three.core.js") ? "three-core" : "three-webgl";

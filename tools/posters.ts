@@ -28,7 +28,7 @@ try {
     localStorage.setItem("blackout:v2:display", "flat"),
   );
   await page.goto("http://127.0.0.1:5173/");
-  for (const width of [1800, 960]) {
+  for (const width of [1800, 960, 640]) {
     for (const lit of [true, false]) {
       const data = await page.evaluate(
         async ({ width, lit, view }) => {
@@ -40,7 +40,10 @@ try {
           renderer.resize(width, width * 0.625);
           renderer.setPower(new Array(5).fill(lit ? 1 : 0), true);
           renderer.render(view, 0.001);
-          const url = canvas.toDataURL("image/webp", lit ? 0.86 : 0.79);
+          const url = canvas.toDataURL(
+            "image/webp",
+            width === 640 ? 0.74 : lit ? 0.86 : 0.79,
+          );
           renderer.dispose();
           return url;
         },
@@ -51,7 +54,7 @@ try {
       const name =
         "island" +
         (lit ? "" : "-dark") +
-        (width === 1800 ? "" : "-small") +
+        (width === 1800 ? "" : width === 960 ? "-small" : "-phone") +
         ".webp";
       const bytes = Buffer.from(data.split(",")[1], "base64");
       await writeFile("public/" + name, bytes);

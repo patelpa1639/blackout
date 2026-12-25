@@ -5,8 +5,16 @@ import type { Report } from "../../lab/check";
 import { arrival, roofs } from "./poster.json";
 const base = import.meta.env.BASE_URL + "island";
 const sources = (suffix: string) =>
-  base + suffix + "-small.webp 960w, " + base + suffix + ".webp 1800w";
-const sizes = "(max-width: 820px) 100vw, 70vw";
+  base +
+  suffix +
+  "-phone.webp 640w, " +
+  base +
+  suffix +
+  "-small.webp 960w, " +
+  base +
+  suffix +
+  ".webp 1800w";
+const sizes = "(max-width: 500px) 78vw, (max-width: 820px) 100vw, 70vw";
 
 export function Still({
   container,
@@ -45,7 +53,15 @@ export function Still({
     : [];
   return (
     <div className="still" ref={container} aria-hidden="true">
-      <img src={base + ".webp"} srcSet={sources("")} sizes={sizes} alt="" />
+      <img
+        fetchPriority="high"
+        width="1800"
+        height="1125"
+        src={base + ".webp"}
+        srcSet={sources("")}
+        sizes={sizes}
+        alt=""
+      />
       {shadows.length > 0 && (
         <img
           className="outage"

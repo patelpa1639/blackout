@@ -2,7 +2,7 @@
 // build through this entrypoint unless Convex resolves both local addresses.
 import { execFileSync } from "node:child_process";
 import { dirname, resolve } from "node:path";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const convex = resolve(
@@ -49,6 +49,35 @@ execFileSync(process.execPath, [hosting, "upload", "--build"], {
 const page = await fetch(site.origin + "/");
 if (!page.ok || (await page.text()) !== readFileSync("dist/index.html", "utf8"))
   throw Error("The hosted page did not match the build.");
+// Verify every code file, including optional lazy chunks. Node fetch decodes
+// Brotli before comparing bytes so this checks the full delivery path.
+const chunks = readdirSync("dist/code").filter((name) =>
+  /\.(js|css)$/.test(name),
+);
+if (!chunks.length) throw Error("The build did not produce any code.");
+for (const name of chunks) {
+  for (const mode of ["br", "identity"]) {
+    const response = await fetch(site.origin + "/code/" + name, {
+      headers: { "Accept-Encoding": mode },
+    });
+    const encoding = response.headers.get("Content-Encoding") ?? "identity";
+    if (
+      response.status !== 200 ||
+      encoding !== mode ||
+      !readFileSync("dist/code/" + name).equals(
+        Buffer.from(await response.arrayBuffer()),
+      )
+    )
+      throw Error(
+        "Hosted code differs from the local build for " +
+          name +
+          " (" +
+          mode +
+          ").",
+      );
+  }
+}
+console.log(chunks.length + " chunks verified with and without compression");
 const sample = await fetch(site.origin + "/trial/checkout?fix=payments");
 if (sample.status !== 201 || (await sample.json()).receipt !== "B-417")
   throw Error("The test route is missing.");
