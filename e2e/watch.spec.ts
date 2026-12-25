@@ -105,3 +105,81 @@ test("a watch link follows the live crew without taking a seat and can branch on
     await viewer.close();
   }
 });
+test("four crew names stay clear of touch targets on a small phone", async ({
+  page,
+  context,
+}) => {
+  // Other tabs can use the flat map. The phone still exercises the live renderer.
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("./");
+  await press(page, "Play together");
+  await page.locator(".mission-row").nth(4).click();
+  await expect(page.locator(".assembly")).toBeVisible();
+  const url = page.url();
+  const players = [];
+  for (let i = 0; i < 3; i++) {
+    const tab = await context.newPage();
+    await tab.addInitScript(() =>
+      localStorage.setItem("blackout:v2:display", "flat"),
+    );
+    await tab.goto(url);
+    await expect(tab.locator(".assembly .occupied")).toHaveCount(i + 2);
+    players.push(tab);
+  }
+  await press(page, "Watch only");
+  const spectator = await context.newPage();
+  await spectator.setViewportSize({ width: 320, height: 568 });
+  await spectator.goto((await watchTab(page).getAttribute("href"))!);
+  await expect(spectator.locator(".occupied")).toHaveCount(4);
+  await press(page, "Start together");
+  await page.locator(".first-look").waitFor();
+  const four = [page, ...players];
+  await Promise.all(
+    four.map((p, i) =>
+      p
+        .locator(
+          "[data-node=" + ["payments", "database", "workers", "cache"][i] + "]",
+        )
+        .click(),
+    ),
+  );
+  await expect(spectator.locator(".pin small")).toHaveCount(4);
+  const fit = async (p: Page) => {
+    await expect
+      .poll(() =>
+        p.evaluate(() => {
+          const nodes = [
+            ...document.querySelectorAll(".pin,.pin small,.header,.history"),
+          ];
+          const bounds = nodes.map((el) => el.getBoundingClientRect());
+          const issues: string[] = [];
+          bounds.forEach((a, i) => {
+            if (a.left < 0 || a.right > innerWidth || a.top < 0)
+              issues.push("Outside " + nodes[i].textContent);
+            for (let j = i + 1; j < bounds.length; j++) {
+              const b = bounds[j];
+              if (
+                Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 &&
+                Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1
+              )
+                issues.push(
+                  nodes[i].textContent + " overlaps " + nodes[j].textContent,
+                );
+            }
+          });
+          return issues;
+        }),
+      )
+      .toEqual([]);
+  };
+  await fit(spectator);
+  await fit(page);
+  await Promise.all(four.map((p) => p.locator("[data-node=database]").click()));
+  await expect(spectator.locator("[data-node=database] small")).toHaveText(
+    "Kite +3",
+  );
+  await expect(spectator.locator("[data-node=database]")).toHaveAccessibleName(
+    /Kite.*Fox.*Lynx.*Owl/,
+  );
+  await fit(spectator);
+});

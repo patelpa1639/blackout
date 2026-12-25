@@ -79,6 +79,7 @@ export function City(props: Props) {
   const [fallback, setFallback] = useState(false);
   const [dragged, setDragged] = useState(false);
   const showMap = home || !!report || designing;
+  const hasPeers = roster.some((member) => member.seat !== seat);
   const code = districtIds.map((id) => signals[id]).join(",");
   useLayoutEffect(() => {
     const mount = root.current!,
@@ -141,8 +142,18 @@ export function City(props: Props) {
       if (!first || current.current.home) return;
       const bw = first.offsetWidth,
         bh = first.offsetHeight;
-      const placed = placeLabels(coords, extents, bw, bh);
-      placed.forEach(({ x, y }, i) => {
+      // Reserve this space for the whole crew session. A teammate inspecting
+      // a service should never move the button someone is about to press.
+      const band = current.current.roster.some(
+        (member) => member.seat !== current.current.seat,
+      )
+        ? bh <= 31
+          ? 17
+          : 22
+        : 0;
+      const placed = placeLabels(coords, extents, bw, bh + band);
+      placed.forEach(({ x, y: center }, i) => {
+        const y = center + band / 2;
         const button = buttons.current[i],
           line = lines.current[i],
           dot = dots.current[i];
@@ -366,7 +377,7 @@ export function City(props: Props) {
   }, [display]);
   useLayoutEffect(() => {
     controls.current?.refresh();
-  }, [code, home, motion, showMap, display, report?.issue?.id]);
+  }, [code, home, motion, showMap, display, report?.issue?.id, hasPeers]);
   return (
     <div
       ref={root}
@@ -433,7 +444,16 @@ export function City(props: Props) {
                   ) : (
                     <TriangleAlert size={13} strokeWidth={2.5} />
                   )}
-                  {names && <small>{names}</small>}
+                  {crew.length > 2 ? (
+                    <>
+                      <small>
+                        {callsigns[crew[0].seat]} +{crew.length - 1}
+                      </small>
+                      <span className="sr-text">{names}</span>
+                    </>
+                  ) : (
+                    names && <small>{names}</small>
+                  )}
                   <span className="sr-text">{statuses[status]}</span>
                 </button>
               );

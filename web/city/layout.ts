@@ -48,7 +48,7 @@ export function placeLabels(
     bound(label);
     return label;
   });
-  for (let pass = 0; pass < 32; pass++) {
+  for (let pass = 0; pass < 48; pass++) {
     let moved = false;
     for (let i = 0; i < labels.length; i++)
       for (let j = i + 1; j < labels.length; j++) {
@@ -60,7 +60,11 @@ export function placeLabels(
           overlapY = height + 8 - Math.abs(dy);
         if (overlapX <= 0.5 || overlapY <= 0.5) continue;
         moved = true;
-        const vertical = overlapY < overlapX || area.w < width * 2 + 12;
+        // A stack of three labels can keep pushing into the same edge.
+        // Try the other axis when repeated nudges have failed to separate it.
+        const changeAxis = pass % 10 === 9;
+        const vertical =
+          overlapY < overlapX !== changeAxis || area.w < width * 2 + 12;
         const amount = (vertical ? overlapY : overlapX) * 0.52 + 0.15;
         const key = vertical ? "y" : "x",
           sign = (vertical ? dy : dx) < 0 ? -1 : 1;
