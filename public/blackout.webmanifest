@@ -1,0 +1,16 @@
+{
+  "name": "Blackout · Port Meridian",
+  "short_name": "Blackout",
+  "description": "Trace a failed order through a city. Fix it with your crew before the clock runs out.",
+  "id": "./",
+  "scope": "./",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#060c16",
+  "theme_color": "#070d18",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

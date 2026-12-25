@@ -1,3 +1,5 @@
+import { Offline } from "./Offline";
+import { useOnline } from "../connectivity";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   X,
@@ -110,6 +112,7 @@ export function Modal({
   );
 }
 export function Help({ close }: { close: () => void }) {
+  const connected = useOnline();
   return (
     <Modal title="Bring back the lights" kicker="How to play" onClose={close}>
       <div className="guide">
@@ -148,7 +151,7 @@ export function Help({ close }: { close: () => void }) {
           <section>
             <h3>Call for backup</h3>
             <p>
-              {sharedAvailable
+              {sharedAvailable && connected
                 ? "Invite up to three people with the room link. You share the clock, evidence and every decision."
                 : "This copy runs solo. Shared rooms need a Convex connection."}
             </p>
@@ -306,6 +309,7 @@ export function Settings({
         Choose a still image to play without 3D rendering. Turning motion off
         also stops the boats and traffic.
       </p>
+      <Offline />
       <div className="about">
         <RadioTower />
         <p>
@@ -316,6 +320,15 @@ export function Settings({
       </div>
       <div className="credits">
         Built with Convex, Sentry and Mastra · Sound effects by Sound
+        {import.meta.env.PROD && (
+          <a
+            href={import.meta.env.BASE_URL + "notices.txt"}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Licenses
+          </a>
+        )}
       </div>
       <button className="primary full" onClick={close}>
         Done <Check />

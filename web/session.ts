@@ -1,3 +1,4 @@
+import { online } from "./connectivity";
 import { deployment } from "./deployment";
 import { useSyncExternalStore } from "react";
 import { ConvexClient } from "convex/browser";
@@ -195,7 +196,7 @@ export async function createPuzzle(incident: Blackout, local = false) {
   if (view.loading) return;
   const e = reset();
   emit({ loading: true, puzzle: incident });
-  if (local || !sharedAvailable) {
+  if (local || !sharedAvailable || !online()) {
     address("#puzzle/" + incident);
     emit({ loading: false });
     return;
@@ -363,7 +364,12 @@ export async function start(
   const e = reset();
   emit({ loading: true, race, rivalRoom: challengeId });
   try {
-    if (solo || !sharedAvailable) {
+    if (!solo && sharedAvailable && !online() && (boardId || challengeId)) {
+      throw new ConvexError(
+        "Connect before you join a competition. Solo runs do not affect standings.",
+      );
+    }
+    if (solo || !sharedAvailable || !online()) {
       startSolo(begin(incident, mode, Date.now()), e);
       return;
     }
@@ -425,6 +431,10 @@ async function loadHash() {
       emit({ loading: false, puzzle: id });
       return;
     }
+    if (!online())
+      throw new ConvexError(
+        "This link needs a connection. You can still play solo.",
+      );
     if (!validId(id ?? "") || !sharedAvailable) {
       setError(null);
       return;

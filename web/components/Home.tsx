@@ -1,3 +1,4 @@
+import { useOnline } from "../connectivity";
 import type { Blackout, Board } from "../../game/blackouts";
 import {
   ArrowRight,
@@ -33,6 +34,7 @@ export function Home({
   onStart: () => void;
   onExit: () => void;
 }) {
+  const connected = useOnline();
   const leader = board?.best[0];
   const bests = incidentIds.filter((id) => personalBest(id));
   return (
@@ -80,7 +82,11 @@ export function Home({
           <i />
           <span>
             <Users />
-            {sharedAvailable ? "1–4 players" : "Solo"}
+            {!connected
+              ? "Offline solo"
+              : sharedAvailable
+                ? "1–4 players"
+                : "Solo"}
           </span>
           {!challenge && !puzzle && (
             <>

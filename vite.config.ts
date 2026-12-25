@@ -2,13 +2,14 @@ import { defineConfig, type Plugin } from "vite";
 import { join } from "node:path";
 import { writeFile, readFile } from "node:fs/promises";
 import { brotliCompressSync, constants } from "node:zlib";
+import { finishRelease } from "./hosting/release";
 import react from "@vitejs/plugin-react";
 
 // Static hosting stores the exact uploaded bytes. Produce both representations
 // ahead of time. The plain files keep the build portable to any static host.
-function compressChunks(): Plugin {
+function releaseFiles(): Plugin {
   return {
-    name: "blackout:precompress",
+    name: "blackout:release",
     apply: "build",
     async writeBundle({ dir }, files) {
       if (!dir) return;
@@ -23,12 +24,13 @@ function compressChunks(): Plugin {
           }),
         );
       }
+      await finishRelease(dir);
     },
   };
 }
 export default defineConfig({
   base: "./",
-  plugins: [react(), compressChunks()],
+  plugins: [react(), releaseFiles()],
   server: {
     host: "127.0.0.1",
     port: 5173,
@@ -39,6 +41,7 @@ export default defineConfig({
   },
   build: {
     target: "es2022",
+    license: { fileName: "notices.txt" },
     rollupOptions: {
       output: {
         entryFileNames: "code/[name]-[hash].js",

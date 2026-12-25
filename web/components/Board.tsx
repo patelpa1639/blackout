@@ -1,3 +1,4 @@
+import { useOnline } from "../connectivity";
 import {
   ArrowRight,
   Check,
@@ -43,6 +44,7 @@ export function Designer({
   set: (draft: Failures) => void;
   finish: (id: Blackout) => void;
 }) {
+  const connected = useOnline();
   const code = design(draft);
   const count = Object.values(draft).filter(Boolean).length;
   const failed = preview?.hops.at(-1);
@@ -103,7 +105,7 @@ export function Designer({
         disabled={!code}
         onClick={() => code && finish(code)}
       >
-        {sharedAvailable ? "Create challenge" : "Create solo link"}
+        {sharedAvailable && connected ? "Create challenge" : "Create solo link"}
         <ArrowRight />
       </button>
       <div className="utilities">

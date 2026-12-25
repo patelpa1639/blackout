@@ -1,3 +1,4 @@
+import { useOnline } from "./connectivity";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { useEffect, useRef, useState } from "react";
@@ -138,6 +139,7 @@ function App() {
   const [full, setFull] = useState(!!document.fullscreenElement);
   const prev = useRef<Shift | null>(null);
   const busy = useRef(false);
+  const network = useOnline();
   const home = !s && !loading && !draft;
   const ended = !!s && finished(s);
   const frames = s ? timeline(s) : [];
@@ -503,7 +505,12 @@ function App() {
       {home && (
         <footer className="footer-home">
           <span className="health">
-            <i /> {sharedAvailable ? "City online" : "Solo mode"}
+            <i />{" "}
+            {!network
+              ? "Offline"
+              : sharedAvailable
+                ? "City online"
+                : "Solo mode"}
           </span>
           <span className="credit">
             Powered by <strong>Convex</strong>
@@ -637,6 +644,14 @@ function App() {
       {error ? (
         <Modal title="Room unavailable" onClose={menu}>
           <p>{error}</p>
+          {location.hash && (
+            <button
+              className="secondary full"
+              onClick={() => location.reload()}
+            >
+              Retry this link
+            </button>
+          )}
           <button
             className="primary full"
             onClick={() => {

@@ -15,6 +15,7 @@
     "verify": "npm run typecheck && npm test && npm run build",
     "preview": "vite preview --host 127.0.0.1 --strictPort",
     "test:browsers": "playwright test",
+    "icons": "tsx tools/icons.ts",
     "posters": "tsx tools/posters.ts",
     "test:soak": "tsx tools/soak.ts",
     "reproduce": "tsx tools/reproduce.ts local",

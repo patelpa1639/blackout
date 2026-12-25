@@ -1266,6 +1266,48 @@ body:has(dialog[open]) {
   color: var(--muted);
   margin-bottom: 18px;
 }
+
+.credits a {
+  color: var(--aqua);
+  margin-left: 0.5em;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.offline {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 16px;
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  padding-top: 14px;
+}
+.offline b {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 14px;
+}
+.offline b svg {
+  color: var(--aqua);
+}
+.offline .fine {
+  margin: 3px 0 0;
+  font-size: 12px;
+}
+.offline button {
+  padding: 0 12px;
+  min-height: 42px;
+  font-size: 13px;
+}
+.offline span {
+  grid-column: 1/-1;
+  color: var(--sun);
+  font-size: 13px;
+}
+.offline span:not(:empty) {
+  margin-top: 8px;
+}
 .switches {
   display: flex;
   background: #060e1c;
