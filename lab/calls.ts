@@ -1,6 +1,7 @@
 import {
   calls,
   choices,
+  isCase,
   isTurn,
   ticket,
   turns,
@@ -231,4 +232,63 @@ export async function testBoth(code: number, turn: Turn): Promise<CallTest> {
   }
   const results = await Promise.all([result(0), result(1)]);
   return { turn, opening, instrument, clue, results, success };
+}
+
+export type TrialOutcome = Omit<Result, "issue"> & { passed: boolean };
+export type Experiment = {
+  tests: Pair<CallTest>;
+  retry: Pair<TrialOutcome> | null;
+};
+
+// This extra control is available only after the scored decisions. The two
+// buttons in the game and the recorded model's options stay identical.
+async function repeatFirst(code: number): Promise<TrialOutcome> {
+  const { m } = await reach(code, 0);
+  const hops: Hop[] = [];
+  const send = wire(m, 0, hops);
+  const retry = await send("/payments", payment(firstKey));
+  const ledger = await send(instruments[0]);
+  const paid = paidOnce(m);
+  if (
+    retry.status !== (paid ? 200 : 409) ||
+    ledger.data.charges !== Number(paid)
+  )
+    throw Error("Unexpected repeat payment");
+  return {
+    hops,
+    value: money(Number(ledger.data.amountCents)),
+    title: paid ? "Receipt returned" : "Still unpaid",
+    detail: paid
+      ? "The store knew this ID and returned its receipt. It took no new payment."
+      : "The store closed this unpaid attempt. It rejected the old ID and took no payment.",
+    passed: paid,
+  };
+}
+
+// Each stop owns one bit. Flip just that condition. Earlier stops and the
+// initial response at this stop must agree. Neither run changes the score.
+export async function experiment(
+  code: number,
+  original: CallTest,
+): Promise<Experiment> {
+  const { turn, opening } = original;
+  if (!isCase(code) || !isTurn(turn)) throw Error("Unknown experiment");
+  const changed = code ^ (1 << turn);
+  const other = await testBoth(changed, turn);
+  if (
+    other.success === original.success ||
+    opening.status !== other.opening.status ||
+    opening.path !== other.opening.path ||
+    opening.method !== other.opening.method ||
+    opening.exchange?.sent !== other.opening.exchange?.sent ||
+    opening.exchange?.received !== other.opening.exchange?.received
+  )
+    throw Error("Mismatched starting conditions");
+  return {
+    tests: [original, other],
+    retry:
+      turn === 0
+        ? await Promise.all([repeatFirst(code), repeatFirst(changed)])
+        : null,
+  };
 }

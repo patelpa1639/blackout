@@ -1,0 +1,285 @@
+.call-solo .reveal-actions:has(.what-if) {
+  container-type: inline-size;
+  gap: clamp(11px, 1.25vw, 25px);
+}
+.call-solo .reveal-actions .inspect-tests {
+  flex: none;
+  white-space: nowrap;
+}
+.call-solo .what-if,
+.call-solo .what-if svg {
+  color: var(--aqua);
+}
+.call-solo .what-if:hover {
+  color: white;
+}
+@container (max-width: 445px) {
+  .call-solo .reveal-actions .primary {
+    font-size: 14px;
+    padding-inline: 12px;
+    gap: 8px;
+  }
+  .call-solo .reveal-actions .inspect-tests {
+    font-size: 13px;
+    gap: 4px;
+  }
+}
+@container (max-width: 371px) {
+  .call-solo .reveal-actions .primary {
+    font-size: 13px;
+    padding-inline: 10px;
+    gap: 6px;
+  }
+  .call-solo .reveal-actions .inspect-tests {
+    font-size: 12px;
+  }
+  .call-solo .reveal-actions .inspect-tests svg {
+    display: none;
+  }
+}
+@container (max-width: 302px) {
+  .call-solo .reveal-actions .primary {
+    font-size: 12px;
+    padding-inline: 7px;
+    justify-content: center;
+  }
+  .call-solo .reveal-actions .primary svg {
+    display: none;
+  }
+  .call-solo .reveal-actions .inspect-tests {
+    font-size: 11.5px;
+  }
+}
+@container (max-width: 248px) {
+  .call-solo .reveal-actions .primary {
+    min-width: 71px;
+    font-size: 11.5px;
+    padding-inline: 6px;
+    line-height: 1.1;
+  }
+  .call-solo .reveal-actions .inspect-tests {
+    white-space: normal;
+    line-height: 1.15;
+    max-width: 48px;
+  }
+}
+.experiment-switches,
+.experiment-outcomes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+.experiment-switches {
+  margin-block: 16px 11px;
+}
+.experiment-switches button {
+  color: #d9e4f1;
+  padding: 8px 10px;
+  min-height: 44px;
+  background: #0b1625;
+  border: 1px solid #40566e;
+  border-radius: 7px;
+  font-size: 14px;
+  line-height: 1.2;
+  font-weight: 600;
+}
+.experiment-switches b {
+  color: #ffca6d;
+  font: 600 15px var(--mono);
+}
+.experiment-switches svg {
+  width: 16px;
+  height: 16px;
+}
+.experiment-switches button:hover {
+  border-color: var(--aqua);
+}
+.experiment-switches button[aria-pressed="true"] {
+  color: white;
+  border-color: var(--sun);
+  background: #352e23;
+  box-shadow: inset 0 0 0 1px #ffc45c51;
+}
+.experiment-switches .repeat-test {
+  grid-column: 1/-1;
+  font-size: 13px;
+  min-height: 36px;
+}
+.modal-inner .experiment-tip {
+  color: #ccdaed;
+  margin: 10px 0 16px;
+  font-size: 13.5px;
+}
+.experiment-case {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid #3c516c;
+  background: #0a1423;
+  border-top: 3px solid var(--accent);
+  border-radius: 8px;
+  padding: 16px;
+}
+.experiment-case.success {
+  --accent: #65f7cf;
+}
+.experiment-case.failure {
+  --accent: #ff9789;
+}
+.experiment-case h3 {
+  text-transform: uppercase;
+  font: 500 12px var(--mono);
+  letter-spacing: 0.08em;
+  color: #ccdaed;
+}
+.modal-inner .experiment-case p {
+  font-size: 13.5px;
+  line-height: 1.45;
+  margin: 8px 0 13px;
+  color: #c8d7eb;
+}
+.modal-inner .experiment-case p:first-of-type {
+  min-height: 4.35em;
+  color: #ebf1f8;
+}
+.experiment-case strong {
+  border-top: 1px dashed #506277;
+  padding: 14px 0 5px;
+  font: 400 37px var(--display);
+  color: #fff9e8;
+}
+.experiment-case > b,
+.experiment-echo,
+.experiment-wire summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.experiment-case > b {
+  color: var(--accent);
+  font-weight: 650;
+  font-size: 13px;
+  line-height: 1.18;
+}
+.experiment-case svg,
+.experiment-wire > summary svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.experiment-echo {
+  border-top: 1px solid #2d4259;
+  color: #bed0e9;
+  padding-top: 10px;
+  margin-top: auto;
+  font-size: 13px;
+  font-weight: 560;
+}
+.experiment-echo svg:first-child {
+  color: var(--sun);
+}
+.experiment-echo svg:last-child {
+  margin-left: auto;
+}
+.experiment-wire {
+  margin-block: 6px;
+}
+.experiment-wire > summary {
+  color: #b6c9df;
+  cursor: pointer;
+  font-size: 14px;
+  min-height: 43px;
+  font-weight: 570;
+}
+.experiment-wire[open] > summary svg {
+  transform: rotate(180deg);
+}
+.experiment-wire h3 {
+  font-size: 14px;
+  color: var(--text);
+  margin-block: 10px;
+}
+.return-experiment {
+  min-height: 43px;
+}
+@media (max-width: 490px) {
+  .experiment-switches,
+  .experiment-outcomes {
+    gap: 7px;
+  }
+  .experiment-switches button,
+  .experiment-switches .repeat-test {
+    font-size: 12.5px;
+    gap: 5px;
+    padding: 7px;
+  }
+  .experiment-switches b {
+    font-size: 13px;
+  }
+  .experiment-switches {
+    margin-block: 12px 8px;
+  }
+  .experiment-case {
+    padding: 12px 10px 11px;
+  }
+  .experiment-case h3 {
+    font-size: 11px;
+  }
+  .modal-inner .experiment-case p,
+  .modal-inner .experiment-tip {
+    font-size: 12.5px;
+    line-height: 1.4;
+  }
+  .modal-inner .experiment-case p:first-of-type {
+    min-height: 5.6em;
+  }
+  .experiment-case strong {
+    font-size: clamp(23px, 6.7vw, 32px);
+    padding-top: 11px;
+  }
+  .experiment-case > b,
+  .experiment-echo {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .experiment-case svg {
+    width: 13px;
+    height: 13px;
+  }
+}
+@media (max-width: 356px) {
+  .experiment-case {
+    padding-inline: 7px;
+  }
+  .experiment-switches button,
+  .experiment-switches .repeat-test {
+    font-size: 12px;
+  }
+  .experiment-echo {
+    font-size: 11px;
+    gap: 3px;
+  }
+  .experiment-echo svg:first-child {
+    display: none;
+  }
+  .modal-inner .experiment-case p:first-of-type {
+    min-height: 7em;
+  }
+  .experiment-case strong {
+    font-size: 22px;
+  }
+}
+@media (max-height: 350px) and (min-width: 480px) and (max-width: 584px) {
+  .call-solo .call-reveal .echo-quote {
+    margin-top: 5px;
+    line-height: 1.22;
+  }
+  .call-solo .call-reveal .reveal-actions {
+    margin-top: 5px;
+    gap: 6px;
+  }
+  .call-solo .reveal-actions button.primary {
+    min-height: 34px;
+    padding: 3px 6px;
+  }
+}

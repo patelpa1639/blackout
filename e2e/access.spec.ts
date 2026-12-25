@@ -294,6 +294,15 @@ test("Make the call supports keyboard play through the order and its two receipt
   await page.keyboard.press("a");
   await expect(page.locator(".call-reveal h1")).toBeFocused();
   await audit(page, "Receipt comparison");
+  const whatIf = page.getByRole("button", { name: "What if?" });
+  await whatIf.press("Enter");
+  await expect(page.locator(".experiment-case")).toHaveCount(2);
+  await audit(page, "Test the same fix against a changed clue");
+  await page.locator(".repeat-test").press("Enter");
+  await page.locator(".experiment-wire > summary").press("Enter");
+  await audit(page, "Repeat a payment ID and inspect both outcomes");
+  await page.keyboard.press("Escape");
+  await expect(whatIf).toBeFocused();
   await page.getByRole("button", { name: "Inspect tests" }).press("Enter");
   await page.locator(".test-event summary").press("Enter");
   await audit(page, "Sentry evidence");

@@ -8,7 +8,7 @@ import { ExchangeBody } from "../components/OrderSteps";
 import type { Decision } from "../../game/recap";
 import "./evidence.css";
 
-function Exchange({ hop, open = false }: { hop: Hop; open?: boolean }) {
+export function Exchange({ hop, open = false }: { hop: Hop; open?: boolean }) {
   return (
     <details className="test-exchange" open={open}>
       <summary>

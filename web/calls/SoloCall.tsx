@@ -18,6 +18,7 @@ import type { Decision } from "../../game/recap";
 import { Question, Stage, type Controls } from "./Stage";
 import { Reveal, Score } from "./Results";
 import { useSoloCall } from "./useSoloCall";
+import { WhatIf } from "./Experiment";
 
 function Finish({
   seed,
@@ -121,7 +122,11 @@ export function Solo({
           actions={<Finish seed={seed} play={play} history={history} />}
         />
       ) : phase === "reveal" && row ? (
-        <Reveal row={row} next={proceed} />
+        <Reveal
+          row={row}
+          next={proceed}
+          actions={<WhatIf seed={seed} row={row} />}
+        />
       ) : (
         <Question
           turn={turn}
