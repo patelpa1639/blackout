@@ -1,7 +1,11 @@
+import { practice } from "./practice";
+
 // The portable build embeds the same artwork and sounds. A fresh file can
 // start disconnected. Normal builds keep responsive images and lazy audio.
-export const portable = import.meta.env.MODE === "portable";
-const embedded: Record<string, string> | undefined = portable
+const embeddedBuild = import.meta.env.MODE === "portable";
+// The guided frame uses the standalone game's solo rules with hosted assets.
+export const portable = embeddedBuild || practice;
+const embedded: Record<string, string> | undefined = embeddedBuild
   ? JSON.parse(document.getElementById("blackout-assets")!.textContent!)
   : undefined;
 

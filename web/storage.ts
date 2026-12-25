@@ -1,3 +1,4 @@
+import { practice } from "./practice";
 import { isIncident, type Incident } from "../game/catalog";
 import { finished, type Shift } from "../game/engine";
 
@@ -9,7 +10,7 @@ const prefix = "blackout:v2:";
 export function read(name: string, session = false): string | null {
   const key = (session ? "tab:" : "device:") + name;
   const cached = memory.get(key) ?? null;
-  if (unsaved.has(key)) return cached;
+  if (practice || unsaved.has(key)) return cached;
   try {
     return (session ? sessionStorage : localStorage).getItem(prefix + name);
   } catch {
@@ -19,6 +20,7 @@ export function read(name: string, session = false): string | null {
 export function write(name: string, value: string, session = false) {
   const key = (session ? "tab:" : "device:") + name;
   memory.set(key, value);
+  if (practice) return;
   try {
     (session ? sessionStorage : localStorage).setItem(prefix + name, value);
     unsaved.delete(key);

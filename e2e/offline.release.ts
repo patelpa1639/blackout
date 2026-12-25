@@ -39,6 +39,7 @@ test("save, cold-start offline, win against Echo, reload and remove only the gam
   const saved = await packs(page);
   expect(saved.keys).toHaveLength(1);
   expect(saved.paths).toContain("/index.html");
+  expect(saved.paths).toContain("/guide.html");
   expect(saved.paths).toContain("/sound/harbor.mp3");
   expect(saved.paths).toContain("/sound/print.mp3");
   expect(saved.paths).toContain("/island-phone.webp");
@@ -66,6 +67,15 @@ test("save, cold-start offline, win against Echo, reload and remove only the gam
   cold.on("pageerror", (e) => errors.push(e.message));
   await context.setOffline(true);
   try {
+    // The guide and the game it embeds have different entry points.
+    await cold.goto(base + "guide.html");
+    const guided = cold.frameLocator('iframe[title="Blackout practice game"]');
+    await guided.locator(".opening-choices button").last().click();
+    await expect(cold.locator("#task")).toContainText("Switch to A");
+    await guided.locator(".call-choice").first().press("Enter");
+    await expect(guided.locator(".call-ticket.safe")).toContainText("$12.99");
+    await cold.getByRole("link", { name: "Exit guide" }).click();
+    await expect(cold.locator(".opening-choices")).toBeVisible();
     await cold.goto(base + "?return=1");
     const sample = await cold.evaluate(async () => {
       const r = await fetch("./film/pay.mp4", {

@@ -59,6 +59,7 @@ execFileSync(process.execPath, [hosting, "upload", "--build"], {
 for (const path of [
   "index.html",
   "echo.html",
+  "guide.html",
   ...readdirSync("dist/film").map((name) => "film/" + name),
 ]) {
   const response = await fetch(
@@ -96,7 +97,7 @@ for (const path of [
     console.log("Verified media probe, middle and tail for", path);
   }
 }
-console.log("Game, playable clip, video files and captions verified");
+console.log("Game, guide, playable clip, video files and captions verified");
 // Verify every code file, including optional lazy chunks. Node fetch decodes
 // Brotli before comparing bytes so this checks the full delivery path.
 const chunks = readdirSync("dist/code").filter((name) =>

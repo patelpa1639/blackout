@@ -5,18 +5,24 @@ import { deployment } from "../web/deployment";
 // public landing page, even when someone shares a room, result or challenge.
 export function sharingTags(
   cloudUrl: unknown,
-  clip = false,
+  page: "game" | "clip" | "guide" = "game",
 ): HtmlTagDescriptor[] {
+  const clip = page === "clip",
+    guide = page === "guide";
   const { trialBase } = deployment(cloudUrl, undefined, "blackout.invalid");
   const site = trialBase?.match(
     /^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)*\.convex\.site$/,
   )?.[0];
-  const title = clip
-    ? "Blackout | Beat Echo in three"
-    : "Blackout | Would you charge twice?";
-  const description = clip
-    ? "Our AI player lost 30 seconds. Watch the mistake, take over the order and try to deliver it in three repairs."
-    : "A $12.99 payment freezes. Do you charge again? Pick a fix, read one clue and see both outcomes. Beat a recorded AI solo or vote with up to 64 people.";
+  const title = guide
+    ? "Blackout | Play with a guide"
+    : clip
+      ? "Blackout | Beat Echo in three"
+      : "Blackout | Would you charge twice?";
+  const description = guide
+    ? "Pick a fix, get one clue and see both receipts. Play a practice order with hints at each decision."
+    : clip
+      ? "Our AI player lost 30 seconds. Watch the mistake, take over the order and try to deliver it in three repairs."
+      : "A $12.99 payment freezes. Do you charge again? Pick a fix, read one clue and see both outcomes. Beat a recorded AI solo or vote with up to 64 people.";
   const image =
     (site ? site + "/" : "./") + (clip ? "film/card.jpg" : "blackout-card.jpg");
   const alt = clip
@@ -42,7 +48,7 @@ export function sharingTags(
     meta("twitter:image:alt", alt),
   ];
   if (site) {
-    const page = site + (clip ? "/echo.html" : "/");
+    const page = site + (guide ? "/guide.html" : clip ? "/echo.html" : "/");
     tags.push(meta("og:url", page), {
       tag: "link",
       attrs: { rel: "canonical", href: page },

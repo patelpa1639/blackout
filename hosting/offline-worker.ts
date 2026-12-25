@@ -11,6 +11,7 @@ const prefix = "blackout:solo:" + root + ":";
 const cacheKey = prefix + BLACKOUT_BUILD;
 const files = new Set(BLACKOUT_FILES.map((file) => new URL(file, root).href));
 const index = new URL("index.html", root).href;
+const guide = new URL("guide.html", root).href;
 const intro = new URL("film/pay.mp4", root).href;
 
 worker.addEventListener("install", (event) => {
@@ -46,13 +47,13 @@ async function saved(url: string) {
   // Match only this known version. Never re-create a cache after opt-out.
   return caches.match(url, { cacheName: cacheKey, ignoreVary: true });
 }
-async function entry(request: Request) {
+async function entry(request: Request, fallback: string) {
   try {
     const result = await fetch(request);
     if (result.ok) return result;
-    return (await saved(index)) ?? result;
+    return (await saved(fallback)) ?? result;
   } catch {
-    return (await saved(index)) ?? Response.error();
+    return (await saved(fallback)) ?? Response.error();
   }
 }
 worker.addEventListener("fetch", (event) => {
@@ -64,7 +65,8 @@ worker.addEventListener("fetch", (event) => {
     url.search = "";
     url.hash = "";
     if (url.href === root || url.href === index)
-      event.respondWith(entry(request));
+      event.respondWith(entry(request, index));
+    else if (url.href === guide) event.respondWith(entry(request, guide));
     return;
   }
   if (!files.has(url.href) || url.href === index) return;

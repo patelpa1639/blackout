@@ -1,3 +1,4 @@
+import { practice } from "./practice";
 import { useOnline } from "./connectivity";
 import { portable } from "./assets";
 import { flushSync } from "react-dom";
@@ -736,7 +737,9 @@ function App() {
                   : "Solo mode"}
           </span>
           <span className="credit">
-            {portable ? (
+            {practice ? (
+              <>Practice</>
+            ) : portable ? (
               <>Offline edition</>
             ) : (
               <>

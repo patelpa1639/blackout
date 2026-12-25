@@ -1,8 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { build } from "esbuild";
-import { callCount, turns } from "../game/calls";
-import { testBoth } from "../lab/calls";
+import { guideClues } from "./guide-clues";
 
 const scriptHash = (source: string) =>
   "'sha256-" + createHash("sha256").update(source).digest("base64") + "'";
@@ -10,28 +9,17 @@ const scriptHash = (source: string) =>
 // The frame runs the same portable file as an independent player. The guide
 // reads public screen elements. It neither changes votes nor drives the game.
 export async function walkthrough(standalone: string, icon: string) {
-  // Derive the six explanations from the actual store. No event identifiers,
-  // request data or answer keys for individual orders travel to the guide.
-  const answers = new Map<string, number>();
-  for (const seed of [0, callCount - 1]) {
-    for (const turn of turns) {
-      const { clue, success } = await testBoth(seed, turn);
-      answers.set(clue.detail, success);
-    }
-  }
-  if (answers.size !== 6)
-    throw Error("The guide needs a unique explanation for each clue.");
   const [bundle, markup, css] = await Promise.all([
     build({
       entryPoints: ["web/walkthrough/guide.ts"],
       bundle: true,
       minify: true,
       target: "es2022",
-      define: { GUIDE_CLUES: JSON.stringify([...answers]) },
+      define: { GUIDE_CLUES: JSON.stringify(await guideClues()) },
       format: "iife",
       write: false,
     }),
-    readFile("web/walkthrough/index.html", "utf8"),
+    readFile("guide.html", "utf8"),
     readFile("web/walkthrough/style.css", "utf8"),
   ]);
   const script = bundle.outputFiles[0].text;
@@ -88,12 +76,14 @@ export async function walkthrough(standalone: string, icon: string) {
         "<style>" + fonts.join("") + css + "</style>",
       ].join("\n"),
     )
-    .replace("<!-- GAME -->", () =>
-      [
-        '<script type="text/plain" id="game">' +
-          Buffer.from(standalone).toString("base64") +
-          "</script>",
-        "<script>" + script + "</script>",
-      ].join("\n"),
+    .replace(
+      '<script type="module" src="./web/walkthrough/browser.ts"></script>',
+      () =>
+        [
+          '<script type="text/plain" id="game">' +
+            Buffer.from(standalone).toString("base64") +
+            "</script>",
+          "<script>" + script + "</script>",
+        ].join("\n"),
     );
 }

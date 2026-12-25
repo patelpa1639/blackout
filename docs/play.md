@@ -6,6 +6,10 @@ One order costs $12.99. Get **one payment**, **one packed item** and **one dispa
 
 ## Make the call
 
+For help at each step, open **How to play** on the first screen. Select **Play with a guide**. You can also open `/guide.html` directly. The guide follows your choices on a practice order. On a small screen, select **Why?** for more detail. Select **Exit guide** when you want to try a new order on your own.
+
+![A practice round explains why the payment record changes the choice.](images/guide.jpg)
+
 1. Choose **Find the receipt** or **Charge again**. Your first guess is free. You can also press **A** or **B**.
 2. Read the new clue. Make the same choice again or switch. This answer counts.
 3. Compare both receipts. Look at Echo’s final answer. The AI made its picks in a recording before you played.

@@ -5,10 +5,15 @@
     <!-- HEAD -->
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#08111d" />
+    <meta
+      name="description"
+      content="Play a guided round of Blackout. Can you deliver one order without charging the shopper twice?"
+    />
     <title>Blackout | Play with a guide</title>
   </head>
   <body>
     <header aria-label="Guide controls">
+      <!-- EXIT -->
       <div class="brand">
         <svg aria-hidden="true" viewBox="0 0 24 24">
           <path
@@ -49,7 +54,7 @@
           <h3>Say it out loud</h3>
           <p id="line">“One order. One payment. Can you beat the AI?”</p>
         </div>
-        <p class="note">Offline practice <span>·</span> No real payments</p>
+        <p class="note">Solo practice <span>·</span> No real payments</p>
       </aside>
       <div id="screen">
         <noscript
@@ -64,6 +69,6 @@
       <p id="words"></p>
       <button id="back">Back to the game</button>
     </dialog>
-    <!-- GAME -->
+    <script type="module" src="./web/walkthrough/browser.ts"></script>
   </body>
 </html>

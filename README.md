@@ -21,6 +21,7 @@ Open [Blackout](http://127.0.0.1:5173/). If port 5173 is busy, use the **Local**
 
 | Try this | What happens |
 | --- | --- |
+| [Play with a guide](http://127.0.0.1:5173/guide.html) | Try a practice order. Get a hint when each clue appears. It keeps your saved order and live seats separate. |
 | [Two identical timeouts](http://127.0.0.1:5173/#start/beacon) | Pick **Charge again**. Read the ledger. You can still switch. Finish three decisions and select **Play the flip side**. The same three problems now need opposite fixes. |
 | [A room on one laptop](http://127.0.0.1:5173/#rehearse) | Select **Start rehearsal**. Control the host and cast one vote through a second live client. Try the wrong fix, reveal the clue, then change your vote. |
 | [A real audience](http://127.0.0.1:5173/#host) | Host a timed vote or choose **Discuss**. Counts for A and B stay hidden until both votes close. On a hosted site, phones can join with a QR code. On localhost, use a second tab. |

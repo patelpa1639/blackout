@@ -30,7 +30,7 @@ export async function finishRelease(dir: string) {
     // separate takeover player remain outside the opt-in game cache.
     .filter((name) => !name.startsWith("code/echo-"))
     .filter((name) =>
-      /^(?:index\.html|notices\.txt|blackout\.webmanifest|mark\.svg|icon-\d+\.png|film\/pay\.(?:mp4|jpg)|island[-a-z]*\.webp|code\/[a-zA-Z0-9_-]+\.(?:js|css)|assets\/[a-zA-Z0-9_-]+\.woff2|sound\/[a-z]+\.mp3)$/.test(
+      /^(?:(?:index|guide)\.html|notices\.txt|blackout\.webmanifest|mark\.svg|icon-\d+\.png|film\/pay\.(?:mp4|jpg)|island[-a-z]*\.webp|code\/[a-zA-Z0-9_-]+\.(?:js|css)|assets\/[a-zA-Z0-9_-]+\.woff2|sound\/[a-z]+\.mp3)$/.test(
         name,
       ),
     )

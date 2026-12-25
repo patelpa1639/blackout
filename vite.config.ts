@@ -4,6 +4,7 @@ import { writeFile, readFile, stat } from "node:fs/promises";
 import { brotliCompressSync, constants } from "node:zlib";
 import { finishRelease } from "./hosting/release";
 import { sharingTags } from "./hosting/sharing";
+import { guideClues } from "./tools/guide-clues";
 import react from "@vitejs/plugin-react";
 
 const privateFolders = [
@@ -13,6 +14,24 @@ const privateFolders = [
   "**/test-results/**",
   "**/playwright-report/**",
 ];
+
+function guidedPlay(): Plugin {
+  return {
+    name: "blackout:practice",
+    async config() {
+      return { define: { GUIDE_CLUES: JSON.stringify(await guideClues()) } };
+    },
+    transformIndexHtml(html, { path }) {
+      if (path !== "/guide.html") return;
+      return html
+        .replace("<!-- HEAD -->", '<link rel="icon" href="./mark.svg">')
+        .replace(
+          "<!-- EXIT -->",
+          '<a id="leave" href="./" title="Exit guide" aria-label="Exit guide"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6L18 18M6 18L18 6"/></svg><span>Exit</span></a>',
+        );
+    },
+  };
+}
 
 // Static hosting stores the exact uploaded bytes. Produce both representations
 // ahead of time. The plain files keep the build portable to any static host.
@@ -25,8 +44,9 @@ function releaseFiles(): Plugin {
       cloudUrl = env.VITE_CONVEX_URL;
     },
     async transformIndexHtml(html, context) {
+      if (context.path === "/guide.html") return sharingTags(cloudUrl, "guide");
       const clip = context.path === "/echo.html";
-      const tags = sharingTags(cloudUrl, clip);
+      const tags = sharingTags(cloudUrl, clip ? "clip" : "game");
       // Convex can send chunked video responses. Report the real byte counts
       // even when there is no Content-Length, without fetching either movie.
       if (clip) {
@@ -77,7 +97,7 @@ function releaseFiles(): Plugin {
 }
 export default defineConfig({
   base: "./",
-  plugins: [react(), releaseFiles()],
+  plugins: [react(), guidedPlay(), releaseFiles()],
   server: {
     host: "127.0.0.1",
     port: 5173,
@@ -91,7 +111,7 @@ export default defineConfig({
     target: "es2022",
     license: { fileName: "notices.txt" },
     rollupOptions: {
-      input: { index: "index.html", echo: "echo.html" },
+      input: { index: "index.html", echo: "echo.html", guide: "guide.html" },
       output: {
         entryFileNames: "code/[name]-[hash].js",
         chunkFileNames: "code/[name]-[hash].js",

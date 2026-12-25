@@ -93,7 +93,7 @@ Use the default local ports. These scripts do not accept a public game URL. If r
 
 ## Offline options
 
-In the staged or HTTPS game, open **Settings**. Select **Save** under **Play offline**. Reopen the game on the same device. Select **Remove** in Settings to remove that saved copy. Browser support and storage availability vary.
+In the staged or HTTPS game, open **Settings**. Select **Save** under **Play offline**. Reopen the game on the same device. You can also open `/guide.html` with that saved copy. Select **Remove** in Settings to remove that saved copy. Browser support and storage availability vary.
 
 For a file that can launch without a prior visit, use `npm run portable`. It writes three independent files. For a first run, open `release/Blackout-Guide.html`. It shows a deterministic sample order with a small guide beside the game. The guide follows your visible choices, clues and results. It never makes a decision for you. **Why?** reveals the explanation and a speaking prompt on compact screens. **Hide guide** frees up the space. **Restart** returns to the first example.
 

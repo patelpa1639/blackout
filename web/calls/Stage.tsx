@@ -1,3 +1,4 @@
+import { portable } from "../assets";
 import { pairedLabel } from "./pairedView";
 import { repeatedTap } from "./taps";
 import {
@@ -13,6 +14,7 @@ import {
   Check,
   ChevronRight,
   CircleHelp,
+  Lightbulb,
   CirclePlay,
   FileCheck2,
   Maximize,
@@ -126,6 +128,11 @@ export function CallHelp({
       <button className="primary full" onClick={close}>
         Got it <ArrowRight />
       </button>
+      {trailer && !portable && (
+        <a className="secondary full call-guide-link" href="./guide.html">
+          <Lightbulb /> Play with a guide
+        </a>
+      )}
       {trailer && (
         <button className="secondary full" onClick={trailer}>
           <CirclePlay /> Play the six-second intro

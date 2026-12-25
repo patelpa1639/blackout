@@ -5,11 +5,12 @@ const clues = new Map(GUIDE_CLUES);
 const get = (id: string) => document.getElementById(id)!;
 const screen = get("screen");
 const file = get("game");
-const data = atob(file.textContent!);
-const game = new TextDecoder().decode(
-  Uint8Array.from(data, (b) => b.charCodeAt(0)),
-);
-file.remove();
+const game = file
+  ? new TextDecoder().decode(
+      Uint8Array.from(atob(file.textContent!), (b) => b.charCodeAt(0)),
+    )
+  : null;
+file?.remove();
 const guide = get("guide");
 const toggle = get("show");
 function visible(on: boolean) {
@@ -17,6 +18,7 @@ function visible(on: boolean) {
   document.body.classList.toggle("clean", !on);
   toggle.textContent = on ? "Hide guide" : "Show guide";
   toggle.setAttribute("aria-expanded", String(on));
+  toggle.setAttribute("aria-label", toggle.textContent);
 }
 toggle.onclick = () => visible(guide.hidden);
 
@@ -138,19 +140,21 @@ function start() {
   visible(true);
   present(tips.opening);
   const frame = document.createElement("iframe");
-  frame.title = "Blackout offline game";
+  frame.title = game ? "Blackout offline game" : "Blackout practice game";
+  frame.setAttribute("data-blackout-guide", "");
   frame.allowFullscreen = true;
   frame.addEventListener(
     "load",
     () => {
       const doc = frame.contentDocument;
       if (!doc || !frame.contentWindow || screen.firstChild !== frame) return;
-      frame.contentWindow.location.hash = "#start/beacon";
+      if (game) frame.contentWindow.location.hash = "#start/beacon";
       observer = observe(doc);
     },
     { once: true },
   );
-  frame.srcdoc = game;
+  if (game) frame.srcdoc = game;
+  else frame.src = "./#start/beacon";
   screen.replaceChildren(frame);
 }
 get("reset").onclick = start;
