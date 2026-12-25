@@ -31,7 +31,8 @@
     "test:handoffs": "tsx tools/test-handoffs.ts",
     "test:relay": "tsx tools/test-relay.ts",
     "record:calls": "tsx tools/record-calls.ts",
-    "test:votes": "tsx tools/test-votes.ts"
+    "test:votes": "tsx tools/test-votes.ts",
+    "test:lifetime": "tsx tools/test-lifetime.ts"
   },
   "keywords": [],
   "author": "",

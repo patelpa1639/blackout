@@ -76,6 +76,8 @@ CI=1 npm run test:portable
 | `npm run test:votes -- discuss` | Run a 64-seat discussion and rematch. The old ballots must disappear from the new order. |
 | `npm run test:votes -- groups` | Fill three independent rooms with 192 scripted voters. |
 | `npm run test:votes -- auto` | Disconnect the presenter. The server must finish a 15-second-per-vote game in about 150 seconds. |
+| `npm run test:lifetime -- --smoke` | Run a short version of the room lifetime test. Close the room manually and verify that all 64 seats lose access. |
+| `npm run test:lifetime` | Leave the 64-seat discussion open for two real hours. Verify the original game, start a rematch and check all votes at minute 119. Wait for the scheduled expiry. Keep the local backend running throughout. |
 | `npm run test:handoffs` | Start North after Echo’s mistake and Afterimage after Echo’s first successful repair. Compare two players with a viewer. |
 | `npm run test:handoffs -- all` | Repeat the test from every unfinished recorded step. This creates 148 local practice rooms over about 2.5 minutes. |
 | `npm run test:lineup` | Fill all eight race slots. Check the five-second countdown, separate captain and organizer controls, live scores and a rematch. |

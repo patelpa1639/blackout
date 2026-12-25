@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** Qwen4-35B-FP8
 - **Started:** 2026-12-25T01:11:41Z
-- **Last updated:** 2026-12-25T19:20:58Z
+- **Last updated:** 2026-12-25T19:34:08Z
 
 ## Partner evidence
 
@@ -95,3 +95,7 @@ Kept the intro playable offline. Fixed short landscape layouts and preserved the
 ### 2026-12-25 - 6c0b662
 
 Wrote a five-minute host exercise. Added worked receipts and reproducible checks. Verified the two standalone files offline and decoded the vote link in the local hosting rehearsal (`docs/host.md`, `docs/play.md`, `docs/run.md`, `e2e/game.portable.ts`, `tools/test-host.ts`).
+
+### 2026-12-25 - df2e823
+
+Let people practice the first order offline with a guide that follows visible decisions. Tested accepting and ignoring a tip, changing a clue, restarting and finishing both orders with the network disconnected. Fixed the short phone layout. Checked the buttons on ten screens at 50 sizes in each of three browser engines (`tools/portable-guide.ts`, `web/walkthrough/guide.ts`, `web/walkthrough/lines.ts`, `e2e/walkthrough.portable.ts`).
