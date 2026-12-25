@@ -35,6 +35,8 @@ On the web, use **Share this step** in the guide to pause it and copy the link. 
 
 Practice has no timer. It uses a separate room and does not change anyone’s best time or leaderboard position.
 
+![North at step 3. Echo has refreshed an empty catalog. Continue the recording, take over or invite a crew.](images/takeover.jpg)
+
 ## Check Echo’s decision
 
 Open **Recorded Echo** on a guided run. **What Echo saw** shows the test before the selected move. Expand the report count to see which services Echo had inspected. Select **View model input** to read or save the reconstructed data in JSON, a text format for structured data.
@@ -61,6 +63,8 @@ A refresh in the same browser tab normally restores the seat. Keep that tab and 
 4. Select **Start 5s countdown**. Up to eight crews run their first order together. Each crew’s clock starts when its own result arrives.
 
 The first entry also starts a three-minute timer. If the organizer leaves, the group still starts. Entries close during the final five seconds or when the group fills. After the start, new entrants and rematches can compete on the same board.
+
+![Eight crews waiting for the same first order in a local Willow race. The organizer has left and the automatic countdown shows three seconds.](images/countdown.jpg)
 
 **For separate starts**
 

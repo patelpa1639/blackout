@@ -13,11 +13,11 @@
 - **Auth:** none
 - **AI models:** Qwen4-35B-FP8
 - **Started:** 2026-12-25T01:11:41Z
-- **Last updated:** 2026-12-25T04:45:42Z
+- **Last updated:** 2026-12-25T05:35:57Z
 
 ## Partner evidence
 
-- **Convex:** live rooms, service checks, shared scores, rate limits and static hosting (`convex/convex.config.ts`, `convex/schema.ts`, `convex/shifts.ts`, `convex/probes.ts`, `convex/boards.ts`, `convex/http.ts`)
+- **Convex:** live rooms, shared training, scheduled races, service checks, rate limits and static hosting (`convex/convex.config.ts`, `convex/schema.ts`, `convex/guide.ts`, `convex/shifts.ts`, `convex/probes.ts`, `convex/boards.ts`, `convex/http.ts`)
 - **Daytona:** optional build tooling for a disposable reproduction sandbox, tested locally with a simulated remote adapter (`tools/reproduce.ts`, `tools/sandbox/runner.ts`, `tests/sandbox.test.ts`)
 - **Mastra:** recording workflow for the Echo opponent and interactive guide (`tools/record.ts`, `game/observation.ts`, `game/echo/north.json`, `game/playback.ts`)
 - **Sentry:** captures test-store exceptions and request breadcrumbs through an in-memory SDK transport (`lab/sentry.ts`, `lab/check.ts`, `game/evidence.ts`, `web/components/Proof.tsx`)
@@ -39,3 +39,7 @@ Added daily challenges, crew signals and an audience screen for live races. Reco
 ### 2026-12-25 - 66b97e8
 
 Added a one-terminal multiplayer launch and tested a fresh checkout on alternate ports. Reduced city startup work. Made all 148 recorded decisions inspectable and checked each input against a replay. Added optional playable QR codes to scorecards. Confirmed that an open tab can save a result after losing the network (`tools/local.ts`, `web/city/geometry.ts`, `web/components/EchoDecision.tsx`, `tests/echo.test.ts`, `web/cardTarget.ts`, `e2e/qr.release.ts`, `e2e/resilience.release.ts`).
+
+### 2026-12-25 - 3467677
+
+Made Echo’s mistake playable from the menu and all 29 recordings available offline. Let a crew take over any unfinished step together. Verified 148 shared starts and 442 test orders. Added a shared countdown for up to eight crews with an automatic start if the organizer leaves. In a local race with 32 simulated players and eight spectators, the server checked 48 orders and rejected all 40 duplicate actions (`web/components/RecordedRuns.tsx`, `convex/guide.ts`, `tools/test-handoffs.ts`, `convex/shifts.ts`, `web/components/GroupStart.tsx`, `tools/test-lineup.ts`, `tools/test-crews.ts`).
