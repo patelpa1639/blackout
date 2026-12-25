@@ -260,3 +260,14 @@ test("every Echo ballot replays the identical public report and one clue", async
     );
   }
 });
+test("the recorded clue is stable when a room sends fields in another order", async () => {
+  for (const turn of turns) {
+    const clue = await investigate(0, turn);
+    const fromRoom = { detail: clue.detail, source: clue.source };
+    assert.deepEqual(echoCalls(turn, fromRoom), echoCalls(turn, clue));
+    assert.throws(
+      () => echoCalls(turn, { ...clue, detail: "Different report" }),
+      /No Echo tape/,
+    );
+  }
+});

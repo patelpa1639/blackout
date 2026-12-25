@@ -14,6 +14,9 @@ import type * as http from "../http.js";
 import type * as probes from "../probes.js";
 import type * as shapes from "../shapes.js";
 import type * as shifts from "../shifts.js";
+import type * as voteShapes from "../voteShapes.js";
+import type * as voteTests from "../voteTests.js";
+import type * as votes from "../votes.js";
 
 import type {
   ApiFromModules,
@@ -28,6 +31,9 @@ declare const fullApi: ApiFromModules<{
   probes: typeof probes;
   shapes: typeof shapes;
   shifts: typeof shifts;
+  voteShapes: typeof voteShapes;
+  voteTests: typeof voteTests;
+  votes: typeof votes;
 }>;
 
 /**

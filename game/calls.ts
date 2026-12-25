@@ -121,6 +121,16 @@ export function callPrompt(
     report,
     goal,
     fixes,
-    ...(discovery ? { first: discovery.first, clue: discovery.clue } : {}),
+    // Convex may reorder object keys on the wire. Reconstruct the exact
+    // public prompt format used at recording time, including the clue.
+    ...(discovery
+      ? {
+          first: discovery.first,
+          clue: {
+            source: discovery.clue.source,
+            detail: discovery.clue.detail,
+          },
+        }
+      : {}),
   };
 }

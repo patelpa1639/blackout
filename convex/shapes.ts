@@ -31,7 +31,7 @@ const reading = v.object({
   metric: v.string(),
   detail: v.string(),
 });
-const hop = v.object({
+export const hop = v.object({
   stage: v.union(
     v.literal("entrance"),
     v.literal("catalog"),

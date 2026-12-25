@@ -1,7 +1,14 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 import { shift, responder, board } from "./shapes";
+import { room, answers } from "./voteShapes";
 export default defineSchema({
+  voteRooms: defineTable(room)
+    .index("by_code", ["code"])
+    .index("by_host", ["host"]),
+  voteBallots: defineTable(answers)
+    .index("by_room_key", ["room", "key"])
+    .index("by_room_seat", ["room", "seat"]),
   shifts: defineTable({ state: shift }).index("by_board_phase_team", [
     "state.contest.id",
     "state.phase",
