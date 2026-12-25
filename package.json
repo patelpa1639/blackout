@@ -14,7 +14,8 @@
     "record": "tsx tools/record.ts",
     "verify": "npm run typecheck && npm test && npm run build",
     "preview": "vite preview --host 127.0.0.1 --strictPort",
-    "test:browsers": "playwright test"
+    "test:browsers": "playwright test",
+    "posters": "tsx tools/posters.ts"
   },
   "keywords": [],
   "author": "",

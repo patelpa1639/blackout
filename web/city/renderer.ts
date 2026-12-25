@@ -1,3 +1,4 @@
+import { journey } from "./journey";
 import { pose } from "./camera";
 import {
   Group,
@@ -96,8 +97,9 @@ export function createScene(
     vessel(materials, true),
   ];
   const cars = traffic(materials.lights);
+  const order = journey(u.screen.value);
   world.add(built.mount(materials), fair.base, ...fleet, cars.mesh);
-  scene.add(world, water);
+  scene.add(world, water, order.mesh);
 
   const mirror = target(true),
     main = target(true),
@@ -196,6 +198,7 @@ export function createScene(
     u.flare.value = flare;
     fair.spinning.rotation.z -= dt * 0.115 * power[4];
     cars.tick(dt, power);
+    order.tick(dt, ratio);
     fleet.forEach((ship, i) => {
       const a = elapsed * (0.023 + i * 0.0025) + i * 2.08 + 0.82;
       const radius = 52 + 4 * i;
@@ -211,12 +214,15 @@ export function createScene(
     if (level !== "low" || frame % 3 === 0 || dt === 0) {
       world.scale.y = -1;
       water.visible = false;
+      const showRoute = order.mesh.visible;
+      order.mesh.visible = false;
       u.scale.value *= mirror.width / main.width;
       renderer.setRenderTarget(mirror);
       renderer.render(scene, camera);
       u.scale.value = (main.width * distance) / view.width;
       world.scale.y = 1;
       water.visible = true;
+      order.mesh.visible = showRoute;
     }
     renderer.setRenderTarget(main);
     renderer.render(scene, camera);
@@ -240,6 +246,7 @@ export function createScene(
     for (const mat of [
       materials.buildings,
       materials.lights,
+      order.material,
       ocean,
       extract,
       horizontal,
@@ -251,6 +258,6 @@ export function createScene(
     quad.geometry.dispose();
     renderer.dispose();
   }
-  return { resize, render, setPower, dispose };
+  return { resize, render, setPower, follow: order.follow, dispose };
 }
 export type Harbor = ReturnType<typeof createScene>;

@@ -1,0 +1,92 @@
+import type { Ref } from "react";
+import { districtIds } from "../../game/catalog";
+import type { Report } from "../../lab/check";
+import { arrival, roofs } from "./poster.json";
+const base = import.meta.env.BASE_URL + "island";
+const sources = (suffix: string) =>
+  base + suffix + "-small.webp 960w, " + base + suffix + ".webp 1800w";
+const sizes = "(max-width: 820px) 100vw, 70vw";
+
+export function Still({
+  container,
+  report,
+}: {
+  container: Ref<HTMLDivElement>;
+  report?: Report;
+}) {
+  const shadows = report
+    ? districtIds.flatMap((id, i) => {
+        const severity = report.readings[id].status;
+        if (severity === "ok") return [];
+        const [x, y] = roofs[i];
+        // The roof of the Exchange is higher than its neighbors.
+        const center = y + (id === "payments" ? 0.205 : 0.082);
+        const alpha = severity === "down" ? 1 : 0.53;
+        return [
+          "radial-gradient(ellipse 22% 33% at " +
+            x * 100 +
+            "% " +
+            center * 100 +
+            "%, rgb(0 0 0 / " +
+            alpha +
+            ") 52%, transparent 100%)",
+        ];
+      })
+    : [];
+  const points = report
+    ? [
+        arrival,
+        ...report.hops.map((hop) => roofs[districtIds.indexOf(hop.district)]),
+      ]
+    : [];
+  return (
+    <div className="still" ref={container} aria-hidden="true">
+      <img src={base + ".webp"} srcSet={sources("")} sizes={sizes} alt="" />
+      {shadows.length > 0 && (
+        <img
+          className="outage"
+          alt=""
+          src={base + "-dark.webp"}
+          srcSet={sources("-dark")}
+          sizes={sizes}
+          style={{ maskImage: shadows.join(",") }}
+        />
+      )}
+      {report && (
+        <svg viewBox="0 0 1000 625" fill="none">
+          {points.slice(1).map(([x, y], i) => {
+            const [a, b] = points[i];
+            const failed = i === points.length - 2 && !report.passed;
+            const controlX = (a + x) * 500;
+            const controlY = Math.min(b, y) * 625 - (i === 0 ? 118 : 62);
+            return (
+              <path
+                key={i}
+                d={
+                  "M " +
+                  a * 1000 +
+                  " " +
+                  b * 625 +
+                  " Q " +
+                  controlX +
+                  " " +
+                  controlY +
+                  " " +
+                  x * 1000 +
+                  " " +
+                  y * 625
+                }
+                vectorEffect="non-scaling-stroke"
+                strokeLinecap="round"
+                strokeWidth="1.6"
+                strokeDasharray="7 3"
+                className={failed ? "down" : "ok"}
+                stroke="currentColor"
+              />
+            );
+          })}
+        </svg>
+      )}
+    </div>
+  );
+}

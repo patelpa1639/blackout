@@ -19,6 +19,8 @@ import type { Responder } from "../../game/engine";
 import { clamp, ease } from "./atlas";
 import { framing, placeLabels, type Box } from "./layout";
 import type { Harbor, Pin, Quality, View } from "./renderer";
+import { Still } from "./Still";
+import { roofs } from "./poster.json";
 import { icons } from "../icons";
 export type Display = "auto" | "high" | "low" | "flat";
 type Props = {
@@ -40,7 +42,6 @@ type Control = {
 };
 const allLit = [1, 1, 1, 1, 1];
 const statuses = { ok: "Online", warning: "Degraded", down: "Offline" };
-const sceneUrl = import.meta.env.BASE_URL + "island.webp";
 
 export function City(props: Props) {
   const {
@@ -57,7 +58,7 @@ export function City(props: Props) {
   const root = useRef<HTMLDivElement>(null),
     canvas = useRef<HTMLCanvasElement>(null);
   const bounds = useRef<HTMLDivElement>(null),
-    flat = useRef<HTMLImageElement>(null);
+    flat = useRef<HTMLDivElement>(null);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const lines = useRef<(SVGLineElement | null)[]>([]);
   const dots = useRef<(SVGCircleElement | null)[]>([]);
@@ -163,13 +164,7 @@ export function City(props: Props) {
       img.style.height = h + "px";
       img.style.transform = "translate(" + x + "px," + y + "px)";
       pins(
-        [
-          [0.217, 0.338],
-          [0.5, 0.081],
-          [0.773, 0.303],
-          [0.696, 0.617],
-          [0.37, 0.657],
-        ].map(([px, py]) => ({ x: x + w * px, y: y + h * py, depth: 0 })),
+        roofs.map(([px, py]) => ({ x: x + w * px, y: y + h * py, depth: 0 })),
       );
     }
     function draw(now: number) {
@@ -231,6 +226,7 @@ export function City(props: Props) {
         renderer.setPower(levels, !motion || intro);
         powerCode = power;
       }
+      renderer.follow(home ? undefined : report);
       const drawn = renderer.render(view, motion ? dt : 0);
       if (!home) pins(drawn);
       if (intro) {
@@ -359,7 +355,7 @@ export function City(props: Props) {
   }, [display]);
   useLayoutEffect(() => {
     controls.current?.refresh();
-  }, [code, home, motion, showMap, display]);
+  }, [code, home, motion, showMap, display, report?.issue?.id]);
   return (
     <div
       ref={root}
@@ -368,7 +364,7 @@ export function City(props: Props) {
       className={"city" + (ready ? " ready" : "") + (fallback ? " flat" : "")}
       data-engine={ready ? "webgl" : fallback ? "flat" : "loading"}
     >
-      <img className="still" ref={flat} src={sceneUrl} alt="" />
+      <Still container={flat} report={fallback && !home ? report : undefined} />
       <canvas ref={canvas} aria-hidden="true" />
       <div className="grade" />
       <div ref={bounds} className="bounds" aria-hidden="true" />

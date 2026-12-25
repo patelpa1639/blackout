@@ -257,3 +257,23 @@ test("a solo replay can be retried and its result recovered", async ({
   await expect(page.locator(".score")).toContainText("2 repairs");
   await expect(page.locator(".stats")).toContainText("Time left");
 });
+
+test("a lost graphics context keeps the same case, trace and actionable controls", async ({
+  page,
+}) => {
+  await start(page);
+  const original = page.url();
+  await page.locator(".city canvas").evaluate((canvas) => {
+    const gl = (canvas as HTMLCanvasElement).getContext("webgl2");
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
+  });
+  await expect(page.locator(".city")).toHaveAttribute("data-engine", "flat");
+  await expect(page.locator(".still path.down")).toHaveCount(1);
+  await expect(page.locator(".still path")).toHaveCount(3);
+  await expect(page.locator(".outage")).toBeVisible();
+  await fix(page, "payments");
+  await expect(page.locator(".win")).toBeVisible();
+  await expect(page).toHaveURL(original);
+  await expect(page.locator(".still path.ok")).toHaveCount(4);
+  await expect(page.locator(".outage")).toHaveCount(0);
+});
