@@ -60,6 +60,7 @@ type Snapshot = {
   lesson: Lesson | null;
   state: Shift | null;
   loading: boolean;
+  pendingPage: "demo" | "wall" | null;
   connected: boolean;
   error: string;
   seat: number;
@@ -96,6 +97,7 @@ const empty: Snapshot = {
   lesson: null,
   state: null,
   loading: false,
+  pendingPage: null,
   connected: true,
   error: "",
   seat: 0,
@@ -523,7 +525,10 @@ async function loadHash() {
   }
   const [kind, id] = route.split("/");
   const params = new URLSearchParams(query);
-  emit({ loading: true });
+  emit({
+    loading: true,
+    pendingPage: kind === "demo" || kind === "wall" ? kind : null,
+  });
   try {
     const example = id || "replica";
     if (kind === "demo" && isScenario(example)) {

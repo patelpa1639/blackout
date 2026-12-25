@@ -452,6 +452,20 @@ function App() {
         : document.documentElement.requestFullscreen()
     ).catch(() => notify("Fullscreen is unavailable in this window."));
   }
+  // The guide mounts its own camera. The audience display needs no 3D
+  // context at all. Avoid allocating a temporary city while either loads.
+  if (loading && session.pendingPage) {
+    return (
+      <main className="app">
+        <div className="joining" role="status">
+          <LoaderCircle className="spin" />
+          {session.pendingPage === "demo"
+            ? "Opening the guide…"
+            : "Connecting to the race…"}
+        </div>
+      </main>
+    );
+  }
   if (session.wall && boardId) {
     return (
       <RaceWall
