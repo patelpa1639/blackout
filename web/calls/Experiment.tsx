@@ -41,9 +41,7 @@ function Trials({
     return { ...test.results[action], passed: test.success === action };
   });
   const tip = extra
-    ? "The store remembers ID " +
-      firstKey +
-      ". It can return the first receipt or refuse a closed attempt. Neither reply creates a new charge."
+    ? "The store remembers ID " + firstKey + ". No new charge."
     : item.fixes[action].effect;
   return (
     <>

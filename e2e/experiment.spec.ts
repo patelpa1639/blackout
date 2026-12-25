@@ -72,3 +72,45 @@ test("changing one clue reruns both actions locally and never advances the score
   await expect(page.locator(".final-pair > div").first()).toContainText("3/3");
   expect(requests).toEqual([]);
 });
+
+test("both bills and the way back fit on a small projector or phone", async ({
+  page,
+}) => {
+  await page.goto("./#start/beacon");
+  await page.getByRole("button", { name: "Charge again", exact: true }).click();
+  await expect(page.locator(".call-clue")).toBeVisible();
+  await page.locator(".call-choice").first().press("Enter");
+  await page.getByRole("button", { name: "What if?" }).click();
+  const sheet = page.getByRole("dialog");
+  const controls = sheet.locator(".experiment-switches button");
+  await expect(controls).toHaveCount(4);
+  await page.evaluate(() => document.fonts.ready.then(() => true));
+  for (const position of [0, 1, 2]) {
+    await controls.nth(position).press("Enter");
+    for (const [width, height] of [
+      [1280, 720],
+      [800, 600],
+      [390, 844],
+      [375, 667],
+    ]) {
+      await page.setViewportSize({ width, height });
+      const size = await sheet.evaluate((panel) => {
+        const values = Array.from(
+          panel.querySelectorAll(".experiment-case strong"),
+          (node) => node.getBoundingClientRect().top,
+        );
+        const back = panel.querySelector(".return-experiment")!;
+        return {
+          aligned: Math.abs(values[0] - values[1]),
+          overflow: panel.scrollWidth - panel.clientWidth,
+          clipped:
+            back.getBoundingClientRect().bottom -
+            panel.getBoundingClientRect().bottom,
+        };
+      });
+      expect(size.aligned, width + "px totals").toBeLessThan(1);
+      expect(size.overflow, width + "px scroll").toBe(0);
+      expect(size.clipped, width + "px button").toBeLessThanOrEqual(1);
+    }
+  }
+});
