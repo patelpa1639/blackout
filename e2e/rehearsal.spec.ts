@@ -106,7 +106,7 @@ test("rehearsing on a phone leaves another host's room available to resume", asy
   await page.goto("./#host");
   const resume = button(page, "Resume room " + code);
   await expect(resume).toBeVisible();
-  await button(page, "Rehearse both roles").click();
+  await page.getByRole("button", { name: /^Rehearse both roles/ }).click();
   const host = lens(page, "Host");
   await expect(host.locator(".lobby-start .primary")).toBeEnabled();
   await host.getByRole("button", { name: "Start voting" }).click();

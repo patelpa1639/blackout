@@ -131,6 +131,7 @@ async function rehearsal() {
       screen(820, 1180),
     ]);
     await author.goto(site + "/?from=private");
+    await press(author, "All modes");
     await expect(author.locator('meta[property="og:image"]')).toHaveAttribute(
       "content",
       site + "/blackout-card.jpg",
@@ -254,6 +255,7 @@ async function rehearsal() {
     // One QR on the big screen must create independent crews. The ready
     // room code is the only one of these links that can join a teammate.
     await author.goto(site + "/?from=private");
+    await press(author, "All modes");
     await press(author, "Break the city");
     await author.locator("[data-switch=gateway]").click();
     await author

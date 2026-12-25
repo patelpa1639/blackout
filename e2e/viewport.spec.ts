@@ -82,6 +82,12 @@ test("short and rotated phones keep the first repair and guide controls in view"
   await page.goto("./");
   await check(
     page,
+    ".opening button, .first-call .header button:not(.fullscreen)",
+    false,
+  );
+  await page.getByRole("button", { name: "All modes" }).click();
+  await check(
+    page,
     ".launch-button, .launch-options button, .record button",
     false,
   );

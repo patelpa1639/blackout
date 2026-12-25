@@ -11,7 +11,7 @@ const inspect = (page: Page, name: string) =>
 test("a player can go from the failed charge to a repair and compare actual messages", async ({
   page,
 }) => {
-  await page.goto("./");
+  await page.goto("./#menu");
   await press(page, "Start incident");
   await page.locator(".trace-row").click();
   const check = page.getByRole("region", { name: "Payments check" });

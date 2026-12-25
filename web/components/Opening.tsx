@@ -1,0 +1,73 @@
+import {
+  ArrowRight,
+  ChevronRight,
+  Lightbulb,
+  LayoutGrid,
+  Radio,
+} from "lucide-react";
+import { calls, choices, letter } from "../../game/calls";
+import { audienceLimit } from "../../game/audience";
+import { openCall, openVote, allModes } from "../session";
+import { repeatedTap } from "../calls/taps";
+import { Wordmark } from "./Common";
+import "./opening.css";
+
+export function Opening({ seed, online }: { seed: number; online: boolean }) {
+  return (
+    <main className="landing opening" aria-label="Blackout">
+      <div className="opening-title">
+        <div className="eyebrow">
+          <i />
+          One order · You vs AI
+        </div>
+        <h1>
+          <Wordmark large />
+        </h1>
+      </div>
+      <div className="opening-play">
+        <h2>A $12.99 payment froze.</h2>
+        <p>No receipt. What do you do?</p>
+        <div
+          className="opening-choices"
+          role="group"
+          aria-label="Make your first call"
+        >
+          {choices.map((n) => (
+            <button
+              type="button"
+              key={n}
+              aria-keyshortcuts={letter[n]}
+              onClick={(e) => {
+                if (!repeatedTap(e)) openCall(seed, n);
+              }}
+            >
+              <kbd aria-hidden="true">{letter[n]}</kbd>
+              {calls[0].fixes[n].name}
+              <ChevronRight />
+            </button>
+          ))}
+        </div>
+        <p className="opening-hint">
+          <Lightbulb />
+          Pick now. You can switch after one clue.
+        </p>
+        <div className="opening-links">
+          {online && (
+            <button
+              aria-description={"One to " + audienceLimit + " voters"}
+              className="open-host"
+              onClick={() => openVote("host")}
+            >
+              <Radio /> Host a vote <span>1–{audienceLimit}</span>
+            </button>
+          )}
+          <button onClick={allModes}>
+            <LayoutGrid />
+            All modes
+            <ArrowRight />
+          </button>
+        </div>
+      </div>
+    </main>
+  );
+}

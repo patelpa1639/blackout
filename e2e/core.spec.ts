@@ -11,6 +11,7 @@ const player = (page: Page, name: string) =>
   page.getByRole("button", { name, exact: true });
 async function menu(page: Page) {
   await page.goto("./");
+  await player(page, "All modes").click();
   await expect(player(page, "Start incident")).toBeVisible();
   await page.locator('[data-engine="webgl"],[data-engine="flat"]').waitFor();
 }

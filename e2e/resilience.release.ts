@@ -30,7 +30,7 @@ test("an existing tab retains reports and replays if a new deploy replaces its c
 }) => {
   const errors: string[] = [];
   page.on("pageerror", (err) => errors.push(err.message));
-  await page.goto("./");
+  await page.goto("./#menu");
   await page.locator("[data-engine=webgl],[data-engine=flat]").waitFor();
   await page.route("**/code/**", (route) => route.fulfill({ status: 404 }));
   await play(page);
@@ -46,7 +46,7 @@ test("an already open tab can start and finish solo after losing the network wit
   await page.setViewportSize({ width: 390, height: 844 });
   await page.route("**/island.webp", (route) => route.abort());
   page.on("pageerror", (err) => errors.push(err.message));
-  await page.goto("./");
+  await page.goto("./#menu");
   await page.locator("[data-engine=webgl],[data-engine=flat]").waitFor();
   expect(await page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(
     false,

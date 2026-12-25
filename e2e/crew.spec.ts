@@ -6,7 +6,7 @@ test("a host and a guest can signal readiness, reload and start the same recorde
   page,
   context,
 }) => {
-  await page.goto("./?utm_source=sample");
+  await page.goto("./?utm_source=sample#menu");
   await press(page, "Play together");
   await page
     .getByRole("dialog")
@@ -64,7 +64,7 @@ test("a host and a guest can signal readiness, reload and start the same recorde
 test("a ready room fits phone and short landscape screens before launch", async ({
   page,
 }) => {
-  await page.goto("./");
+  await page.goto("./#menu");
   await press(page, "Play together");
   await press(page, "Practice");
   await page.locator(".mission-row").first().click();

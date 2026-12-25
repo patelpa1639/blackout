@@ -78,7 +78,7 @@ test("a missing clip does not block a takeover", async ({ page }) => {
     requests++;
     await route.fulfill({ status: 503, body: "Unavailable" });
   });
-  await page.goto("./");
+  await page.goto("./#menu");
   await page.getByRole("button", { name: "Race Echo", exact: true }).click();
   const link = page.getByRole("link", { name: "Watch the 10-second mistake" });
   await page.context().setOffline(true);

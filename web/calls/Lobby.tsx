@@ -179,7 +179,6 @@ export function Setup({
                 </button>
                 <button
                   className="rehearse-shortcut"
-                  aria-label="Rehearse both roles"
                   disabled={creating || !network}
                   onClick={() => void create(discussion, true)}
                   title="Try a host screen and a voter on this device without a timer"
@@ -339,9 +338,7 @@ export function VotingInvite({
             ? "New viewers can see the group results. They won’t get a ballot."
             : local
               ? "Open a voting tab on this computer. A phone can’t reach this local address."
-              : "Or go to " +
-                location.host +
-                " and choose Play together, then Join a vote."}
+              : "Or go to " + location.host + " and choose Join a vote."}
         </p>
         <a
           className="secondary"

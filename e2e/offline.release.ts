@@ -58,6 +58,7 @@ test("save, cold-start offline, win against Echo, reload and remove only the gam
   await button(page, "Done").click();
   const base = page.url();
   // Keep a real shared room open while the other tab starts disconnected.
+  await button(page, "All modes").click();
   await button(page, "Start incident").click();
   await expect(page.locator(".first-look")).toBeVisible();
   const room = page.url();
@@ -66,6 +67,7 @@ test("save, cold-start offline, win against Echo, reload and remove only the gam
   await context.setOffline(true);
   try {
     await cold.goto(base + "?return=1");
+    await button(cold, "All modes").click();
     await expect(cold.locator(".facts")).toContainText("Offline solo");
     await cold.locator('[data-engine="webgl"],[data-engine="flat"]').waitFor();
     await button(cold, "Race Echo").click();

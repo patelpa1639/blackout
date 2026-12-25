@@ -33,7 +33,7 @@ test("a shared mistake opens at the chosen event, pauses playback and branches i
   browser,
 }) => {
   await allowCopy(page);
-  await page.goto("./?from=private");
+  await page.goto("./?from=private#menu");
   await press(page, "Choose incident");
   await page.locator(".mission-row").nth(4).click();
   await expect(page.locator(".first-look")).toBeVisible();
@@ -127,7 +127,7 @@ test("sharing from a spectator preserves its separate read-only handle", async (
   page,
   context,
 }) => {
-  await page.goto("./");
+  await page.goto("./#menu");
   await press(page, "Play together");
   await page.locator(".mission-row").first().click();
   await expect(page).toHaveURL(/#room\/[a-z0-9]+$/);

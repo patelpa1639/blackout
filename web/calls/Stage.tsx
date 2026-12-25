@@ -1,4 +1,5 @@
 import { pairedLabel } from "./pairedView";
+import { repeatedTap } from "./taps";
 import {
   useEffect,
   useLayoutEffect,
@@ -57,7 +58,13 @@ export type Controls = {
   exit: () => void;
 };
 const landmarks = [ReceiptText, Package, Ship];
-function Help({ close, live }: { close: () => void; live: boolean }) {
+export function CallHelp({
+  close,
+  live,
+}: {
+  close: () => void;
+  live: boolean;
+}) {
   return (
     <Modal
       title="Make the call"
@@ -68,10 +75,10 @@ function Help({ close, live }: { close: () => void; live: boolean }) {
         <div>
           <MousePointerClick />
           <section>
-            <h3>Pick a fix</h3>
+            <h3>Deliver one order</h3>
             <p>
-              Choose A or B at each stop. Your first call is a guess. It costs
-              you nothing.
+              Get past checkout, pack the order at the market and send it from
+              the docks. Pick A or B at each stop.
             </p>
           </section>
         </div>
@@ -100,8 +107,9 @@ function Help({ close, live }: { close: () => void; live: boolean }) {
           <section>
             <h3>Beat Echo</h3>
             <p>
-              Echo is a recorded AI opponent. It got the same report and clue as
-              you. See its exact inputs after each test.
+              Echo is a recorded AI opponent. You both get the same clues. Each
+              correct final call earns one point. Can you beat its score across
+              three stops?
             </p>
           </section>
         </div>
@@ -156,7 +164,6 @@ export function Stage({
   } = controls;
   const [help, showHelp] = useState(false);
   const root = useRef<HTMLDivElement>(null);
-  const lastTap = useRef<{ at: number; x: number; y: number } | null>(null);
   const item = calls[turn];
   const solved = phase === "reveal" || phase === "complete";
   const film = useDelivery(phase === "complete", motion);
@@ -245,21 +252,17 @@ export function Stage({
         // dialog restores whichever element held focus before it opened.
         if (target.getAttribute("aria-haspopup") === "dialog")
           target.focus({ preventScroll: true });
-        const prev = lastTap.current;
-        const { clientX: x, clientY: y, timeStamp: at } = e;
+        const repeat = repeatedTap(e);
         if (
           target.matches(
             ".call-choice,.lobby-start .primary,.vote-status .primary,.room-next",
           ) &&
-          prev &&
-          at - prev.at < 320 &&
-          Math.hypot(x - prev.x, y - prev.y) < 34
+          repeat
         ) {
           e.preventDefault();
           e.stopPropagation();
           return;
         }
-        lastTap.current = { at, x, y };
       }}
     >
       <City
@@ -346,7 +349,7 @@ export function Stage({
       </header>
       <DeliveryProvider value={film.start}>{children}</DeliveryProvider>
       {feedback}
-      {help && <Help close={() => showHelp(false)} live={live} />}
+      {help && <CallHelp close={() => showHelp(false)} live={live} />}
       {film.current && (
         <Delivery
           player={{ ...film, current: film.current }}

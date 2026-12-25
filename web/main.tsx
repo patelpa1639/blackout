@@ -27,6 +27,7 @@ import "./crew.css";
 import { CrewRoom } from "./components/Crew";
 import { GuidedDrill } from "./components/Lesson";
 import { Solo } from "./calls/SoloCall";
+import { CallHelp } from "./calls/Stage";
 import { VoteRoom } from "./calls/VoteRoom";
 import { RaceWall } from "./components/RaceWall";
 import { CrewGrid } from "./components/CrewGrid";
@@ -40,12 +41,15 @@ import {
   type BoardId,
 } from "../game/blackouts";
 import { statusMap } from "./city/signals";
+import { callRoute } from "./city/route";
 import { City, type Display } from "./city/City";
 import {
   useSession,
   createPuzzle,
   openLesson,
   openCall,
+  openVote,
+  allModes,
   leave,
   start,
   send,
@@ -70,6 +74,7 @@ import {
 import { finished, timeline, type Shift, type Mode } from "../game/engine";
 import { clock } from "./format";
 import { Home } from "./components/Home";
+import { Opening } from "./components/Opening";
 import {
   Inspector,
   Outcome,
@@ -178,6 +183,7 @@ function App() {
     !session.call &&
     !session.vote;
   const waiting = s?.phase === "waiting";
+  const opening = home && session.opening !== null;
   const ended = !!s && finished(s);
   // Custom cases use Echo as a reference. Keep its decisions hidden until
   // the crew has finished, and never create a leaderboard row for it.
@@ -232,6 +238,7 @@ function App() {
     mystery && !waiting ? frames.slice(0, position + 1) : null,
     focus,
   );
+  if (opening) signals.payments = "down";
   const contest =
     puzzle ?? (s && isBlackout(s.incident) && s.contest ? s.incident : null);
   const canAct = seat >= 0 && connected;
@@ -423,16 +430,22 @@ function App() {
         return;
       }
       if (e.key === "Escape") {
-        if (draft || puzzle || campaign) menu();
+        if (opening) allModes();
+        else if (draft || puzzle || campaign) menu();
         else if (replay !== null) setReplay(null);
         else if (selected) select(null);
         else if (s) ended ? menu() : open("leave");
         return;
       }
+      if (opening && session.opening !== null && /^[ab12]$/i.test(e.key)) {
+        e.preventDefault();
+        openCall(session.opening, /^[a1]$/i.test(e.key) ? 0 : 1);
+        return;
+      }
       if (e.key === "Enter" && !(e.target instanceof HTMLButtonElement)) {
         if (home) {
           if (puzzle || campaign || challengeState) launch();
-          else openCall();
+          else openCall(session.opening ?? undefined);
         } else if (selected) void act(selected);
         return;
       }
@@ -544,12 +557,17 @@ function App() {
       className={
         "app " +
         phase +
+        (opening ? " first-call" : "") +
         (waiting ? " waiting" : "") +
         (motion ? "" : " no-motion")
       }
     >
       <City
         home={home || waiting}
+        spotlight={
+          opening ? { district: "payments", label: "Checkout" } : undefined
+        }
+        delivery={opening ? callRoute(0, false) : undefined}
         report={draft ? designer.preview : report}
         signals={signals}
         designing={!!draft}
@@ -599,18 +617,33 @@ function App() {
               <Users /> <b>Invite</b> <span>{roster.length || 1}/4</span>
             </button>
           )}
-          {home && sharedAvailable && network && !gathering(board) && (
+          {opening && sharedAvailable && network && (
             <button
-              className="guide-link crew-link"
-              aria-label="Play together"
-              title="Play together"
-              onClick={together}
+              className="guide-link join-direct"
+              aria-label="Join a vote"
+              title="Join a vote"
+              onClick={() => openVote("vote")}
             >
               <Users />
-              <span>Play together</span>
+              <span>Join a vote</span>
             </button>
           )}
-          {home && !puzzle && !campaign && !challengeState && (
+          {home &&
+            !opening &&
+            sharedAvailable &&
+            network &&
+            !gathering(board) && (
+              <button
+                className="guide-link crew-link"
+                aria-label="Play together"
+                title="Play together"
+                onClick={together}
+              >
+                <Users />
+                <span>Play together</span>
+              </button>
+            )}
+          {home && !opening && !puzzle && !campaign && !challengeState && (
             <button
               className="guide-link maker-link"
               aria-label="Break the city"
@@ -658,18 +691,22 @@ function App() {
           )}
         </nav>
       </header>
-      {home && (
-        <Home
-          challenge={challengeState}
-          campaign={campaign}
-          puzzle={puzzle}
-          board={board}
-          onBoard={() => open("board")}
-          onChoose={choose}
-          onEcho={() => open("echo")}
-          onStart={launch}
-          onExit={menu}
-        />
+      {opening && session.opening !== null ? (
+        <Opening seed={session.opening} online={network && sharedAvailable} />
+      ) : (
+        home && (
+          <Home
+            challenge={challengeState}
+            campaign={campaign}
+            puzzle={puzzle}
+            board={board}
+            onBoard={() => open("board")}
+            onChoose={choose}
+            onEcho={() => open("echo")}
+            onStart={launch}
+            onExit={menu}
+          />
+        )
       )}
       {home && (
         <footer className="footer-home">
@@ -892,7 +929,10 @@ function App() {
               close={close}
             />
           )}
-          {dialog === "help" && (
+          {dialog === "help" && opening && (
+            <CallHelp close={close} live={false} />
+          )}
+          {dialog === "help" && !opening && (
             <Help
               close={close}
               guide={

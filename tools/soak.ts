@@ -85,7 +85,7 @@ try {
     async function verifyDeadline() {
       const timed = await client();
       try {
-        await timed.goto(root);
+        await timed.goto(root + "#menu");
         await press(timed, "Start incident");
         await timed.locator(".first-look").waitFor();
         const t = Date.now();
@@ -128,7 +128,7 @@ try {
           route.connectToServer();
         },
       );
-      await lead.goto(root);
+      await lead.goto(root + "#menu");
       await press(lead, "Choose incident");
       await press(lead, "Practice");
       await lead.locator(".mission-row").nth(4).click();

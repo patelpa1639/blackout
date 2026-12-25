@@ -136,6 +136,19 @@ export function Help({
           </section>
         </div>
         <div>
+          <RadioTower />
+          <section>
+            <h3>Vote as a group</h3>
+            <p>
+              {sharedAvailable && connected
+                ? "Choose Play together, then Host a vote. Up to " +
+                  audienceLimit +
+                  " people can play. Choose Rehearse both roles to try it on one device."
+                : "Open the connected edition to host a vote or join one with a room code."}
+            </p>
+          </section>
+        </div>
+        <div>
           <MousePointer2 />
           <section>
             <h3>Start a timed incident</h3>

@@ -31,7 +31,7 @@ test("one fictional order, two working copies and a replay with opposite clues",
 }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto("./");
+  await page.goto("./#menu");
   await button(page, "Make the call").click();
   await phase(page, "first");
   const seed = parseShipment(new URL(page.url()).hash.slice(1));
@@ -208,7 +208,7 @@ test("the first call runs offline without sending order data", async ({
     )
       routes.push(r.url());
   });
-  await page.goto("./");
+  await page.goto("./#menu");
   await expect(button(page, "Make the call")).toBeVisible();
   await context.setOffline(true);
   await button(page, "Make the call").click();

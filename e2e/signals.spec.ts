@@ -14,7 +14,7 @@ test("teammates can hand off a service and clear all signals with the next order
   page,
   context,
 }) => {
-  await page.goto("./");
+  await page.goto("./#menu");
   await button(page, "Choose incident").click();
   await page.locator(".mission-row").nth(4).click();
   await inspect(page, "cache");

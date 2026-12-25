@@ -38,6 +38,9 @@ for (const viewport of [
         await dismiss();
       };
       await page.goto("./");
+      await expect(page.locator(".opening")).toBeVisible();
+      await audit(page, "First decision");
+      await press("All modes");
       await expect(page.locator(".landing")).toBeVisible();
       await audit(page, "Menu");
       await modal("Settings");
@@ -97,7 +100,7 @@ for (const viewport of [
 test("outage designer, hidden services and live scoreboard", async ({
   page,
 }) => {
-  await page.goto("./");
+  await page.goto("./#menu");
   await page.getByRole("button", { name: "Break the city" }).click();
   await page.locator("[data-switch=gateway]").click();
   await audit(page, "Editor");
@@ -148,7 +151,7 @@ test("read-only links, live inspection and the spectator log", async ({
 }) => {
   const press = (name: string) =>
     page.getByRole("button", { name, exact: true }).click();
-  await page.goto("./");
+  await page.goto("./#menu");
   await press("Play together");
   await page.locator(".mission-row").nth(4).click();
   await press("Watch only");
@@ -175,7 +178,7 @@ test("crew messages can be read on the map and in the activity log", async ({
   page,
   context,
 }) => {
-  await page.goto("./");
+  await page.goto("./#menu");
   await page.getByRole("button", { name: "Start incident" }).click();
   await expect(page.locator(".first-look")).toBeVisible();
   const peer = await context.newPage();
@@ -248,7 +251,7 @@ test("a keyboard user can organize a group, project its start and race", async (
 }) => {
   const key = async (name: string) =>
     page.getByRole("button", { name, exact: true }).press("Enter");
-  await page.goto("./");
+  await page.goto("./#menu");
   await key("Break the city");
   await page.locator("[data-switch=gateway]").press("Enter");
   await page

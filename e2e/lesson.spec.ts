@@ -41,7 +41,7 @@ test("the guide supports inspection, an offline handoff and returning to the sam
   page.on("websocket", (ws) => {
     if (ws.url().includes("/sync")) sockets.push(ws.url());
   });
-  await page.goto("./");
+  await page.goto("./#menu");
   await press(page, "How to play");
   await press(page, "Watch a guided drill");
   await expect(page).toHaveURL(/#demo\/replica$/);
@@ -107,7 +107,7 @@ test("the guide supports inspection, an offline handoff and returning to the sam
 test("the player can interrupt a recorded mistake, save a branch and return to Echo", async ({
   page,
 }) => {
-  await page.goto("./");
+  await page.goto("./#menu");
   await press(page, "Race Echo");
   const featured = page.getByRole("button", { name: /Play Echo’s mistake/ });
   await expect(featured).toContainText("beat 4 repairs");
@@ -193,7 +193,7 @@ test("new players can start the guide from home and switch examples without carr
 }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto("./");
+  await page.goto("./#menu");
   await context.setOffline(true);
   try {
     await press(page, "Guided demo");

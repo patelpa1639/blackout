@@ -42,11 +42,14 @@ import { guideCheckpoint, loadLesson, type Lesson } from "../game/lesson";
 import type { LiveBoard } from "../game/wall";
 import {
   callHash,
+  choose,
+  initial,
   orderInvite,
+  parseSailing,
   parseOrderInvite,
   parseShipment,
 } from "../game/shipment";
-import { callCount } from "../game/calls";
+import { callCount, type Choice } from "../game/calls";
 import { readVoteRoute, voteHash, type VoteRoute } from "./calls/routing";
 import { read, write, recordBest, sessionKey } from "./storage";
 import {
@@ -68,6 +71,7 @@ type Snapshot = {
   watchId: FeedId | null;
   review: { id: RoomId | FeedId; position: number } | null;
   lesson: Lesson | null;
+  opening: number | null;
   call: { seed: number; visit: number } | null;
   vote: VoteRoute | null;
   state: Shift | null;
@@ -109,6 +113,7 @@ const empty: Snapshot = {
   watchId: null,
   review: null,
   lesson: null,
+  opening: null,
   call: null,
   vote: null,
   state: null,
@@ -436,12 +441,21 @@ export function openLesson(incident: Scenario = "replica", step?: number) {
 }
 // Menu play samples the deck uniformly. A shared URL always names one
 // specific shipment, so a friend can play through exactly the same clues.
-export function openCall(
-  seed = crypto.getRandomValues(new Uint8Array(1))[0] % callCount,
-) {
+function drawOrder() {
+  return crypto.getRandomValues(new Uint8Array(1))[0] % callCount;
+}
+export function openCall(seed = drawOrder(), first?: Choice) {
   if (view.loading) return;
-  write("calls", "", true);
+  write(
+    "calls",
+    first === undefined ? "" : JSON.stringify(choose(initial(seed), first)),
+    true,
+  );
   address(callHash(seed));
+  void loadHash();
+}
+export function allModes() {
+  address("#menu");
   void loadHash();
 }
 export function callLink(seed: number) {
@@ -624,8 +638,15 @@ export async function start(
 async function loadHash() {
   const e = reset();
   const [route, query] = location.hash.slice(1).split("?");
-  if (!route) {
+  if (route === "menu") {
     emit(empty);
+    return;
+  }
+  if (!route || route === "start" || route.startsWith("start/")) {
+    const named = route.startsWith("start/")
+      ? parseSailing(route.slice(6))
+      : null;
+    emit({ opening: named ?? drawOrder() });
     return;
   }
   const [kind, id] = route.split("/");

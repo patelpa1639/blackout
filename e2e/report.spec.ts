@@ -15,7 +15,7 @@ test("the report and spoiler-free scorecard can be saved without sharing a room 
 }) => {
   const press = (name: string) =>
     page.getByRole("button", { name, exact: true }).click();
-  await page.goto("./");
+  await page.goto("./#menu");
   await press("Choose incident");
   await page.locator(".mission-row").nth(4).click();
   for (const node of ["cache", "database", "cache"]) {

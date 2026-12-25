@@ -1,7 +1,7 @@
 {
   "name": "Blackout · Port Meridian",
   "short_name": "Blackout",
-  "description": "Trace a failed order through a city. Fix it with your crew before the clock runs out.",
+  "description": "A payment freezes in Port Meridian. Choose a fix and see both outcomes. Beat the AI alone or vote with up to 64 players.",
   "id": "./",
   "scope": "./",
   "start_url": "./",

@@ -5,7 +5,7 @@ test("the daily link opens one dated mystery and assembles a crew before racing"
 }) => {
   const click = (name: string) =>
     page.getByRole("button", { name, exact: true }).click();
-  await page.goto("./");
+  await page.goto("./#menu");
   await click("Daily outage");
   await expect(page).toHaveURL(/#daily$/);
   await expect(page.locator(".intro .eyebrow")).toContainText("Daily outage");
@@ -30,7 +30,7 @@ test("the daily control stays within the smallest supported home screens", async
   await page.addInitScript(() =>
     localStorage.setItem("blackout:v2:best:checkout", "12345"),
   );
-  await page.goto("./");
+  await page.goto("./#menu");
   const daily = page.getByRole("button", { name: "Daily outage" });
   await daily.waitFor();
   await page.evaluate(() => document.fonts.ready);

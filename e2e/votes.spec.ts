@@ -54,7 +54,7 @@ test("the projector withholds choices, reveals a shared test and gives each vote
       localStorage.setItem("blackout:v2:display", "flat"),
     );
   }
-  await host.goto("./?ref=private");
+  await host.goto("./?ref=private#menu");
   await button(host, "Play together").click();
   await button(host, "Host a vote").click();
   const { code, invite } = await create(host);

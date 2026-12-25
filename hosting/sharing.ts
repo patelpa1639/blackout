@@ -13,15 +13,15 @@ export function sharingTags(
   )?.[0];
   const title = clip
     ? "Blackout | Beat Echo in three"
-    : "Blackout | Bring back the lights";
+    : "Blackout | Would you charge twice?";
   const description = clip
     ? "Our AI player lost 30 seconds. Watch the mistake, take over the order and try to deliver it in three repairs."
-    : "One test order. Five minutes. Find the fault in a 3D harbor city, fix it with friends and replay the decisions that brought it back.";
+    : "A $12.99 payment freezes. Do you charge again? Pick a fix, read one clue and see both outcomes. Beat a recorded AI solo or vote with up to 64 people.";
   const image =
     (site ? site + "/" : "./") + (clip ? "film/card.jpg" : "blackout-card.jpg");
   const alt = clip
     ? "Blackout playable clip. Our AI lost 30 seconds. Take over the failed order. The market glows red above the dark city."
-    : "Blackout, a five-minute incident response game for one to four players. The market glows red in Port Meridian.";
+    : "Blackout. A $12.99 payment freezes. The checkout tower goes dark in the harbor.";
   const meta = (key: string, content: string): HtmlTagDescriptor => ({
     tag: "meta",
     attrs: { [key.startsWith("og:") ? "property" : "name"]: key, content },

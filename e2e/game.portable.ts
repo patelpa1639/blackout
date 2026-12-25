@@ -27,10 +27,12 @@ async function disconnected(page: Page, clip = false) {
   );
   await page.goto(pathToFileURL(copy).href);
   if (clip) await expect(page.locator(".clip-preview")).toBeVisible();
-  else
+  else {
+    await press(page, "All modes");
     await expect(
       page.getByRole("button", { name: "Start incident" }),
     ).toBeVisible();
+  }
   return observed;
 }
 

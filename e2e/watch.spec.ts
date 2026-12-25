@@ -10,7 +10,7 @@ test("a watch link follows the live crew without taking a seat and can branch on
   page,
   browser,
 }) => {
-  await page.goto("./?utm_source=demo");
+  await page.goto("./?utm_source=demo#menu");
   await press(page, "Play together");
   await page
     .locator("dialog")
@@ -111,7 +111,7 @@ test("four crew names stay clear of touch targets on a small phone", async ({
 }) => {
   // Other tabs can use the flat map. The phone still exercises the live renderer.
   await page.setViewportSize({ width: 320, height: 568 });
-  await page.goto("./");
+  await page.goto("./#menu");
   await press(page, "Play together");
   await page.locator(".mission-row").nth(4).click();
   await expect(page.locator(".assembly")).toBeVisible();

@@ -17,7 +17,7 @@ async function popup(page: Page, name: string) {
 test("the race board follows an independent crew, survives disconnection and matches the verified result", async ({
   page,
 }) => {
-  await page.goto("./?from=private");
+  await page.goto("./?from=private#menu");
   await button(page, "Break the city").click();
   await page.locator("[data-switch=database]").click();
   await button(page, "Create challenge").click();

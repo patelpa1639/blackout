@@ -5,7 +5,7 @@ const button = (page: Page, name: string) =>
 const press = (page: Page, name: string) => button(page, name).click();
 
 async function setup(page: Page) {
-  await page.goto("./?ref=private");
+  await page.goto("./?ref=private#menu");
   await press(page, "Break the city");
   await page.locator("[data-switch=gateway]").click();
   await page.getByRole("checkbox", { name: /Start crews together/ }).check();
