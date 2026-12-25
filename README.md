@@ -14,7 +14,7 @@ In Blackout, each building runs part of a fictional store. Inspect a service, ma
 2. Select **Order trace**. Compare the successful HTTP reply with the inventory count. Open a building to read its report.
 3. Select **Take over here** before Echo finishes. Try a different repair. Compare your decisions with Echo’s on the results screen.
 
-For a harder start, open `#demo/north?step=2`. Echo has just wasted 30 seconds. Can you save a repair?
+For a harder start, open `#demo/north?step=2`. Echo has just wasted 30 seconds. Can you save a repair? Use **Share this step** to send someone else the same decision.
 
 ![A failed catalog check and the illuminated service map in Afterimage](docs/images/afterimage.jpg)
 
@@ -43,7 +43,7 @@ Open [the game](http://127.0.0.1:5173/), [the guided repair](http://127.0.0.1:51
 - **Break the city** lets one person choose the faults. Send the challenge to other crews. Every team gets a fresh copy. **Daily outage** gives everyone the same mystery for one UTC day.
 - **Open live race board** puts the race on a shared screen. Watch each crew’s order move through Store, Stock, Charge and Dispatch. The screen shows the eight latest active crews and the eight fastest deliveries.
 - **Race Echo** gives you a 20-second head start against a recorded model run. Echo can make mistakes. Its times stay off the human leaderboard.
-- **Replay** lets you revisit an earlier test. **Practice from here** starts a separate attempt and leaves the original score intact.
+- **Replay** lets you revisit an earlier test. **Share replay** opens the selected event for a viewer. **Practice from here** starts a separate attempt and leaves the original score intact.
 
 ![B-417 reached the docks. The city lights are back on.](docs/images/delivery.jpg)
 

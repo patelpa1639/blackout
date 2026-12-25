@@ -21,6 +21,8 @@ The clock counts decision time. Each ineffective repair costs 30 seconds. Testin
 
 For an alternate demonstration, append `#demo/north?step=2` to the game address. This opens the moment after Echo refreshed the wrong data. The step number in the link starts at zero. Select **Take over here**. In North, the crew must also get dispatch working.
 
+On the web, use **Share this step** in the guide to pause it and copy the link. A recipient starts at the same decision. Guided practice runs in the browser. It needs no room and adds no score to any board.
+
 ## Play as a team
 
 1. Select **Play together**. Pick an incident and mode.
@@ -39,6 +41,8 @@ A refresh in the same browser tab normally restores the seat. Keep that tab and 
 
 The board shows progress through the four order checks. A red cross marks the first failed check. The clock pauses during tests. A penalty adds time to the result and reduces time left. A crew enters the rankings only after dispatch confirms its order. **Copy board link** shares the audience view. **Copy challenge link** shares the playable case.
 
+![Eight crews in progress and eight verified finishes from a local 16-crew exercise](images/board.jpg)
+
 ## Train or compete
 
 - **Choose incident** offers six campaign incidents in timed, practice or Echo mode.
@@ -47,6 +51,12 @@ The board shows progress through the four order checks. A red cross marks the fi
 - **Daily outage** picks one shared mystery at midnight UTC. Each entry creates a separate city and crew number. The board shows the eight fastest successful crews. A tied time goes to the earlier crew number.
 - **Challenge** on an eligible timed win creates a fresh attempt against the original result. **Replay** reviews inspections and tests. **Practice from here** lets you change a decision without changing anyone’s score.
 - **Incident report** explains causes and the repair sequence. Save the Markdown report for a debrief. Share the PNG scorecard when you want to keep the solution private.
+
+## Send a decision to a teammate
+
+In a completed shared game, select **Replay**. Move the slider to the inspection or repair you want to discuss. Select **Share replay**. The link starts on that event. The recipient can review the full history, so use a challenge link instead if they still need to solve the case.
+
+The recipient can select **Practice from here** to make a separate attempt. After the attempt, **Previous results** returns to the shared replay. A replay link expires with its original room.
 
 ## Controls
 

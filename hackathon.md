@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** Qwen4-35B-FP8
 - **Started:** 2026-12-25T01:11:41Z
-- **Last updated:** 2026-12-25T04:04:50Z
+- **Last updated:** 2026-12-25T04:09:14Z
 
 ## Partner evidence
 
@@ -32,6 +32,6 @@ Built six playable incidents around one test order. Added four-seat Convex rooms
 
 Let players build 23 outages and compare crews on a shared board. Added ready rooms, invitations, incident reports and scorecards. Combined the game and HTTP trial routes on Convex static hosting. Added offline play, recovery from a lost connection, a local reproduction command and an optional Daytona runner (`game/blackouts.ts`, `convex/boards.ts`, `convex/http.ts`, `hosting/offline-worker.ts`, `game/report.ts`, `tools/sandbox/runner.ts`).
 
-### 2026-12-25 - 6a4cbba
+### 2026-12-25 - fb1be77
 
-Added daily challenges, crew signals and an audience screen for live races. Recorded all 23 custom cases and made the decisions playable in a guided drill. Exposed the test store’s request and reply bodies and built an offline edition. Exercised 24 concurrent four-seat crews and their spectators on local Convex. Rehearsed phone invitations and a two-player finish with intercepted public-style URLs (`game/daily.ts`, `game/wall.ts`, `web/components/Lesson.tsx`, `web/components/OrderSteps.tsx`, `tools/portable.ts`, `tools/test-crews.ts`, `tools/test-host.ts`).
+Added daily challenges, crew signals and an audience screen for live races. Recorded all 23 custom cases. Made decisions in the interactive guide and completed replays shareable. Exposed the test store’s request and reply bodies and built an offline edition. Exercised 24 concurrent four-seat crews and their spectators on local Convex. Rehearsed phone invitations and a two-player finish with intercepted public-style URLs (`game/daily.ts`, `game/wall.ts`, `web/session.ts`, `web/components/Lesson.tsx`, `web/components/OrderSteps.tsx`, `tools/portable.ts`, `tools/test-crews.ts`, `tools/test-host.ts`).
