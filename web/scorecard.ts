@@ -14,7 +14,7 @@ const mono = '"IBM Plex Mono",monospace',
 
 // The large poster can be absent on a phone that went offline mid-game.
 // Keep the score usable if a font fails or a download stalls.
-async function artwork(won: boolean) {
+export async function artwork(won: boolean) {
   const scene = new Image();
   scene.src = asset(won ? "island.webp" : "island-dark.webp");
   const resources = Promise.allSettled([

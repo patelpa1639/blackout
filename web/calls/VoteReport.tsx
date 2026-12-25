@@ -2,8 +2,8 @@ import { useState, type ReactNode } from "react";
 import { ArrowRight, Bot, Check, ChevronRight, Users } from "lucide-react";
 import { calls, ticket, type Choice, type Pair } from "../../game/calls";
 import { crowdScore, distribution, type Review } from "../../game/audience";
-import { score } from "./Results";
-import type { Decision } from "./Stage";
+import { score } from "../../game/recap";
+import type { Decision } from "../../game/recap";
 import { InspectCall } from "./Evidence";
 
 function VoteBar({

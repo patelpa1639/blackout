@@ -377,6 +377,15 @@ test("host and voter can run the room without a pointer or announcement of other
   }
   await expect(host.locator(".group-log")).toBeVisible();
   await audit(host, "Group score");
+  await press(host, "Room results");
+  await expect(host.locator(".slip-art img")).toBeVisible();
+  await audit(host, "Public scorecard");
+  await press(host, "Debrief");
+  await audit(host, "Facilitator debrief");
+  await host.keyboard.press("Escape");
+  await expect(
+    host.getByRole("button", { name: "Room results" }),
+  ).toBeFocused();
   await host.locator(".ledger-row").first().press("Enter");
   await expect(host.getByRole("dialog")).toBeVisible();
   await audit(host, "Review paired votes");

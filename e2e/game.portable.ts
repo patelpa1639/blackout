@@ -287,6 +287,20 @@ test("Make the call and the opposite shipment work entirely in the offline file"
     await expect(
       page.getByRole("button", { name: "Share this order" }),
     ).toHaveCount(0);
+    await press(page, "Save results");
+    await expect(page.locator(".slip-art img")).toHaveJSProperty(
+      "naturalWidth",
+      1080,
+    );
+    await expect(page.getByRole("button", { name: "Copy link" })).toHaveCount(
+      0,
+    );
+    await expect(page.locator(".slip-opt")).toHaveCount(0);
+    await press(page, "Debrief");
+    await expect(
+      page.getByRole("link", { name: "Save debrief" }),
+    ).toBeVisible();
+    await press(page, "Close dialog");
     if (pass === 0) await press(page, "Play the flip side");
   }
   expect(observed).toEqual([]);

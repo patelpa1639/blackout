@@ -108,3 +108,70 @@ test("only the requested scorecard carries a code and it reopens the same public
   await expect(control("Play")).toBeVisible();
   expect(outside).toEqual([]);
 });
+
+test("an order card scans into a fresh copy, even in the tab that generated it", async ({
+  page,
+  baseURL,
+}) => {
+  const outside = await mirror(page, baseURL);
+  const control = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  await page.goto(fake + "/?ref=private#call/lantern");
+  for (const n of ["b", "a", "a"]) {
+    await expect(page.locator(".call-stage")).toHaveAttribute(
+      "data-phase",
+      "first",
+    );
+    await page.keyboard.press(n === "a" ? "b" : "a");
+    await expect(page.locator(".call-clue")).toBeVisible();
+    await page.keyboard.press(n);
+    await page.locator(".reveal-actions .primary").press("Enter");
+  }
+  await control("Share this order").click();
+  const image = page.locator(".slip-art img");
+  await expect(image).toHaveAttribute("alt", /I beat Echo/);
+  const qr = page.getByRole("checkbox", { name: "Add a playable QR code" });
+  await expect(qr).not.toBeChecked();
+  async function scan() {
+    const promised = page.waitForEvent("download");
+    await page.getByRole("link", { name: "Save scorecard" }).click();
+    const bytes = await readFile((await (await promised).path())!);
+    const pixels = await page.evaluate(async (value) => {
+      const img = new Image();
+      img.src = "data:image/png;base64," + value;
+      await img.decode();
+      if (img.naturalWidth !== 1080 || img.naturalHeight !== 1350)
+        throw Error("Wrong portrait dimensions.");
+      const canvas = document.createElement("canvas");
+      canvas.width = 540;
+      canvas.height = 675;
+      const ctx = canvas.getContext("2d")!;
+      ctx.drawImage(img, 0, 0, 540, 675);
+      return Array.from(ctx.getImageData(0, 0, 540, 675).data);
+    }, bytes.toString("base64"));
+    return jsQR(Uint8ClampedArray.from(pixels), 540, 675)?.data;
+  }
+  expect(await scan()).toBeUndefined();
+  await qr.check();
+  await expect(image).toHaveAttribute("alt", /Scan/);
+  const secretFree = await scan();
+  expect(secretFree).toBe(fake + "/#try/lantern");
+  await control("Close dialog").click();
+  await page.goto(secretFree!);
+  await expect(page.locator(".call-stage")).toHaveAttribute(
+    "data-phase",
+    "first",
+  );
+  await expect(page).toHaveURL(fake + "/#call/lantern");
+  await expect(
+    page.locator(".call-choice.prior,.call-ticket,.call-clue,.call-score"),
+  ).toHaveCount(0);
+  await page.keyboard.press("a");
+  await expect(page.locator(".call-clue")).toContainText("No charge posted");
+  await page.reload();
+  await expect(page.locator(".call-choice.prior")).toHaveAttribute(
+    "data-fix",
+    "0",
+  );
+  expect(outside).toEqual([]);
+});

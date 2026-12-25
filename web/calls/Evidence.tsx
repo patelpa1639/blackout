@@ -5,7 +5,7 @@ import { callRecording, echoCalls } from "../../game/echoCalls";
 import type { Hop } from "../../lab/store";
 import { Modal } from "../components/Common";
 import { ExchangeBody } from "../components/OrderSteps";
-import type { Decision } from "./Stage";
+import type { Decision } from "../../game/recap";
 import "./evidence.css";
 
 function Exchange({ hop, open = false }: { hop: Hop; open?: boolean }) {

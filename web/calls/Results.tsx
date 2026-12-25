@@ -16,12 +16,12 @@ import {
   choices,
   letter,
   nextTurn,
-  tally,
   ticket,
   type Choice,
 } from "../../game/calls";
 import { echoCalls } from "../../game/echoCalls";
-import { Docket, type Decision } from "./Stage";
+import { Docket } from "./Stage";
+import { score, type Decision } from "../../game/recap";
 import { InspectCall } from "./Evidence";
 import "./results.css";
 
@@ -205,26 +205,6 @@ export function Reveal({
   );
 }
 
-export function score(history: Decision[]) {
-  const human = tally(
-    history.flatMap(({ test, first, final }) =>
-      final === null
-        ? []
-        : [{ first: first ?? final, final, success: test.success }],
-    ),
-  );
-  const echo = tally(
-    history.map(({ test }) => {
-      const r = echoCalls(test.turn, test.clue);
-      return {
-        first: r.initial.answer.pick,
-        final: r.final.answer.pick,
-        success: test.success,
-      };
-    }),
-  );
-  return { human, echo };
-}
 export function Score({
   history,
   live = false,

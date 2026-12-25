@@ -40,7 +40,12 @@ import {
 import { challenge, echo, type Race } from "../game/recording";
 import { guideCheckpoint, loadLesson, type Lesson } from "../game/lesson";
 import type { LiveBoard } from "../game/wall";
-import { callHash, parseShipment } from "../game/shipment";
+import {
+  callHash,
+  orderInvite,
+  parseOrderInvite,
+  parseShipment,
+} from "../game/shipment";
 import { callCount } from "../game/calls";
 import { readVoteRoute, voteHash, type VoteRoute } from "./calls/routing";
 import { read, write, recordBest, sessionKey } from "./storage";
@@ -440,7 +445,7 @@ export function openCall(
   void loadHash();
 }
 export function callLink(seed: number) {
-  return baseUrl() + callHash(seed);
+  return baseUrl() + orderInvite(seed);
 }
 export function openVote(screen: VoteRoute["screen"], code?: string) {
   if (view.loading) return;
@@ -629,7 +634,12 @@ async function loadHash() {
     emit({ vote });
     return;
   }
-  const seed = parseShipment(route);
+  const fresh = parseOrderInvite(route);
+  if (fresh !== null) {
+    write("calls", "", true);
+    address(baseUrl() + callHash(fresh));
+  }
+  const seed = fresh ?? parseShipment(route);
   if (seed !== null) {
     emit({ call: { seed, visit: e } });
     return;

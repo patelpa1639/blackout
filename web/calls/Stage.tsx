@@ -37,7 +37,7 @@ import {
   type Turn,
 } from "../../game/calls";
 import type { Phase } from "../../game/shipment";
-import type { CallTest } from "../../lab/calls";
+import { prompts } from "../../game/recap";
 import { City, type Display } from "../city/City";
 import type { Signals } from "../city/signals";
 import { Modal, Wordmark } from "../components/Common";
@@ -53,18 +53,7 @@ export type Controls = {
   shortcuts: boolean;
   exit: () => void;
 };
-export type Decision = {
-  test: CallTest;
-  first: Choice | null;
-  final: Choice | null;
-};
 const landmarks = [ReceiptText, Package, Ship];
-const prompts = [
-  "Did the payment fail, or just the reply?",
-  "Which stock count can we trust and reach?",
-  "What is holding all eight lanes?",
-] as const;
-
 function Help({ close, live }: { close: () => void; live: boolean }) {
   return (
     <Modal

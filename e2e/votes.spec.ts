@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { readFile } from "node:fs/promises";
 import { isCode } from "../game/audience";
 import { calls, turns, type Choice } from "../game/calls";
 import { testBoth } from "../lab/calls";
@@ -158,6 +159,27 @@ test("the projector withholds choices, reveals a shared test and gives each vote
   await expect(host.locator(".final-pair>div").first()).toContainText("0/3");
   await expect(alice.locator(".final-pair>div").first()).toContainText("3/3");
   await expect(bob.locator(".final-pair>div").first()).toContainText("0/3");
+  for (const person of [host, alice]) {
+    const group = person === host;
+    await button(person, group ? "Room results" : "Save results").click();
+    await expect(person.locator(".slip-art img")).toHaveAttribute(
+      "alt",
+      group ? /Room 0 of 3/ : /Player 3 of 3/,
+    );
+    await button(person, "Debrief").click();
+    const pending = person.waitForEvent("download");
+    await person.getByRole("link", { name: "Save debrief" }).click();
+    const text = await readFile((await (await pending).path())!, "utf8");
+    expect(text).toContain(
+      group ? "Room scored 0 of 3" : "Player scored 3 of 3",
+    );
+    expect(text.includes("Your calls")).toBe(!group);
+    expect(text.includes("Voters in both rounds")).toBe(group);
+    expect(text).toContain("#try/");
+    expect(text).not.toContain(code);
+    expect(text).not.toMatch(/#(?:host|vote)\//);
+    await button(person, "Close dialog").click();
+  }
   await host.locator(".ledger-row").first().click();
   await expect(host.getByRole("dialog").locator(".vote-bar")).toHaveCount(2);
   await host.keyboard.press("Escape");

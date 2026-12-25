@@ -23,7 +23,9 @@ import { cue } from "../audio";
 import { Modal } from "../components/Common";
 import { useVoteRoom } from "./useVoteRoom";
 import type { VoteRoute } from "./routing";
-import { Question, Stage, type Controls, type Decision } from "./Stage";
+import { Question, Stage, type Controls } from "./Stage";
+import type { Decision, Recap } from "../../game/recap";
+import { SaveResult } from "./Recap";
 import { Reveal, Score } from "./Results";
 import { GroupScore, roomHeadline, VoteBars } from "./VoteReport";
 import {
@@ -209,11 +211,13 @@ function StopTimer({ game, board }: { game: Room; board: AudienceView }) {
 }
 
 function EndOptions({
+  recap,
   host,
   quit,
   end,
   flip,
 }: {
+  recap: Recap;
   host: boolean;
   quit: () => void;
   end: () => void;
@@ -225,9 +229,10 @@ function EndOptions({
         <button className="primary" onClick={() => openCall()}>
           Try a solo order <ArrowRight />
         </button>
-        <button className="soft" onClick={quit}>
-          Back to menu
-        </button>
+        <div>
+          <SaveResult data={recap}>Save results</SaveResult>
+          <button onClick={quit}>Back to menu</button>
+        </div>
       </>
     );
   return (
@@ -238,7 +243,7 @@ function EndOptions({
         <ArrowRight />
       </button>
       <div>
-        <button onClick={() => openVote("host")}>New room</button>
+        <SaveResult data={recap}>Room results</SaveResult>
         <button aria-haspopup="dialog" onClick={end}>
           Close this room
         </button>
@@ -432,6 +437,11 @@ function Session({
           <button className="primary full" onClick={() => show(null)}>
             Keep hosting
           </button>
+          {phase === "complete" && (
+            <button className="secondary full" onClick={() => openVote("host")}>
+              Host a new vote
+            </button>
+          )}
           <button className="secondary full" onClick={controls.exit}>
             Leave screen only
           </button>
@@ -464,6 +474,11 @@ function Session({
   } else if (phase === "complete") {
     const actions = (
       <EndOptions
+        recap={
+          presenter
+            ? { scope: "room", rows: board.history }
+            : { scope: "self", rows: records }
+        }
         host={host}
         quit={controls.exit}
         end={ask}
