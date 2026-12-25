@@ -19,7 +19,9 @@ The clock counts decision time. Each ineffective repair costs 30 seconds. Testin
 | Practice | Inspect Cache. Select **Refresh cache**. | The payment clears. The dispatch service returns ticket B-417. |
 | Results | Select **Compare repairs**. | Your attempt appears beside the rest of Echo’s recorded run. |
 
-For an alternate demonstration, choose **Race Echo** and **Play Echo’s mistake**. This opens North right after Echo refreshed the wrong data. The direct link ends in `#demo/north?step=2`. Step numbers in links start at zero. Select **Take over here**. In North, the crew must also get dispatch working.
+For a second demonstration, choose **Race Echo** and **Play Echo’s mistake**. This opens North right after Echo refreshed the wrong data. The direct link ends in `#demo/north?step=2`. Step numbers in links start at zero. Select **Take over here**. In North, the crew must also get dispatch working.
+
+For a short introduction first, open `/echo.html` or select **Watch the 10-second mistake** under **Race Echo** on the web. Select **Watch**. At the pause, **Play Echo’s mistake** goes to the same guide. **Show the fix** reveals one solution. The transcript also keeps the answer hidden until you request it. Skip the video at any time by selecting **Play Echo’s mistake**.
 
 In any guided replay, select the incident title to browse the six campaign incidents and 23 named outages. Each recording lists the number of decisions and the original score time. These times include penalties. The 20-second head start applies only to a race. Select a recording to start at its first test, paused. This also works in the offline file.
 

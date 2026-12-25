@@ -10,11 +10,15 @@ In Blackout, each building runs part of a fictional store. Inspect a service, ma
 
 ## Play in the first minute
 
+**Watch for ten seconds, then play.** Open `/echo.html` on the game site. See the repair that cost our AI 30 seconds. The video stops before the solution. Select **Play Echo’s mistake**, then **Take over here**. Try to deliver the order in three repairs. You can also go straight to `/#demo/north?step=2`.
+
+For a guided introduction to the controls, start from the main menu.
+
 1. Open **Guided demo**. A recorded AI operator called Echo investigates the empty catalog. The demonstration takes about 27 seconds. With reduced motion, use **Next step**.
 2. Select **Order trace**. Compare the successful HTTP reply with the inventory count. Open a building to read its report.
 3. Select **Take over here** before Echo finishes. Try a different repair. Open **Compare repairs** on the results screen. Choose any Echo repair to see it on the map.
 
-For a harder start, choose **Race Echo** and **Play Echo’s mistake**. You arrive in North just after Echo lost 30 seconds. Can you finish in fewer than four repairs? Select **Recorded Echo** to see which reports it had opened before the mistake.
+Choose **Race Echo** and **Play Echo’s mistake** to reach the North decision from the menu. Select **Recorded Echo** to see which reports it had opened before the mistake.
 
 Select the incident title in the guide to browse all 29 recordings. **Share this step** opens a link to the same decision for another player.
 
@@ -31,9 +35,9 @@ npm ci
 npm start
 ```
 
-Open the **Local** address printed by Vite. On the default port, open [the game](http://127.0.0.1:5173/), [the guided repair](http://127.0.0.1:5173/#demo) or [Echo’s mistake](http://127.0.0.1:5173/#demo/north?step=2). If that port is busy, use the printed address with the same `#demo` suffix. Press **Ctrl+C** to stop both servers.
+Open the **Local** address printed by Vite. On the default port, open [the game](http://127.0.0.1:5173/), [the playable clip](http://127.0.0.1:5173/echo.html), [the guided repair](http://127.0.0.1:5173/#demo) or [Echo’s mistake](http://127.0.0.1:5173/#demo/north?step=2). If that port is busy, use the printed address with the same path. Press **Ctrl+C** to stop both servers.
 
-**One file, offline.** After `npm ci`, run `npm run portable`. Open `release/Blackout.html` directly in a browser. It includes the city, campaign, recorded runs, puzzle builder and reports. Live rooms and standings need the backend.
+**One file, offline.** After `npm ci`, run `npm run portable`. Open `release/Blackout-Challenge.html` for the playable clip or `release/Blackout.html` for the game alone. Each file includes the city, campaign, recordings, puzzle builder and reports. Live rooms and standings need the backend.
 
 ## Play with other people
 

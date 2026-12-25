@@ -26,6 +26,7 @@ The local launcher and staging command check for deployment credentials and clou
 | Address | Purpose |
 | --- | --- |
 | `http://127.0.0.1:5173/` | Vite development server with live editing. |
+| `http://127.0.0.1:5173/echo.html` | A short recording with a playable decision and an optional solution. |
 | `http://127.0.0.1:3210` | Local Convex client connection. |
 | `http://127.0.0.1:3211/` | Local HTTP actions and the staged frontend. |
 | `http://127.0.0.1:3211/trial/replica` | A failed order with HTTP 200 and `passed: false`. |
@@ -49,10 +50,10 @@ CI=1 npm run test:portable
 `CI=1` selects Playwright’s Chromium. Omit it to use installed Google Chrome. The other projects use WebKit and Firefox. Browser installation is a one-time download for this Playwright version.
 
 - `test:backend` sends simultaneous room actions, verifies seats and compares server responses with the fixture in the checkout. Restart the local watcher if it missed a change outside the Convex folder.
-- `stage` verifies both local destinations before building and uploading to the local static hosting component. It compares the delivered JavaScript and CSS with the build, both compressed and plain. Open [the staged game](http://127.0.0.1:3211/) or [the demo](http://127.0.0.1:3211/#demo).
+- `stage` verifies both local destinations before building and uploading to the local static hosting component. It checks both HTML pages, the videos and the captions. It compares the delivered JavaScript and CSS with the build, both compressed and plain. Open [the staged game](http://127.0.0.1:3211/), [the clip](http://127.0.0.1:3211/echo.html) or [the demo](http://127.0.0.1:3211/#demo).
 - `test:staged` covers real rooms, reloads, scoreboards, the guide, accessibility, layout, offline caching and client recovery.
 - `test:host` rehearses an HTTPS release locally. Chromium loads a temporary build with public-style addresses. The test intercepts requests and routes gameplay to local Convex. It decodes 13 QR codes from screen pixels. It checks a two-player finish and a shared guided handoff. Two captains scan the same projector code to start separate crews. A teammate scans one captain’s code to join that crew. The organizer then starts both crews together.
-- `test:portable` creates the single HTML file. It opens a renamed copy offline in all three engines. The tests check all 29 recordings, typed repairs, saved state, reports, named outages and attempted network connections.
+- `test:portable` creates both standalone files. It opens renamed copies offline in all three engines. The tests check the playable clip, all 29 recordings, typed repairs, saved state, reports, named outages, license notices and attempted network connections.
 
 ### Real-time multiplayer checks
 
@@ -74,7 +75,7 @@ Use the default local ports. These scripts do not accept a public game URL. If r
 
 In the staged or HTTPS game, open **Settings**. Select **Save** under **Play offline**. Reopen the game on the same device. Select **Remove** in Settings to remove that saved copy. Browser support and storage availability vary.
 
-For a file that can launch without a prior visit, use `npm run portable`. It writes `release/Blackout.html`. Open it in a current desktop browser that permits local JavaScript. Use **Open outage** to play an offline challenge by name. Moving the file or opening a private window can change access to saved browser data.
+For a file that can launch without a prior visit, use `npm run portable`. It writes two independent files. Open `release/Blackout.html` to start at the main menu. Open `release/Blackout-Challenge.html` for the same game with the playable introduction. Each works in a current desktop browser that permits local JavaScript. Use **Open outage** to play an offline challenge by name. Moving the file or opening a private window can change access to saved browser data.
 
 ## Optional developer tools
 
@@ -86,7 +87,7 @@ For a file that can launch without a prior visit, use `npm run portable`. It wri
 
 Use a separate Convex project for a public release. The local anonymous project is for development. Once the intended production target is configured, `npm run deploy` uses the static hosting CLI to deploy the backend and the frontend. This command modifies a remote deployment. The package builds the frontend with its production Convex URL.
 
-Open the target site from a clean browser profile. Check `#demo` and a single shared practice run. Check the two trial paths above on the same origin. Verify that the public links use the deployed host and that a read-only viewer cannot repair a service. Keep load tests on local data.
+Open the target site from a clean browser profile. Check `/echo.html`, `/#demo` and a single shared practice run. Check the two trial paths above on the same origin. Verify that the public links use the deployed host and that a read-only viewer cannot repair a service. Keep load tests on local data.
 
 ### Privacy and access
 

@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** Qwen4-35B-FP8
 - **Started:** 2026-12-25T01:11:41Z
-- **Last updated:** 2026-12-25T06:08:29Z
+- **Last updated:** 2026-12-25T06:21:41Z
 
 ## Partner evidence
 
@@ -51,3 +51,7 @@ Explained unsuccessful repairs using the service state before each attempt. Adde
 ### 2026-12-25 - 365f84e
 
 Fixed a one-pixel button movement that could block the comparison after a repair. Checked it 18 times across three browsers. Ran four races at once on local Convex. Each used the same eight team numbers for a different outage. All 164 simulated clients saw the correct room or board. The server tested 152 orders and counted one repair in each of 120 competing pairs (`web/style.css`, `e2e/lesson.spec.ts`, `tools/test-crews.ts`, `docs/run.md`).
+
+### 2026-12-25 - 5ca06d1
+
+Made a short gameplay video playable. It stops at Echo’s failed repair. A viewer can open that exact decision, invite a crew or reveal the solution. The page loads each recording only on request. Added an offline edition that embeds the same player and game. Tested recovery after a failed download and a screen rotation on eight emulated touch devices (`echo.html`, `web/clip.ts`, `tools/portable-clip.ts`, `e2e/clip.spec.ts`, `e2e/game.portable.ts`).
