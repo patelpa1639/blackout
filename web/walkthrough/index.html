@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <!-- HEAD -->
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#08111d" />
+    <title>Blackout | Play with a guide</title>
+  </head>
+  <body>
+    <header aria-label="Guide controls">
+      <div class="brand">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <path
+            d="M1 21h22v2H1zm1-3v-6h3v6zm5 0V8h3v10zm5 0V2h3v16zm5 0V6h3v12z"
+          />
+        </svg>
+        <h1>Play with a guide</h1>
+      </div>
+      <button id="reset" title="Restart the sample order">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M3 12a9 9 0 1 1 3 6.7M3 4v8h8" /></svg
+        ><span>Restart</span>
+      </button>
+      <button id="show" aria-controls="guide" aria-expanded="true">
+        Hide guide
+      </button>
+    </header>
+    <main aria-label="Practice session">
+      <aside id="guide" aria-label="Playing tips">
+        <div id="card" role="status" aria-atomic="true">
+          <span id="stop">ORDER B-417</span>
+          <h2 id="tip">Opening Checkout…</h2>
+          <p id="explain">The game runs on this device.</p>
+          <div id="action" hidden>
+            <button
+              id="more"
+              aria-haspopup="dialog"
+              aria-label="Why? Explain this step"
+            >
+              Why?
+            </button>
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M20 12H4m7-7-7 7 7 7" /></svg
+            ><span id="task"></span>
+          </div>
+        </div>
+        <div class="speech">
+          <h3>Say it out loud</h3>
+          <p id="line">“One order. One payment. Can you beat the AI?”</p>
+        </div>
+        <p class="note">Offline practice <span>·</span> No real payments</p>
+      </aside>
+      <div id="screen">
+        <noscript
+          >Open this file in a browser with JavaScript enabled.</noscript
+        >
+      </div>
+    </main>
+    <dialog aria-labelledby="detail-title">
+      <h2 id="detail-title"></h2>
+      <p id="details"></p>
+      <h3>Say it out loud</h3>
+      <p id="words"></p>
+      <button id="back">Back to the game</button>
+    </dialog>
+    <!-- GAME -->
+  </body>
+</html>

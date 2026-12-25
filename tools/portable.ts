@@ -3,6 +3,7 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { build } from "vite";
 import react from "@vitejs/plugin-react";
 import { notices } from "../hosting/release";
+import { walkthrough } from "./portable-guide";
 import { playableClip } from "./portable-clip";
 import { clips } from "../web/sounds";
 import { closeups } from "../web/city/dispatch";
@@ -129,6 +130,8 @@ async function save(path: string, html: string) {
   );
 }
 await mkdir("release", { recursive: true });
-await save(file, documentHtml());
+const solo = documentHtml();
+await save(file, solo);
+await save("release/Blackout-Guide.html", await walkthrough(solo, icon));
 const clip = await playableClip(js, files["island-dark.webp"], data);
 await save("release/Blackout-Challenge.html", documentHtml(clip));

@@ -46,7 +46,7 @@ export function Opening({ seed, online }: { seed: number; online: boolean }) {
           <button
             className="open-intro"
             onClick={() => playIntro(seed)}
-            aria-label="Play intro, 6 seconds"
+            aria-label="Intro 0:06"
           >
             <CirclePlay /> Intro <span>0:06</span>
           </button>

@@ -3,8 +3,10 @@ import { Download, Check, LoaderCircle, Trash2 } from "lucide-react";
 import { useOnline } from "../connectivity";
 import { portable } from "../assets";
 
-const scope = new URL("./", location.href).href;
-const script = new URL("blackout-worker.js", scope).href;
+// An embedded offline game can have an about:srcdoc URL. It never
+// installs a worker and has no relative web address to resolve here.
+const scope = portable ? "" : new URL("./", location.href).href;
+const script = portable ? "" : new URL("blackout-worker.js", scope).href;
 const prefix = "blackout:solo:" + scope + ":";
 const supported =
   !portable &&

@@ -187,7 +187,11 @@ export function link(kind: "room" | "challenge", id: RoomId) {
   return baseUrl() + "#" + kind + "/" + id;
 }
 function address(hash = "") {
-  history.replaceState(null, "", hash || location.href.split("#")[0]);
+  // A fragment must resolve against this document, even when the browser
+  // would resolve relative links against an embedding page instead.
+  const url =
+    !hash || hash.startsWith("#") ? location.href.split("#")[0] + hash : hash;
+  history.replaceState(null, "", url);
 }
 function setError(error: unknown) {
   emit({

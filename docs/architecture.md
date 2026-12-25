@@ -95,6 +95,8 @@ The [public progress fields](../game/wall.ts) include a crew number, test count,
 
 The [optional service worker](../hosting/offline-worker.ts) caches a versioned list of public assets. It saves the checkout intro and its poster. It excludes rooms, trials, order proofs, the full demo and subscription traffic. The [standalone edition](../tools/portable.ts) embeds its assets, omits deployment configuration and blocks outgoing connections. Both run the same store locally. Neither can submit an offline score.
 
+[The portable guide](../tools/portable-guide.ts) embeds the standalone game unchanged. During the build it runs six pairs of fixes and maps each clue to its working fix. A [guide script](../web/walkthrough/guide.ts) watches public elements in that frame. It displays a hint once the matching clue becomes visible. It has no access to a live room.
+
 [The intro](../web/components/Film.tsx) stops at the question. Picking a fix transfers the current order into play. `/#film/demo` offers the 81-second recording with a chapter list and transcript. A [media route](../hosting/film.ts) supports HTTP range requests so a player can seek to a section of the MP4. The [saved game](../hosting/offline-worker.ts) also handles those requests for the six-second intro.
 
 The older [playable repair clip](../echo.html) has its own page. The [player](../web/clip.ts) loads each captioned recording on request. Watching the mistake transfers 0.87 MB of video. The 1.63 MB solution is a separate download. Entering the game uses the same North bookmark as a shared guide. This does not copy tracking fields or start a new room.

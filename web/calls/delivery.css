@@ -639,7 +639,8 @@ dialog.delivery-dialog {
     justify-content: center;
   }
 }
-@media (max-height: 648px) and (max-width: 800px) and (min-height: 501px) {
+@media (max-height: 648px) and (max-width: 800px) and (min-height: 501px),
+  (max-width: 479px) and (max-height: 500px) {
   .delivery-action,
   .group-log .delivery-action {
     padding-top: 0;
@@ -648,7 +649,8 @@ dialog.delivery-dialog {
     min-height: 32px;
   }
 }
-@media (max-width: 800px) and (min-height: 501px) and (max-height: 805px) {
+@media (max-width: 800px) and (min-height: 501px) and (max-height: 805px),
+  (max-width: 479px) and (max-height: 500px) {
   .call-score .order-ledger {
     padding-block: 12px;
   }
@@ -662,7 +664,8 @@ dialog.delivery-dialog {
     min-height: 36px;
   }
 }
-@media (max-width: 800px) and (min-height: 501px) and (max-height: 609px) {
+@media (max-width: 800px) and (min-height: 501px) and (max-height: 609px),
+  (max-width: 479px) and (max-height: 500px) {
   .call-score .ledger-head {
     padding-bottom: 6px;
   }
@@ -683,7 +686,8 @@ dialog.delivery-dialog {
     padding-block: 7px;
   }
 }
-@media (max-width: 800px) and (min-height: 501px) and (max-height: 555px) {
+@media (max-width: 800px) and (min-height: 501px) and (max-height: 555px),
+  (max-width: 479px) and (max-height: 500px) {
   .call-score .ledger-row small {
     display: none;
   }

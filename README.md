@@ -26,7 +26,7 @@ Open [Blackout](http://127.0.0.1:5173/). If port 5173 is busy, use the **Local**
 | [A real audience](http://127.0.0.1:5173/#host) | Host a timed vote or choose **Discuss**. Counts for A and B stay hidden until both votes close. On a hosted site, phones can join with a QR code. On localhost, use a second tab. |
 | [A harder repair](http://127.0.0.1:5173/echo.html) | Watch Echo make a mistake. Take over the city at that exact step. Beat its repair count on your own or invite a crew. |
 
-**Offline.** Run `npm run portable` after installation. Open `release/Blackout.html` directly. It contains the city, checkout intro, AI recordings and solo cases. Live rooms and standings need the server.
+**Offline.** Run `npm run portable` after installation. Open `release/Blackout-Guide.html` for a coached first order. The guide follows your decisions and suggests a line you can say out loud. For the game alone, open `release/Blackout.html`. It contains the city, checkout intro, AI recordings and solo cases. Live rooms and standings need the server.
 
 ## See both outcomes
 

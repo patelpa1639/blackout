@@ -74,7 +74,7 @@ test("save, cold-start offline, win against Echo, reload and remove only the gam
       return [r.status, await r.text()];
     });
     expect(sample).toEqual([206, "ftyp"]);
-    await button(cold, "Play intro, 6 seconds").click();
+    await button(cold, "Intro 0:06").click();
     await expect(cold.locator(".cinema-switch")).toHaveCount(0);
     const clip = cold.locator(".cinema-frame video");
     const supported = await clip.evaluate((v: HTMLVideoElement) => {

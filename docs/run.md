@@ -65,7 +65,7 @@ CI=1 npm run test:portable
 - `stage` verifies both local destinations before building and uploading to the local static hosting component. It checks both HTML pages, the videos, seeking, captions and the six outcomes for every order. It compares the delivered JavaScript and CSS with the build, both compressed and plain. Open [the staged game](http://127.0.0.1:3211/), [the clip](http://127.0.0.1:3211/echo.html) or [the demo](http://127.0.0.1:3211/#demo).
 - `test:staged` covers real rooms, reloads, scoreboards, the guide, accessibility, layout, offline caching and client recovery.
 - `test:host` rehearses an HTTPS release locally. Chromium loads a temporary build with public-style addresses. The test intercepts requests and routes gameplay to local Convex. It reads 21 QR codes from screen pixels, including eight scans of the vote link at different sizes. It checks a two-player finish and a shared guided handoff. Two captains scan the same projector code to start separate crews. A teammate scans one captain’s code to join that crew. The organizer then starts both crews together.
-- `test:portable` creates both standalone files. It opens renamed copies offline in all three engines. The tests check the checkout intro, both orders, the playable repair clip, all 29 recordings, typed repairs, saved state, reports, named outages, license notices and attempted network connections.
+- `test:portable` creates three standalone files. It opens renamed copies offline in all three engines. The tests check the guided file, the checkout intro, both orders, the playable repair clip, all 29 recordings, typed repairs, saved state, reports, named outages, license notices and attempted network connections.
 
 ### Real-time multiplayer checks
 
@@ -92,7 +92,9 @@ Use the default local ports. These scripts do not accept a public game URL. If r
 
 In the staged or HTTPS game, open **Settings**. Select **Save** under **Play offline**. Reopen the game on the same device. Select **Remove** in Settings to remove that saved copy. Browser support and storage availability vary.
 
-For a file that can launch without a prior visit, use `npm run portable`. It writes two independent files. Open `release/Blackout.html` to start at Checkout. Select **Intro** to play the short film. Open `release/Blackout-Challenge.html` to start with Echo’s ten-second repair clip. Both files include the short payment film. The 81-second walkthrough is a separate video. Each works in a current desktop browser that permits local JavaScript. Use **Open outage** to play an offline challenge by name. Moving the file or opening a private window can change access to saved browser data.
+For a file that can launch without a prior visit, use `npm run portable`. It writes three independent files. For a first run, open `release/Blackout-Guide.html`. It shows a deterministic sample order with a small guide beside the game. The guide follows your visible choices, clues and results. It never makes a decision for you. **Why?** reveals the explanation and a speaking prompt on compact screens. **Hide guide** frees up the space. **Restart** returns to the first example.
+
+Open `release/Blackout.html` to start at Checkout. Select **Intro** to play the short film. Open `release/Blackout-Challenge.html` to start with Echo’s ten-second repair clip. All three files include the short payment film. The 81-second walkthrough is a separate video. Each works in a current desktop browser that permits local JavaScript. Use **Open outage** to play an offline challenge by name. Moving the file or opening a private window can change access to saved browser data.
 
 ## Optional developer tools
 

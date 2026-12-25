@@ -27,7 +27,7 @@ test("one tap plays the short intro for this order and a shared link waits for c
   await page.goto("./#start/lantern");
   await expect(page.locator(".open-intro")).toBeVisible();
   expect(files).toEqual([]);
-  await pick(page, "Play intro, 6 seconds").click();
+  await pick(page, "Intro 0:06").click();
   await expect(page).toHaveURL(/#film\/lantern$/);
   const supported = await player(page);
   if (supported) {

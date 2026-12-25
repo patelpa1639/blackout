@@ -4,6 +4,10 @@
 
 > A shopper taps Pay for $12.99. The screen freezes. The shopper has no receipt. Would you look for the receipt or charge again?
 
+## Practice alone
+
+After [building the offline files](run.md#offline-options), open `release/Blackout-Guide.html`. Choose B. Switch to A when you see the ledger. Open **What if?**. The guide includes a line to say aloud at each step. The offline file uses a sample order. A live room can start with either payment outcome.
+
 ## Before people join
 
 On the shared screen, open **Host a vote**. Choose **Discuss**. Select **Create vote room**. Keep this tab open. On a hosted site, put the QR code on screen. People can also select **Join a vote** and enter the code. Leave time for someone to join before you select **Start voting**.
