@@ -56,13 +56,37 @@ for (const path of [
   const response = await fetch(
     site.origin + (path === "index.html" ? "/" : "/" + path),
   );
-  if (
-    !response.ok ||
-    !readFileSync("dist/" + path).equals(
-      Buffer.from(await response.arrayBuffer()),
-    )
-  )
+  const file = readFileSync("dist/" + path);
+  if (!response.ok || !file.equals(Buffer.from(await response.arrayBuffer())))
     throw Error("Hosted file differs from the local build for " + path);
+  if (path.endsWith(".mp4")) {
+    const url = site.origin + "/" + path;
+    const head = await fetch(url, { method: "HEAD" });
+    if (
+      !head.ok ||
+      head.headers.get("content-type") !== "video/mp4" ||
+      head.headers.get("accept-ranges") !== "bytes" ||
+      Number(head.headers.get("content-length")) !== file.length
+    )
+      throw Error("Unseekable movie " + path);
+    const mid = Math.floor(file.length / 2);
+    for (const [range, a, b] of [
+      ["0-1", 0, 1],
+      [mid + "-" + (mid + 511), mid, mid + 511],
+      ["-1024", file.length - 1024, file.length - 1],
+    ] as const) {
+      const result = await fetch(url, { headers: { Range: "bytes=" + range } });
+      if (
+        result.status !== 206 ||
+        result.headers.get("content-range") !==
+          "bytes " + a + "-" + b + "/" + file.length ||
+        Number(result.headers.get("content-length")) !== b - a + 1 ||
+        !file.subarray(a, b + 1).equals(Buffer.from(await result.arrayBuffer()))
+      )
+        throw Error("Seek failed for " + path + " (" + range + ")");
+    }
+    console.log("Verified media probe, middle and tail for", path);
+  }
 }
 console.log("Game, playable clip, video files and captions verified");
 // Verify every code file, including optional lazy chunks. Node fetch decodes
