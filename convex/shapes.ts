@@ -1,0 +1,88 @@
+import { v } from "convex/values";
+import { districtIds, incidentIds } from "../game/catalog";
+
+export const node = v.union(...districtIds.map((n) => v.literal(n)));
+export const incident = v.union(...incidentIds.map((n) => v.literal(n)));
+export const mode = v.union(v.literal("timed"), v.literal("practice"));
+const reading = v.object({
+  status: v.union(v.literal("down"), v.literal("warning"), v.literal("ok")),
+  summary: v.string(),
+  metric: v.string(),
+  detail: v.string(),
+});
+const hop = v.object({
+  stage: v.union(
+    v.literal("entrance"),
+    v.literal("catalog"),
+    v.literal("charge"),
+    v.literal("dispatch"),
+  ),
+  district: node,
+  method: v.union(v.literal("GET"), v.literal("POST")),
+  path: v.string(),
+  status: v.number(),
+  detail: v.string(),
+});
+export const report = v.object({
+  passed: v.boolean(),
+  receipt: v.string(),
+  summary: v.string(),
+  hops: v.array(hop),
+  issue: v.union(
+    v.null(),
+    v.object({
+      id: v.string(),
+      type: v.string(),
+      message: v.string(),
+      release: v.string(),
+      fingerprint: v.string(),
+      trail: v.array(v.string()),
+    }),
+  ),
+  readings: v.object({
+    gateway: reading,
+    payments: reading,
+    workers: reading,
+    database: reading,
+    cache: reading,
+  }),
+});
+const move = { seat: v.number(), node: v.union(v.null(), node) };
+export const via = v.union(
+  v.literal("http"),
+  v.literal("inline"),
+  v.literal("local"),
+);
+export const shift = v.object({
+  incident,
+  mode,
+  phase: v.union(
+    v.literal("checking"),
+    v.literal("live"),
+    v.literal("won"),
+    v.literal("lost"),
+  ),
+  pending: v.union(v.null(), v.object(move)),
+  turns: v.array(
+    v.object({
+      ...move,
+      at: v.number(),
+      penalty: v.number(),
+      progress: v.boolean(),
+      via,
+      latency: v.number(),
+      report,
+    }),
+  ),
+  discoveries: v.array(
+    v.object({ seat: v.number(), node, turn: v.number(), at: v.number() }),
+  ),
+  spent: v.number(),
+  changedAt: v.number(),
+});
+export const responder = {
+  seat: v.number(),
+  focus: v.union(v.null(), node),
+  at: v.number(),
+};
+export const job = { id: v.id("shifts"), revision: v.number() };

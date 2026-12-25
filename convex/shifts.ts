@@ -1,0 +1,225 @@
+import { v, ConvexError } from "convex/values";
+import { RateLimiter, MINUTE } from "@convex-dev/rate-limiter";
+import { components, internal } from "./_generated/api";
+import {
+  query,
+  mutation,
+  internalMutation,
+  internalQuery,
+  type QueryCtx,
+  type MutationCtx,
+} from "./_generated/server";
+import type { Id } from "./_generated/dataModel";
+import {
+  incident,
+  job,
+  mode,
+  node,
+  report,
+  responder,
+  shift,
+  via,
+} from "./shapes";
+import {
+  begin,
+  expire,
+  finished,
+  inspect,
+  pendingActions,
+  settle,
+  submit,
+  type Shift,
+} from "../game/engine";
+import { slotCount, limitMs } from "../game/catalog";
+
+type Room = Id<"shifts">;
+const room = { id: v.id("shifts") };
+const identity = { ...room, key: v.string() };
+const command = { ...identity, node, revision: v.number() };
+const limits = new RateLimiter(components.rateLimiter, {
+  create: { kind: "token bucket", rate: 100, period: MINUTE, capacity: 40 },
+  input: { kind: "token bucket", rate: 240, period: MINUTE, capacity: 24 },
+});
+
+function validateKey(key: string) {
+  if (!/^[a-zA-Z0-9_-]{24,64}$/.test(key))
+    throw new ConvexError("Invalid session.");
+}
+function members(ctx: QueryCtx, id: Room) {
+  return ctx.db
+    .query("members")
+    .withIndex("by_shift", (q) => q.eq("shift", id))
+    .take(slotCount);
+}
+async function authorize(ctx: MutationCtx, id: Room, key: string) {
+  validateKey(key);
+  const member = (await members(ctx, id)).find((m) => m.key === key);
+  if (!member) throw new ConvexError("Join this room to play.");
+  if (!(await limits.limit(ctx, "input", { key: id })).ok)
+    throw new ConvexError("Too many commands. Try again in a moment.");
+  return member;
+}
+async function scheduleTest(ctx: MutationCtx, id: Room, revision: number) {
+  await ctx.scheduler.runAfter(0, internal.probes.run, { id, revision });
+  // If a worker is interrupted before it records its result, retry in process.
+  await ctx.scheduler.runAfter(8000, internal.probes.retry, { id, revision });
+}
+async function save(ctx: MutationCtx, id: Room, previous: Shift, state: Shift) {
+  if (previous === state) return;
+  await ctx.db.patch("shifts", id, { state });
+}
+export const create = mutation({
+  args: { incident, mode, key: v.string() },
+  returns: v.object({ id: v.id("shifts"), now: v.number() }),
+  handler: async (ctx, args) => {
+    validateKey(args.key);
+    if (!(await limits.limit(ctx, "create")).ok)
+      throw new ConvexError("All rooms are busy. Try solo practice.");
+    const now = Date.now();
+    const id = await ctx.db.insert("shifts", {
+      state: begin(args.incident, args.mode, now),
+    });
+    await ctx.db.insert("members", {
+      shift: id,
+      key: args.key,
+      seat: 0,
+      focus: null,
+      at: now,
+    });
+    await scheduleTest(ctx, id, 0);
+    await ctx.scheduler.runAfter(
+      30 * 24 * 60 * 60 * 1000,
+      internal.shifts.remove,
+      { id },
+    );
+    return { id, now };
+  },
+});
+export const join = mutation({
+  args: identity,
+  returns: v.union(v.null(), v.object({ seat: v.number(), now: v.number() })),
+  handler: async (ctx, { id, key }) => {
+    validateKey(key);
+    const doc = await ctx.db.get("shifts", id);
+    if (!doc) return null;
+    const now = Date.now();
+    const list = await members(ctx, id);
+    const known = list.find((m) => m.key === key);
+    if (known) return { seat: known.seat, now };
+    // A full or completed drill always admits read-only viewers.
+    if (list.length >= slotCount || finished(doc.state))
+      return { seat: -1, now };
+    const seat = list.length;
+    await ctx.db.insert("members", {
+      shift: id,
+      key,
+      seat,
+      focus: null,
+      at: now,
+    });
+    return { seat, now };
+  },
+});
+export const watch = query({
+  args: room,
+  returns: v.union(v.null(), shift),
+  handler: async (ctx, { id }) =>
+    (await ctx.db.get("shifts", id))?.state ?? null,
+});
+export const roster = query({
+  args: room,
+  returns: v.array(v.object(responder)),
+  handler: async (ctx, { id }) =>
+    (await members(ctx, id)).map(({ seat, focus, at }) => ({
+      seat,
+      focus,
+      at,
+    })),
+});
+export const look = mutation({
+  args: command,
+  returns: v.boolean(),
+  handler: async (ctx, args) => {
+    const { id, node, key, revision } = args;
+    const m = await authorize(ctx, id, key);
+    const s = (await ctx.db.get("shifts", id))?.state;
+    if (!s || s.phase !== "live" || s.turns.length !== revision) return false;
+    const now = Date.now();
+    const next = inspect(s, node, m.seat, revision, now);
+    await save(ctx, id, s, next);
+    if (finished(next)) return false;
+    if (m.focus !== node)
+      await ctx.db.patch("members", m._id, { focus: node, at: now });
+    return true;
+  },
+});
+export const act = mutation({
+  args: command,
+  returns: v.boolean(),
+  handler: async (ctx, { id, node, key, revision }) => {
+    const m = await authorize(ctx, id, key);
+    const s = (await ctx.db.get("shifts", id))?.state;
+    if (!s) return false;
+    const next = submit(s, node, m.seat, revision, Date.now());
+    if (s === next) return false;
+    await save(ctx, id, s, next);
+    if (next.phase !== "checking") return false;
+    await scheduleTest(ctx, id, revision);
+    return true;
+  },
+});
+export const task = internalQuery({
+  args: job,
+  returns: v.union(v.null(), v.object({ incident, actions: v.array(node) })),
+  handler: async (ctx, { id, revision }) => {
+    const s = (await ctx.db.get("shifts", id))?.state;
+    if (!s || s.phase !== "checking" || s.turns.length !== revision)
+      return null;
+    return { incident: s.incident, actions: pendingActions(s) };
+  },
+});
+export const record = internalMutation({
+  args: { ...job, report, via },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const s = (await ctx.db.get("shifts", args.id))?.state;
+    if (!s) return;
+    const state = settle(s, args.revision, args.report, args.via, Date.now());
+    if (s === state) return;
+    await save(ctx, args.id, s, state);
+    if (state.phase === "live" && state.mode === "timed") {
+      await ctx.scheduler.runAfter(
+        limitMs - state.spent,
+        internal.shifts.timeout,
+        { id: args.id, revision: state.turns.length },
+      );
+    }
+  },
+});
+export const timeout = internalMutation({
+  args: job,
+  returns: v.null(),
+  handler: async (ctx, { id, revision }) => {
+    const state = (await ctx.db.get("shifts", id))?.state;
+    if (!state || state.phase !== "live" || state.turns.length !== revision)
+      return;
+    const now = Date.now();
+    const next = expire(state, now);
+    if (next === state) {
+      await ctx.scheduler.runAfter(
+        Math.max(1, state.changedAt + limitMs - state.spent - now),
+        internal.shifts.timeout,
+        { id, revision },
+      );
+    } else await save(ctx, id, state, next);
+  },
+});
+export const remove = internalMutation({
+  args: room,
+  returns: v.null(),
+  handler: async (ctx, { id }) => {
+    for (const m of await members(ctx, id))
+      await ctx.db.delete("members", m._id);
+    await ctx.db.delete("shifts", id);
+  },
+});
