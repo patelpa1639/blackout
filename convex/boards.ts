@@ -10,6 +10,7 @@ import {
 import { custom, board } from "./shapes";
 import { rank, type Blackout, type Contest } from "../game/blackouts";
 import { dailyOutage } from "../game/daily";
+import { laneLimit, projectLane } from "../game/wall";
 
 const byId = { id: v.id("boards") };
 const limits = new RateLimiter(components.rateLimiter, {
@@ -67,6 +68,69 @@ export const watch = query({
       restored,
       best,
       expires,
+    };
+  },
+});
+
+// A fresh timestamp is necessary even when a subscription has a cached value.
+// Opening the projector does not join a room or enter the standings.
+export const tune = mutation({
+  args: byId,
+  returns: v.union(v.null(), v.number()),
+  handler: async (ctx, { id }) =>
+    (await ctx.db.get("boards", id)) ? Date.now() : null,
+});
+
+// A separate, bounded subscription for projected races. Regular participants
+// receive only the small leaderboard and their own room updates.
+export const wall = query({
+  args: byId,
+  returns: v.union(
+    v.null(),
+    v.object({
+      board,
+      lanes: v.array(
+        v.object({
+          team: v.number(),
+          testing: v.boolean(),
+          test: v.number(),
+          passed: v.number(),
+          mistakes: v.number(),
+          remaining: v.number(),
+          asOf: v.number(),
+        }),
+      ),
+      more: v.boolean(),
+    }),
+  ),
+  handler: async (ctx, { id }) => {
+    const doc = await ctx.db.get("boards", id);
+    if (!doc) return null;
+    const { incident, day, started, restored, best, expires } = doc;
+    const take = (phase: "live" | "checking") =>
+      ctx.db
+        .query("shifts")
+        .withIndex("by_board_phase_team", (q) =>
+          q.eq("state.contest.id", id).eq("state.phase", phase),
+        )
+        .order("desc")
+        .take(laneLimit + 1);
+    const active = (await Promise.all([take("live"), take("checking")]))
+      .flat()
+      .map(({ state }) => projectLane(state))
+      .filter((lane) => lane !== null)
+      .sort((a, b) => b.team - a.team);
+    return {
+      board: {
+        incident,
+        ...(day ? { day } : {}),
+        started,
+        restored,
+        best,
+        expires,
+      },
+      lanes: active.slice(0, laneLimit),
+      more: active.length > laneLimit,
     };
   },
 });

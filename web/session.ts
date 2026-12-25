@@ -36,6 +36,7 @@ import {
 } from "../game/blackouts";
 import { challenge, echo, type Race } from "../game/recording";
 import { loadLesson, lessonFrame, type Lesson } from "../game/lesson";
+import type { LiveBoard } from "../game/wall";
 import { read, write, recordBest, sessionKey } from "./storage";
 import {
   loadSolo,
@@ -70,6 +71,7 @@ type Snapshot = {
   puzzle: Blackout | null;
   boardId: BoardId | null;
   board: Board | null;
+  wall: LiveBoard | null;
 };
 const { endpoint, sharedAvailable, trialBase, localServer } = deployment(
   portable ? undefined : import.meta.env.VITE_CONVEX_URL,
@@ -104,6 +106,7 @@ const empty: Snapshot = {
   puzzle: null,
   boardId: null,
   board: null,
+  wall: null,
 };
 const listeners = new Set<() => void>();
 let view = empty,
@@ -210,6 +213,44 @@ function watchBoard(id: BoardId, e: number, landing = false) {
 }
 export function puzzleLink(incident: Blackout, boardId?: BoardId | null) {
   return baseUrl() + (boardId ? "#board/" + boardId : "#puzzle/" + incident);
+}
+export function wallLink(id: BoardId) {
+  return baseUrl() + "#wall/" + id;
+}
+async function watchRace(id: BoardId, e: number) {
+  const c = client();
+  const requestTime = Date.now();
+  const now = await timeout(c.mutation(api.boards.tune, { id }));
+  if (e !== epoch) return;
+  const fail = () => {
+    if (e !== epoch) return;
+    emit({ wall: null });
+    setError(new ConvexError("This race board is unavailable or has expired."));
+  };
+  if (!now) return fail();
+  offset = Math.round(now - (requestTime + Date.now()) / 2);
+  emit({ boardId: id, connected: c.connectionState().isWebSocketConnected });
+  const cancel = window.setTimeout(() => {
+    if (e === epoch && view.loading) fail();
+  }, 10000);
+  stops.push(
+    () => clearTimeout(cancel),
+    c.onUpdate(
+      api.boards.wall,
+      { id },
+      (wall) => {
+        if (e !== epoch) return;
+        clearTimeout(cancel);
+        if (!wall) return fail();
+        emit({ wall, loading: false, error: "" });
+      },
+      fail,
+    ),
+    c.subscribeToConnectionState(({ isWebSocketConnected }) => {
+      if (e === epoch && isWebSocketConnected !== view.connected)
+        emit({ connected: isWebSocketConnected });
+    }),
+  );
 }
 export function openDaily() {
   if (view.loading) return;
@@ -498,6 +539,10 @@ async function loadHash() {
     }
     if (kind === "board") {
       watchBoard(id as BoardId, e, true);
+      return;
+    }
+    if (kind === "wall") {
+      await watchRace(id as BoardId, e);
       return;
     }
     if (kind === "watch") {

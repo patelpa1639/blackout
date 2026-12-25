@@ -27,6 +27,7 @@ import "./board.css";
 import "./crew.css";
 import { CrewRoom } from "./components/Crew";
 import { GuidedDrill } from "./components/Lesson";
+import { RaceWall } from "./components/RaceWall";
 import { CrewGrid } from "./components/CrewGrid";
 import { Signals } from "./components/Signals";
 import { Designer, Scoreboard, StandingsButton } from "./components/Board";
@@ -154,7 +155,7 @@ function App() {
   const prev = useRef<Shift | null>(null);
   const busy = useRef(false);
   const network = useOnline();
-  const home = !s && !loading && !draft && !session.lesson;
+  const home = !s && !loading && !draft && !session.lesson && !session.wall;
   const waiting = s?.phase === "waiting";
   const ended = !!s && finished(s);
   // Custom cases use Echo as a reference. Keep its decisions hidden until
@@ -376,6 +377,7 @@ function App() {
     function key(e: KeyboardEvent) {
       if (
         session.lesson ||
+        session.wall ||
         e.altKey ||
         e.metaKey ||
         e.ctrlKey ||
@@ -436,6 +438,26 @@ function App() {
   function toggleSound() {
     setSound(!audio);
     listen(!audio);
+  }
+  function fullscreen() {
+    void (
+      full
+        ? document.exitFullscreen()
+        : document.documentElement.requestFullscreen()
+    ).catch(() => notify("Fullscreen is unavailable in this window."));
+  }
+  if (session.wall && boardId) {
+    return (
+      <RaceWall
+        id={boardId}
+        wall={session.wall}
+        connected={connected && network}
+        full={full}
+        fullscreen={fullscreen}
+        message={message}
+        exit={menu}
+      />
+    );
   }
   if (session.lesson) {
     const { incident } = session.lesson.state;
@@ -566,15 +588,7 @@ function App() {
               className="circle fullscreen"
               aria-label={full ? "Exit fullscreen" : "Fullscreen"}
               title={full ? "Exit fullscreen" : "Fullscreen"}
-              onClick={() =>
-                void (
-                  full
-                    ? document.exitFullscreen()
-                    : document.documentElement.requestFullscreen()
-                ).catch(() =>
-                  notify("Fullscreen is unavailable in this window."),
-                )
-              }
+              onClick={fullscreen}
             >
               {full ? <Minimize /> : <Maximize />}
             </button>

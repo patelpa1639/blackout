@@ -8,6 +8,7 @@ import {
   ChevronRight,
   Dices,
   Info,
+  MonitorPlay,
   Radio,
   RotateCcw,
   Trophy,
@@ -32,7 +33,7 @@ import { echoPace, headStart } from "../../game/recording";
 import type { Report } from "../../lab/check";
 import { icons } from "../icons";
 import { boardDate, raceTime } from "../format";
-import { localServer, puzzleLink, sharedAvailable } from "../session";
+import { localServer, puzzleLink, sharedAvailable, wallLink } from "../session";
 import { CopyButton, Modal } from "./Common";
 
 export function Designer({
@@ -258,6 +259,16 @@ export function Scoreboard({
         />
       )}
       {!portable && (!id || board) && <InviteOptions url={url} />}
+      {id && board && (
+        <a
+          className="secondary full wall-link"
+          href={wallLink(id)}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <MonitorPlay /> Open live race board
+        </a>
+      )}
       {onStart && (
         <button className="secondary full" onClick={onStart}>
           Start challenge <ArrowRight />
@@ -271,7 +282,8 @@ export function Scoreboard({
       )}
       {id && board && (
         <p className="fine">
-          The challenge lasts 30 days. Each attempt gets a new crew number.
+          The live board shows crew numbers, order progress and times. Each
+          attempt gets a new crew number. The link lasts 30 days.
         </p>
       )}
     </Modal>

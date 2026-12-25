@@ -102,11 +102,17 @@ test("outage designer, hidden services and live scoreboard", async ({
   await page.getByRole("button", { name: "Create challenge" }).click();
   await expect(page.locator(".standings")).toBeVisible();
   await audit(page, "Empty scoreboard");
+  const screen = await page.context().newPage();
+  await screen.goto((await page.locator(".wall-link").getAttribute("href"))!);
+  await expect(screen.locator(".wall-hero")).toBeVisible();
+  await audit(screen, "Empty race board");
   await page.getByRole("button", { name: "Close dialog" }).click();
   await audit(page, "Challenge landing");
   await page.getByRole("button", { name: "Start challenge" }).click();
   await expect(page.locator(".pin.unknown")).toHaveCount(5);
   await audit(page, "Hidden city");
+  await expect(screen.locator(".lane-progress")).toBeVisible();
+  await audit(screen, "Live race board");
   await page.locator("[data-node=gateway]").click();
   await page.locator(".repair").click();
   // The live standings shortcut closes as soon as the delivery arrives.
@@ -114,6 +120,9 @@ test("outage designer, hidden services and live scoreboard", async ({
   await page.getByRole("button", { name: "Standings", exact: true }).click();
   await expect(page.locator(".standings li")).toContainText("Crew 1");
   await audit(page, "Final standings");
+  await expect(screen.locator(".race-wins li")).toBeVisible();
+  await audit(screen, "Completed race board");
+  await screen.close();
 });
 
 test("daily standings and the timed crew setup", async ({ page }) => {

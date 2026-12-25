@@ -4,6 +4,7 @@ import { api } from "../convex/_generated/api";
 import type { Id } from "../convex/_generated/dataModel";
 import type { Shift } from "../game/engine";
 import { maxLeaders } from "../game/blackouts";
+import { laneLimit } from "../game/wall";
 
 // This check creates a local timed competition. No production endpoint or
 // private credentials can be supplied, including via environment variables.
@@ -131,13 +132,39 @@ try {
     ws.length,
     "live connections",
   );
-  const results = await Promise.all(
-    sessions.map(async ({ id, players, listeners, confirm }) => {
+  const projected = () => referee.query(api.boards.wall, { id: board });
+  const lobby = await projected();
+  assert(lobby);
+  assert.equal(lobby.board.started, 0);
+  assert.deepEqual(lobby.lanes, []);
+  // Hold off on all actions until every room sees a first test. An audience
+  // must get bounded results even if every crew is currently playing.
+  const initial = await Promise.all(
+    sessions.map(async ({ id, players, confirm }) => {
       const leader = players[0];
       assert(
         await leader.c.mutation(api.shifts.launch, { id, key: leader.key }),
       );
-      let state = await confirm("live", 1);
+      return confirm("live", 1);
+    }),
+  );
+  const progress = await projected();
+  assert(progress);
+  assert.equal(progress.board.started, total);
+  assert.equal(progress.more, total > laneLimit);
+  assert.deepEqual(
+    progress.lanes.map((l) => l.team),
+    Array.from({ length: Math.min(total, laneLimit) }, (_, i) => total - i),
+  );
+  assert(
+    progress.lanes.every(
+      (l) => l.test === 1 && !l.testing && !l.passed && !l.mistakes,
+    ),
+  );
+  const results = await Promise.all(
+    sessions.map(async ({ id, players, listeners, confirm }, index) => {
+      const leader = players[0];
+      let state = initial[index];
       for (let i = 0; i < solution.length; i++) {
         const player = players[i % 4];
         const args = {
@@ -183,6 +210,7 @@ try {
   assert(final);
   assert.equal(final.started, total);
   assert.equal(final.restored, total);
+  assert.deepEqual(await projected(), { board: final, lanes: [], more: false });
   assert.equal(new Set(results.map((r) => r.team)).size, total);
   assert.deepEqual(
     final.best,
@@ -206,6 +234,7 @@ try {
       actionToAllFiveMs: stats(timings),
       duplicateActionsDropped: timings.length,
       scoreboardVerified: true,
+      liveLanesVerified: progress.lanes.length,
     }),
   );
 } finally {

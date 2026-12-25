@@ -3,7 +3,12 @@ import { ConvexHttpClient } from "convex/browser";
 import { setTimeout as wait } from "node:timers/promises";
 import { api } from "../convex/_generated/api";
 import type { Id } from "../convex/_generated/dataModel";
-import { incidentIds, type Incident, type District } from "../game/catalog";
+import {
+  incidentIds,
+  limitMs,
+  type Incident,
+  type District,
+} from "../game/catalog";
 import { latest, finished, testActions } from "../game/engine";
 import { check } from "../lab/check";
 import { dailyOutage } from "../game/daily";
@@ -183,6 +188,10 @@ console.log(
 // A challenge link starts independent rooms. Concurrent wins update the same
 // board exactly once each. Replaying a ranked run cannot submit a second score.
 const board = await client.mutation(api.boards.create, { incident: "willow" });
+const wall = () => client.query(api.boards.wall, { id: board });
+const tuned = await client.mutation(api.boards.tune, { id: board });
+assert.ok(tuned && Math.abs(Date.now() - tuned) < 5000);
+assert.equal((await wall())?.board.started, 0);
 const runs = await Promise.all(
   Array.from({ length: 4 }, async (_, i) => {
     const key = crypto.randomUUID();
@@ -266,6 +275,7 @@ const pending = await client.mutation(api.shifts.compete, {
 });
 const lobby = pending.id;
 assert.equal((await ready(lobby)).phase, "waiting");
+assert.deepEqual(await wall(), { board: standings, lanes: [], more: false });
 assert.deepEqual(
   await client.query(api.boards.watch, { id: board }),
   standings,
@@ -383,6 +393,46 @@ assert.equal((await client.query(api.shifts.roster, { id: lobby })).length, 2);
 assert.deepEqual(await ready(lobby), started);
 console.log(
   "Watch link · one shared feed, no seat, no room ID and no play commands",
+);
+
+// The projector must not expose a team's private room or inspection signals.
+const projected = await wall();
+assert.deepEqual(projected, {
+  board: { ...standings, started: 5 },
+  lanes: [
+    {
+      team: 5,
+      asOf: started.changedAt,
+      remaining: limitMs,
+      passed: 0,
+      mistakes: 0,
+      test: 1,
+      testing: false,
+    },
+  ],
+  more: false,
+});
+const choice = { id: lobby, key: host, node: "database" as const, revision: 1 };
+assert(await client.mutation(api.shifts.look, choice));
+assert(await client.mutation(api.shifts.signal, { ...choice, kind: "claim" }));
+assert.deepEqual(await wall(), projected);
+for (const hidden of [host, fox, feed, lobby, "database", "claim"])
+  assert(!JSON.stringify(projected).includes(hidden));
+assert(await client.mutation(api.shifts.act, { ...choice, node: "gateway" }));
+const nextTrial = await ready(lobby);
+const moved = await wall();
+assert.deepEqual(moved?.lanes, [
+  {
+    ...projected.lanes[0],
+    asOf: nextTrial.changedAt,
+    remaining: limitMs - nextTrial.spent,
+    passed: 1,
+    test: 2,
+  },
+]);
+assert.deepEqual(moved?.board, projected.board);
+console.log(
+  "Race board · only active ranked crews, public progress and verified results",
 );
 
 // Crew messages are bound to a seat, its inspection and one order test.
