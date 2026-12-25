@@ -176,7 +176,9 @@ The comparison also explains unnecessary repairs. In the North guide, Echo switc
 
 ## Share a scorecard
 
-Open **Incident report** on the results screen. Select **Scorecard**. Save the image. It leaves out the repair sequence and private invitation. If the city image is unavailable, the game draws a dispatch ticket from the same result.
+After a single order, select **Share this order**. After the rematch, select **Share results**. Choose **Both orders** for the six-call score. Select **Add a playable QR code** to put a challenge on the card. The code opens the first order with no previous answers. To send just the second order, select **This order** and add the code again.
+
+For the longer game, open **Incident report** on the results screen. Select **Scorecard**. Save the image. It leaves out the repair sequence and private invitation. If the city image is unavailable, the game draws a dispatch ticket from the same result.
 
 On the HTTPS site you can select **Add a playable QR code**. The code on a guided run opens the same decision. A regular incident or a custom puzzle opens a fresh case. These links do not join a crew or add someone to an existing leaderboard. For a timed competition, share the board link instead.
 

@@ -6,7 +6,7 @@ Blackout is a game for one person or a room of 64. Pick a fix, read one new clue
 
 [Play Blackout](https://lovely-oriole-237.convex.site/) · [Try with hints](https://lovely-oriole-237.convex.site/guide.html) · [Host a vote](https://lovely-oriole-237.convex.site/#host) · [Watch the 81-second demo](https://lovely-oriole-237.convex.site/#film/demo)
 
-[Download the demo](public/film/blackout.mp4) · [Play guide](docs/play.md) · [Build Break log](hackathon.md) · [How it works](docs/architecture.md) · [Run the tests](docs/run.md)
+[Week 2 entry](https://buildbreak.sh/profile/pranav-patel) · [Download the film](public/film/blackout.mp4) · [Play guide](docs/play.md) · [Build Break log](hackathon.md) · [How it works](docs/architecture.md) · [Run the tests](docs/run.md)
 
 ![Blackout opens over a dark city. Choose Find the receipt or Charge again.](docs/images/checkout.jpg)
 
@@ -31,7 +31,9 @@ Open [Blackout](http://127.0.0.1:5173/). If port 5173 is busy, use the **Local**
 | [A real audience](https://lovely-oriole-237.convex.site/#host) | Host a timed vote or choose **Discuss**. Counts for A and B stay hidden until both votes close. On a hosted site, phones can join with a QR code. On localhost, use a second tab. |
 | [A harder repair](https://lovely-oriole-237.convex.site/echo.html) | Watch Echo make a mistake. Take over the city at that exact step. Beat its repair count on your own or invite a crew. |
 
-**Offline.** Run `npm run portable` after installation. Open `release/Blackout-Guide.html` for a coached first order. The guide follows your decisions and suggests a line you can say out loud. For the game alone, open `release/Blackout.html`. It contains the city, checkout intro, AI recordings and solo cases. Live rooms and standings need the server.
+**Play offline.** [Download the demo ZIP](https://github.com/patelpa1639/blackout/releases/latest/download/Blackout-demo.zip). The ZIP includes both orders, a harder repair challenge and the captioned film. Extract it and open `Blackout-Guide.html` in a desktop browser. Live rooms require an internet connection.
+
+**Build your own copy.** Run `npm run portable` after installation. Open `release/Blackout-Guide.html` for a coached first order. The guide follows your decisions and suggests a line you can say out loud. For the game alone, open `release/Blackout.html`. It contains the city, checkout intro, AI recordings and solo cases. Live rooms and standings need the server.
 
 ## See both outcomes
 

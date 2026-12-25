@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** Qwen4-35B-FP8
 - **Started:** 2026-12-25T01:11:41Z
-- **Last updated:** 2026-12-25T20:48:02Z
+- **Last updated:** 2026-12-25T21:03:19Z
 
 ## Partner evidence
 
@@ -135,3 +135,11 @@ Aligned the bills on phones and kept the return button in view (`web/calls/exper
 ### 2026-12-25 - 2b3c9b0
 
 Scored both orders together. The challenge link hides the answers. Replayed all six calls with 64 scripted voters. All 66 tabs saw the same 6 to 5 finish (`game/comparison.ts`, `web/calls/Comparison.tsx`).
+
+### 2026-12-25 - c1be009
+
+Published the site and source. Checked the gallery card. Tried the demo, both orders and a live vote signed out (`README.md`).
+
+### 2026-12-25 - 40d5430
+
+Reproduced a missed scan at 432 pixels. Enlarged the scorecard code and tested three sizes in three browsers (`web/calls/slip.ts`, `e2e/qr.release.ts`).
