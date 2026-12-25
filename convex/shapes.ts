@@ -8,6 +8,7 @@ export const incident = v.union(
   ...[...incidentIds, ...blackouts].map((n) => v.literal(n)),
 );
 export const board = v.object({
+  day: v.optional(v.string()),
   incident: custom,
   started: v.number(),
   restored: v.number(),

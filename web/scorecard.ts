@@ -1,6 +1,6 @@
 import type { IncidentReport } from "../game/report";
 import type { Race } from "../game/recording";
-import { clock, money, short } from "./format";
+import { raceTime, money, short } from "./format";
 
 const white = "#f8f6ed",
   gold = "#ffbe50",
@@ -10,9 +10,6 @@ const white = "#f8f6ed",
 const mono = '"IBM Plex Mono",monospace',
   sans = '"Inter Variable",sans-serif',
   display = "Anton,Impact,sans-serif";
-function stamp(ms: number) {
-  return clock(ms) + "." + String(Math.floor(ms % 1000)).padStart(3, "0");
-}
 
 // A public, spoiler-free graphic. The state and the poster are already on
 // this device. Leave player identifiers, URLs, locations and failures out.
@@ -144,7 +141,7 @@ export async function scorecard(r: IncidentReport, race: Race | null) {
     stat(70, "MODE", r.from ? "Rewind" : "Practice");
     stat(445, "TESTS", String(r.steps.length));
   } else {
-    stat(70, "SCORED TIME", stamp(r.score));
+    stat(70, "SCORED TIME", raceTime(r.score));
     stat(445, "REPAIRS", String(r.fixes));
   }
   stat(740, "MISSES", String(r.misses));

@@ -33,6 +33,7 @@ export type Blackout = (typeof blackouts)[number];
 export type BoardId = GenericId<"boards">;
 export type Placement = { team: number; size: number; spent: number };
 export type Board = {
+  day?: string;
   incident: Blackout;
   started: number;
   restored: number;

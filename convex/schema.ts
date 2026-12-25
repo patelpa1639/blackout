@@ -3,7 +3,7 @@ import { v } from "convex/values";
 import { shift, responder, board } from "./shapes";
 export default defineSchema({
   shifts: defineTable({ state: shift }),
-  boards: defineTable(board),
+  boards: defineTable(board).index("by_day", ["day"]),
   members: defineTable({
     shift: v.id("shifts"),
     key: v.string(),

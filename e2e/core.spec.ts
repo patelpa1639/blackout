@@ -302,6 +302,15 @@ test("a custom blackout has live standings, shared discoveries and separate comp
   const playerOne = await browser.newPage({ reducedMotion: "reduce" });
   const teammate = await browser.newPage({ reducedMotion: "reduce" });
   try {
+    await playerOne.addInitScript(() => {
+      Object.defineProperty(navigator, "clipboard", {
+        value: {
+          async writeText(value: string) {
+            document.body.dataset.result = value;
+          },
+        },
+      });
+    });
     await playerOne.goto(link);
     await player(playerOne, "Start challenge").click();
     await expect(playerOne.locator(".pin.unknown")).toHaveCount(5);
@@ -319,6 +328,24 @@ test("a custom blackout has live standings, shared discoveries and separate comp
     await expect(page.locator(".board-stats")).toContainText("1 restored");
     await player(playerOne, "Standings").click();
     await expect(playerOne.locator(".standings .mine")).toContainText("Crew 1");
+    await player(playerOne, "Copy result and challenge").click();
+    const result = await playerOne.locator("body").getAttribute("data-result");
+    expect(result).toContain("Crew 1 restored Port Meridian in ");
+    expect(result).toContain(
+      await playerOne.locator(".standings .mine time").innerText(),
+    );
+    expect(result?.split(" ").at(-1)).toEqual(link);
+    expect(result).not.toContain("#room/");
+    const viewer = await browser.newPage({ reducedMotion: "reduce" });
+    try {
+      await viewer.goto(playerOne.url());
+      await player(viewer, "Standings").click();
+      await expect(viewer.locator(".standings li")).toContainText("Crew 1");
+      await expect(viewer.locator(".standings .mine")).toHaveCount(0);
+      await expect(player(viewer, "Copy result and challenge")).toHaveCount(0);
+    } finally {
+      await viewer.close();
+    }
     await page
       .getByRole("dialog")
       .getByRole("button", { name: "Start challenge" })

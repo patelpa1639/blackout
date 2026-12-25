@@ -724,7 +724,8 @@ function App() {
               incident={contest}
               board={board}
               id={boardId ?? s?.contest?.id ?? null}
-              team={s?.contest?.team}
+              team={seat >= 0 ? s?.contest?.team : undefined}
+              score={seat >= 0 && s?.phase === "won" ? s.spent : undefined}
               onStart={home ? launch : undefined}
               onLog={s && !ended ? () => open("log") : undefined}
               close={close}

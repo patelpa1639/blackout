@@ -8,28 +8,49 @@ import {
   type MutationCtx,
 } from "./_generated/server";
 import { custom, board } from "./shapes";
-import { rank, type Contest } from "../game/blackouts";
+import { rank, type Blackout, type Contest } from "../game/blackouts";
+import { dailyOutage } from "../game/daily";
 
 const byId = { id: v.id("boards") };
 const limits = new RateLimiter(components.rateLimiter, {
   board: { kind: "token bucket", rate: 45, capacity: 20, period: MINUTE },
 });
 const lifespan = 30 * 24 * 60 * 60 * 1000;
+async function openBoard(ctx: MutationCtx, incident: Blackout, day?: string) {
+  const id = await ctx.db.insert("boards", {
+    incident,
+    ...(day ? { day } : {}),
+    started: 0,
+    restored: 0,
+    best: [],
+    expires: Date.now() + lifespan,
+  });
+  await ctx.scheduler.runAfter(lifespan, internal.boards.remove, { id });
+  return id;
+}
+
+// Resolve the date on the server. The indexed read and insert commit in one
+// transaction, so two players arriving at midnight get the same board.
+export const daily = mutation({
+  args: {},
+  returns: v.id("boards"),
+  handler: async (ctx) => {
+    const { day, incident } = dailyOutage(Date.now());
+    const board = await ctx.db
+      .query("boards")
+      .withIndex("by_day", (q) => q.eq("day", day))
+      .unique();
+    return board ? board._id : openBoard(ctx, incident, day);
+  },
+});
+
 export const create = mutation({
   args: { incident: custom },
   returns: v.id("boards"),
   handler: async (ctx, { incident }) => {
     if (!(await limits.limit(ctx, "board")).ok)
       throw new ConvexError("Too many challenges. Try again in a minute.");
-    const id = await ctx.db.insert("boards", {
-      incident,
-      started: 0,
-      restored: 0,
-      best: [],
-      expires: Date.now() + lifespan,
-    });
-    await ctx.scheduler.runAfter(lifespan, internal.boards.remove, { id });
-    return id;
+    return openBoard(ctx, incident);
   },
 });
 export const watch = query({
@@ -38,8 +59,15 @@ export const watch = query({
   handler: async (ctx, { id }) => {
     const doc = await ctx.db.get("boards", id);
     if (!doc) return null;
-    const { incident, started, restored, best, expires } = doc;
-    return { incident, started, restored, best, expires };
+    const { incident, day, started, restored, best, expires } = doc;
+    return {
+      incident,
+      ...(day ? { day } : {}),
+      started,
+      restored,
+      best,
+      expires,
+    };
   },
 });
 

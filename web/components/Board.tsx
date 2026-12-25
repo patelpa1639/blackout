@@ -28,7 +28,7 @@ import {
 import { districtIds, districts, type District } from "../../game/catalog";
 import type { Report } from "../../lab/check";
 import { icons } from "../icons";
-import { short } from "../format";
+import { boardDate, raceTime } from "../format";
 import { localServer, puzzleLink, sharedAvailable } from "../session";
 import { CopyButton, Modal } from "./Common";
 
@@ -135,6 +135,7 @@ export function Scoreboard({
   id,
   board,
   team,
+  score,
   close,
   onLog,
   onStart,
@@ -143,21 +144,33 @@ export function Scoreboard({
   id: BoardId | null;
   board: Board | null;
   team?: number;
+  score?: number;
   close: () => void;
   onLog?: () => void;
   onStart?: () => void;
 }) {
   const url = puzzleLink(incident, id);
+  const event = board?.day
+    ? boardDate(board.day) + " daily outage"
+    : codename(incident) + " outage";
   return (
     <Modal
       title={codename(incident) + " outage"}
-      kicker={id ? "Live standings" : "Solo challenge"}
+      kicker={
+        board?.day
+          ? "Daily outage · " + boardDate(board.day)
+          : id
+            ? "Live standings"
+            : "Solo challenge"
+      }
       onClose={close}
     >
       <p>
-        {id
-          ? "Each crew gets a separate city. Invite teammates from inside your run. The fastest verified dispatch wins."
-          : "Share this combination of faults. Solo links work without a shared leaderboard."}
+        {board?.day
+          ? "Every crew gets the same hidden faults. The board shows your crew number, size and time after a verified delivery. A new case opens at midnight UTC."
+          : id
+            ? "Each crew gets a separate city. Invite teammates from inside your run. The fastest verified dispatch wins."
+            : "Share this combination of faults. Solo links work without a shared leaderboard."}
       </p>
       {id && board && (
         <section className="standings" aria-label="Standings">
@@ -183,7 +196,7 @@ export function Scoreboard({
                   <small>
                     {row.size} {row.size === 1 ? "player" : "players"}
                   </small>
-                  <time>{short(row.spent)}</time>
+                  <time>{raceTime(row.spent)}</time>
                 </li>
               ))}
             </ol>
@@ -208,7 +221,19 @@ export function Scoreboard({
           Local build. Open the link in another tab or browser on this computer.
         </p>
       )}
-      {(!id || board) && <CopyButton label="Copy challenge link" text={url} />}
+      {id && board && team && score !== undefined ? (
+        <CopyButton
+          label="Copy result and challenge"
+          text={`Blackout · ${event}. Crew ${team} restored Port Meridian in ${raceTime(score)}. Can you beat that time? ${url}`}
+        />
+      ) : null}
+      {(!id || board) && (
+        <CopyButton
+          label="Copy challenge link"
+          text={url}
+          secondary={score !== undefined}
+        />
+      )}
       {(!id || board) && <InviteOptions url={url} />}
       {onStart && (
         <button className="secondary full" onClick={onStart}>
@@ -251,9 +276,11 @@ export function StandingsButton({
       <span className="rival-text">
         <b>
           Crew {team} ·{" "}
-          {leader ? "Beat " + short(leader.spent) : "Set the pace"}
+          {leader ? "Beat " + raceTime(leader.spent) : "Set the pace"}
         </b>
-        <small>Live standings</small>
+        <small>
+          {board?.day ? "Daily · " + boardDate(board.day) : "Live standings"}
+        </small>
       </span>
       <ChevronRight className="chevron" />
     </button>

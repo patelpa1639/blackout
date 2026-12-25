@@ -7,14 +7,15 @@ import {
   Users,
   Layers,
   Bot,
+  CalendarDays,
   Trophy,
 } from "lucide-react";
 import { briefs, incidentIds } from "../../game/catalog";
 import type { Shift } from "../../game/engine";
 import { Wordmark } from "./Common";
-import { sharedAvailable } from "../session";
+import { openDaily, sharedAvailable } from "../session";
 import { personalBest } from "../storage";
-import { short } from "../format";
+import { boardDate, raceTime, short } from "../format";
 export function Home({
   challenge,
   puzzle,
@@ -37,28 +38,37 @@ export function Home({
   const connected = useOnline();
   const leader = board?.best[0];
   const bests = incidentIds.filter((id) => personalBest(id));
+  const daily = sharedAvailable && connected;
   return (
     <main className="landing" aria-label="Blackout">
       <div className="intro">
         <div className="eyebrow">
           <i />
-          {puzzle
-            ? "Crew challenge"
-            : challenge
-              ? "Incoming challenge"
-              : "Incident response game"}
+          {board?.day
+            ? "Daily outage · " + boardDate(board.day)
+            : puzzle
+              ? "Crew challenge"
+              : challenge
+                ? "Incoming challenge"
+                : "Incident response game"}
         </div>
         <h1>
           <Wordmark large />
         </h1>
         {puzzle ? (
           <p>
-            Restore the <b>{briefs[puzzle].title}</b>.<br />
+            Fix the <b>{briefs[puzzle].title}</b>.<br />
             {leader
-              ? "Beat the leading time of " + short(leader.spent) + "."
-              : board
-                ? "Be the first crew to deliver."
-                : "Find the hidden faults."}
+              ? "Beat Crew " +
+                leader.team +
+                " at " +
+                raceTime(leader.spent) +
+                "."
+              : board?.day
+                ? "Set a time on the daily board."
+                : board
+                  ? "Be the first crew to deliver."
+                  : "Find the hidden faults."}
           </p>
         ) : challenge ? (
           <p>
@@ -131,11 +141,24 @@ export function Home({
           </div>
         )}
       </div>
-      {bests.length > 0 && !challenge && !puzzle && (
-        <button className="record" onClick={onChoose}>
-          <Trophy />
-          {bests.length} of 6 restored
-        </button>
+      {(daily || bests.length > 0) && !challenge && !puzzle && (
+        <div className="record">
+          {daily && (
+            <button
+              className="daily"
+              onClick={openDaily}
+              title="A shared mystery with fresh standings each day"
+            >
+              <CalendarDays /> Daily outage
+            </button>
+          )}
+          {bests.length > 0 && (
+            <button onClick={onChoose}>
+              <Trophy />
+              {bests.length} of 6 restored
+            </button>
+          )}
+        </div>
       )}
     </main>
   );

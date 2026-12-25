@@ -5,10 +5,35 @@ import { api } from "../convex/_generated/api";
 import type { Id } from "../convex/_generated/dataModel";
 import { incidentIds, type Incident, type District } from "../game/catalog";
 import { latest, finished } from "../game/engine";
+import { dailyOutage } from "../game/daily";
 
 // Intentionally fixed to local development. These checks create test rooms.
 const origin = "http://127.0.0.1:3210";
 const client = new ConvexHttpClient(origin, { logger: false });
+// Read the real daily link without submitting a score. A check running across
+// midnight can legitimately see both dates.
+const before = dailyOutage(Date.now());
+const dailyIds = await Promise.all(
+  Array.from({ length: 8 }, () =>
+    new ConvexHttpClient(origin, { logger: false }).mutation(
+      api.boards.daily,
+      {},
+    ),
+  ),
+);
+const after = dailyOutage(Date.now());
+const days = new Set<string>();
+for (const id of new Set(dailyIds)) {
+  const current = await client.query(api.boards.watch, { id });
+  assert.ok(current?.day);
+  assert.ok(!days.has(current.day), "Two boards for the same UTC day");
+  days.add(current.day);
+  const match = [before, after].find((day) => day.day === current.day);
+  assert.equal(current.incident, match?.incident);
+}
+console.log(
+  "Eight independent daily requests resolved to one board per UTC day.",
+);
 const solves: Record<Incident, District[]> = {
   checkout: ["payments"],
   stock: ["cache"],

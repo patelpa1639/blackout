@@ -109,7 +109,22 @@ test("outage designer, hidden services and live scoreboard", async ({
   await audit(page, "Hidden city");
   await page.locator("[data-node=gateway]").click();
   await page.locator(".repair").click();
-  await page.getByRole("button", { name: "Standings" }).click();
+  // The live standings shortcut closes as soon as the delivery arrives.
+  await expect(page.locator(".win")).toBeVisible();
+  await page.getByRole("button", { name: "Standings", exact: true }).click();
   await expect(page.locator(".standings li")).toContainText("Crew 1");
   await audit(page, "Final standings");
+});
+
+test("daily standings and the timed crew setup", async ({ page }) => {
+  await page.goto("./#daily");
+  await expect(page.locator(".intro .eyebrow")).toContainText("Daily outage");
+  await audit(page, "Daily outage");
+  await page.getByRole("button", { name: "Standings", exact: true }).click();
+  await expect(page.locator(".standings")).toBeVisible();
+  await audit(page, "Daily standings");
+  await page.getByRole("button", { name: "Close dialog" }).click();
+  await page.getByRole("button", { name: "Play together" }).click();
+  await expect(page.locator(".assembly")).toBeVisible();
+  await audit(page, "Daily ready room");
 });

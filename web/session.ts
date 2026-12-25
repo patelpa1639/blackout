@@ -201,6 +201,11 @@ function watchBoard(id: BoardId, e: number, landing = false) {
 export function puzzleLink(incident: Blackout, boardId?: BoardId | null) {
   return baseUrl() + (boardId ? "#board/" + boardId : "#puzzle/" + incident);
 }
+export function openDaily() {
+  if (view.loading) return;
+  address("#daily");
+  void loadHash();
+}
 export async function createPuzzle(incident: Blackout, local = false) {
   if (view.loading) return;
   const e = reset();
@@ -441,6 +446,11 @@ async function loadHash() {
       throw new ConvexError(
         "This link needs a connection. You can still play solo.",
       );
+    if (route === "daily" && sharedAvailable) {
+      const current = await timeout(client().mutation(api.boards.daily, {}));
+      watchBoard(current, e, true);
+      return;
+    }
     if (!validId(id ?? "") || !sharedAvailable) {
       setError(null);
       return;

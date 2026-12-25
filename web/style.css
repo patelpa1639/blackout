@@ -685,14 +685,36 @@ small {
 }
 .record {
   position: absolute;
-  bottom: -45px;
+  display: flex;
+  align-items: center;
+  gap: 23px;
+  bottom: -50px;
   left: 0;
+  white-space: nowrap;
+}
+.record button {
+  padding: 0 1px;
+  height: 39px;
+  gap: 7px;
   font: 12px var(--mono);
   color: var(--muted);
+}
+.record button.daily {
+  font:
+    600 14px "Inter Variable",
+    sans-serif;
+  color: var(--aqua);
+}
+.record button:hover {
+  color: white;
 }
 .record svg {
   width: 15px;
   color: var(--sun);
+}
+.record .daily svg {
+  width: 16px;
+  color: currentColor;
 }
 .footer-home {
   position: absolute;
@@ -1644,7 +1666,7 @@ details p.fine {
     margin-top: 13px;
   }
   .record {
-    bottom: -32px;
+    bottom: -41px;
   }
 }
 @media (max-width: 1120px) {
@@ -1706,6 +1728,7 @@ details p.fine {
     min-height: 100svh;
   }
   .app.home {
+    --menu-bottom: max(5.7%, calc(env(safe-area-inset-bottom, 0px) + 42px));
     height: 100svh;
     min-height: 656px;
   }
@@ -1742,7 +1765,7 @@ details p.fine {
     display: none;
   }
   .home .bounds {
-    inset: 24% 1% max(36%, 244px);
+    inset: 24% 1% max(36%, calc(var(--menu-bottom) + 215px));
   }
   .home .grade {
     background: linear-gradient(
@@ -1787,7 +1810,7 @@ details p.fine {
   }
   .intro p {
     position: absolute;
-    bottom: calc(5.7% + 165px);
+    bottom: calc(var(--menu-bottom) + 165px);
     left: 5vw;
     right: 5vw;
     font-size: clamp(15px, 3.65vw, 18px);
@@ -1797,7 +1820,7 @@ details p.fine {
     width: min(88vw, 405px);
     min-width: 0;
     position: absolute;
-    bottom: 5.7%;
+    bottom: var(--menu-bottom);
     margin: 0;
   }
   .launch-button {
@@ -1834,7 +1857,7 @@ details p.fine {
   .record {
     left: 50%;
     transform: translateX(-50%);
-    bottom: 1%;
+    bottom: calc(var(--menu-bottom) - 41px);
     white-space: nowrap;
   }
   .app:not(.home) {
@@ -2204,15 +2227,12 @@ details p.fine {
     font-size: clamp(52px, 10.4svh, 69px);
   }
   .home .bounds {
-    inset: 21% 1% max(34%, 210px);
+    inset: 21% 1% max(34%, calc(var(--menu-bottom) + 184px));
   }
   .home .intro p {
-    bottom: calc(4% + 142px);
+    bottom: calc(var(--menu-bottom) + 142px);
     font-size: 14px;
     line-height: 1.32;
-  }
-  .home .launch {
-    bottom: 4%;
   }
   .launch-button {
     min-height: 46px;
@@ -2226,7 +2246,7 @@ details p.fine {
     height: 39px;
   }
   .record {
-    display: none;
+    gap: 16px;
   }
   .app:not(.home) {
     --cityheight: clamp(179px, 32svh, 225px);
@@ -2326,9 +2346,12 @@ details p.fine {
   }
   .intro p {
     font-size: 14px;
+    width: max-content;
+    max-width: 43vw;
+    text-wrap: wrap;
   }
   .landing {
-    top: 55%;
+    top: 51%;
   }
   .launch {
     min-width: 278px;
@@ -2348,9 +2371,16 @@ details p.fine {
     font-size: 12px;
   }
   .footer-home,
-  .orbit span,
-  .record {
+  .orbit span {
     display: none;
+  }
+  .record {
+    bottom: -34px;
+    gap: 14px;
+  }
+  .record button {
+    min-height: 30px;
+    height: 30px;
   }
   .home .bounds {
     left: 39%;
