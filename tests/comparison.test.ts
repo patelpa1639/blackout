@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { finalCount, summarize, type FinalCount } from "../game/audience";
 import { callCount, isChoice, mirror, turns, type Choice } from "../game/calls";
+import { matchSlip, slipAlt, slipTitle } from "../game/recap";
 import { compareOrders, type Rematch } from "../game/comparison";
 import {
   advance,
@@ -67,10 +68,23 @@ test("every shipment pairs exactly opposite working fixes, with independent Echo
     assert.equal(win.echo.total, 5);
     assert.equal(win.echo.both, 2);
     assert.equal(win.room, false);
+    assert.equal(win.complete, true);
+    const card = matchSlip(win);
+    assert.deepEqual(card, {
+      room: false,
+      points: 6,
+      echo: 5,
+      both: 3,
+      echoBoth: 2,
+      complete: true,
+    });
+    assert.equal(slipTitle(card), "I beat Echo.");
+    assert.match(slipAlt(card), /Two orders.*Player 6 of 6.*Echo 5 of 6/);
     const repeated = await compareOrders({
       ...match,
       rows: rows.map((row, i) => ({ ...row, final: previous[i] })),
     });
+    assert.equal(slipTitle(matchSlip(repeated)), "Echo won.");
     assert.deepEqual(repeated.human, {
       first: 3,
       second: 0,
@@ -121,6 +135,9 @@ test("a group scores only by strict majority, regardless of turnout, ties or mis
   const match: Rematch = { scope: "room", previous, rows };
   const pair = await compareOrders(match);
   assert.deepEqual(pair.human, { first: 1, second: 1, total: 2, both: 0 });
+  assert.equal(pair.complete, false);
+  assert.equal(slipTitle(matchSlip(pair)), "Orders shipped.");
+  assert.match(slipAlt(matchSlip(pair)), /Some stops had no final votes/);
   for (const turn of turns) {
     assert.deepEqual(
       pair.stops[turn].map((n) => n.final),

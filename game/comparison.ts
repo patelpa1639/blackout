@@ -53,7 +53,7 @@ function decision(test: CallTest, final: Choice | FinalCount | null) {
 export type ComparedCall = ReturnType<typeof decision>;
 type PairOfCalls = Pair<ComparedCall>;
 
-// Only run this on request, once both orders are complete. Rebuild the
+// Run only once both orders are complete. Rebuild the
 // previous store from the new receipts. No room key or ballot is required.
 export async function compareOrders(match: Rematch) {
   const previous = mirror(completedCase(match.rows));
@@ -80,7 +80,12 @@ export async function compareOrders(match: Rematch) {
     const both = stops.filter(([a, b]) => a[field] && b[field]).length;
     return { first, second, total: first + second, both };
   }
+  // Don't declare an overall winner if a stop had no final voters.
+  const complete = stops.every((pair) =>
+    pair.every(({ final }) => isChoice(final) || final.total > 0),
+  );
   return {
+    complete,
     stops,
     human: points("point"),
     echo: points("echoPoint"),

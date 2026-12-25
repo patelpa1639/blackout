@@ -270,6 +270,7 @@ test("Make the call and the opposite shipment work entirely in the offline file"
     0,
   );
   const first: string[] = [];
+  const played: string[] = [];
   for (const pass of [0, 1]) {
     for (const i of [0, 1, 2]) {
       await expect(page.locator(".call-stage")).toHaveAttribute(
@@ -299,6 +300,11 @@ test("Make the call and the opposite shipment work entirely in the offline file"
       await page.locator(".reveal-actions .primary").click();
     }
     await expect(page.locator(".order-ledger")).toBeVisible();
+    played.push(new URL(page.url()).hash);
+    if (pass === 1) {
+      await expect(page.locator(".final-pair")).toContainText("You 3/6");
+      await expect(page.locator(".final-pair")).toContainText("Echo 5/6");
+    }
     await press(page, "Watch delivery");
     await expect(page.locator(".delivery-sequence button")).toHaveCount(7);
     await press(page, "Departure");
@@ -325,6 +331,14 @@ test("Make the call and the opposite shipment work entirely in the offline file"
       0,
     );
     await expect(page.locator(".slip-opt")).toHaveCount(0);
+    if (pass === 1) {
+      const card = page.locator(".slip-art img");
+      await expect(card).toHaveAttribute("alt", /Two orders.*Player 3 of 6/);
+      await press(page, "This order");
+      await expect(card).toHaveAttribute("alt", /Player \d of 3/);
+      await press(page, "Both orders");
+      await expect(card).toHaveAttribute("alt", /Two orders.*Player 3 of 6/);
+    }
     await press(page, "Debrief");
     await expect(
       page.getByRole("link", { name: "Save debrief" }),
@@ -344,6 +358,15 @@ test("Make the call and the opposite shipment work entirely in the offline file"
   ]);
   await expect(page.locator(".both-right")).toContainText("You 0/3");
   await press(page, "Back to results");
+  await press(page, "New order");
+  await expect(page.locator(".call-stage")).toHaveAttribute(
+    "data-phase",
+    "first",
+  );
+  expect(new Set([...played, new URL(page.url()).hash]).size).toBe(3);
+  await expect(
+    page.locator(".combined-score,.call-clue,.compare-trigger"),
+  ).toHaveCount(0);
   expect(observed).toEqual([]);
 });
 

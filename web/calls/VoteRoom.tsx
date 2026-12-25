@@ -26,6 +26,7 @@ import type { VoteRoute } from "./routing";
 import { pairedView } from "./pairedView";
 import { Rehearsal } from "./Rehearsal";
 import { Question, Stage, type Controls } from "./Stage";
+import type { Comparison } from "../../game/comparison";
 import type { Decision, Recap } from "../../game/recap";
 import { SaveResult } from "./Recap";
 import { Reveal, Score } from "./Results";
@@ -228,6 +229,7 @@ function StopTimer({ game, board }: { game: Room; board: AudienceView }) {
 
 function EndOptions({
   recap,
+  combined,
   host,
   quit,
   end,
@@ -235,6 +237,7 @@ function EndOptions({
   showHost,
 }: {
   recap: Recap;
+  combined?: Comparison;
   host: boolean;
   quit: () => void;
   end: () => void;
@@ -263,7 +266,9 @@ function EndOptions({
         <ArrowRight />
       </button>
       <div>
-        <SaveResult data={recap}>Room results</SaveResult>
+        <SaveResult data={recap} pair={combined}>
+          Room results
+        </SaveResult>
         <button aria-haspopup="dialog" onClick={end}>
           Close this room
         </button>
@@ -503,8 +508,9 @@ function Session({
       previous: board.previous,
       rows: board.history,
     };
-    const actions = (
+    const actions = (combined?: Comparison) => (
       <EndOptions
+        combined={combined}
         recap={
           presenter
             ? { scope: "room", rows: board.history }

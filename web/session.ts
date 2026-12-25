@@ -52,7 +52,7 @@ import {
   parseShipment,
   sailingName,
 } from "../game/shipment";
-import { callCount, type Choice } from "../game/calls";
+import { callCount, mirror, type Choice } from "../game/calls";
 import { readVoteRoute, voteHash, type VoteRoute } from "./calls/routing";
 import { read, write, recordBest, sessionKey } from "./storage";
 import {
@@ -457,6 +457,14 @@ export function openCall(seed = drawOrder(), first?: Choice) {
   if (view.loading) return;
   const order = initial(seed);
   launchOrder(first === undefined ? order : choose(order, first));
+}
+// After a complete pair, deal a new set of clues. Neither order can
+// repeat either of the last two, even if the player was perfect.
+export function dealNextPair(seed: number) {
+  const deck = Array.from({ length: callCount }, (_, i) => i).filter(
+    (n) => n !== seed && n !== mirror(seed),
+  );
+  openCall(deck[Math.floor(Math.random() * deck.length)]);
 }
 export function flipOrder(completed: Progress) {
   if (!view.loading) launchOrder(flip(completed));

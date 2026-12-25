@@ -1,3 +1,28 @@
+.combined-score {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px clamp(11px, 1.15vw, 20px);
+  font-size: clamp(13px, 1.14vw, 17px);
+  color: #cfdbed;
+}
+.combined-score b {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.combined-score small {
+  flex-basis: 100%;
+  font-size: 0.94em;
+}
+@media (max-width: 560px), (max-height: 615px) {
+  .combined-score {
+    font-size: 12px;
+    gap: 4px 11px;
+  }
+}
 .delivery-action:has(.compare-trigger) {
   container-type: inline-size;
   gap: 8px;

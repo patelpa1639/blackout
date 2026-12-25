@@ -166,6 +166,7 @@ try {
   }
   const all = [h, ...people, ...(watch ? [watch] : [])];
   const initial: string[] = [];
+  let roomScore = 0;
   for (let round = 0; round < 2; round++) {
     const scores = people.map(() => 0);
     await next(h);
@@ -275,6 +276,7 @@ try {
         }
       }
       await Promise.all(all.map((p) => stage(p, "reveal")));
+      if (final.filter((n) => n === success).length > N / 2) roomScore++;
       const switches = first.filter((v, i) => v !== final[i]).length;
       if (N === 64) {
         const sample = recordedVotes(turn, success);
@@ -338,6 +340,26 @@ try {
       ),
     );
     log("private scores match", scores.length, "tabs");
+    if (round === 1) {
+      // Only the host and spectator headline the combined room score.
+      // Each voter should keep their own latest result above those totals.
+      await Promise.all(
+        all.map(async (p) => {
+          const result = p.locator(
+            p === h || p === watch ? ".final-pair" : ".combined-score",
+          );
+          await expect(result).toContainText("Room " + roomScore + "/6");
+          await expect(result).toContainText("Echo 5/6");
+        }),
+      );
+      log(
+        "Both orders",
+        roomScore,
+        "room points, 5 for Echo in",
+        all.length,
+        "tabs",
+      );
+    }
     if (!round) {
       await button(h, "Play the flip side").click();
       await button(h, "Reset for rematch").click();

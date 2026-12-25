@@ -9,6 +9,7 @@ import {
   ClipboardList,
   CornerDownRight,
   Minus,
+  Users,
   UserRound,
   X,
 } from "lucide-react";
@@ -25,8 +26,12 @@ import { Docket } from "./Stage";
 import { score, type Decision } from "../../game/recap";
 import { InspectCall } from "./Evidence";
 import { WatchDelivery } from "./Delivery";
-import { CompareOrders } from "./Comparison";
-import type { Rematch } from "../../game/comparison";
+import {
+  CompareOrders,
+  type ComparisonResult,
+  useComparison,
+} from "./Comparison";
+import type { Comparison, Rematch } from "../../game/comparison";
 import "./results.css";
 
 export function CallsLine({
@@ -212,6 +217,107 @@ export function Reveal({
   );
 }
 
+// The score belongs to the same subject as the headline. A voter keeps
+// a personal score for this order. Only the room keeps totals across orders.
+export function ScoreHeader({
+  points,
+  echo,
+  complete,
+  combined,
+  room = false,
+  children,
+}: {
+  points: number;
+  echo: number;
+  complete: boolean;
+  combined?: ComparisonResult;
+  room?: boolean;
+  children: ReactNode;
+}) {
+  const pair = typeof combined === "object" ? combined : null;
+  const overall = pair && pair.room === room ? pair : null;
+  const person = overall?.human.total ?? points;
+  const opponent = overall?.echo.total ?? echo;
+  const max = overall ? 6 : 3;
+  const settled = overall?.complete ?? complete;
+  const verdict =
+    combined === "pending"
+      ? "Scoring…"
+      : !settled
+        ? overall
+          ? "Orders shipped."
+          : "Order shipped."
+        : person === opponent
+          ? room
+            ? "A tie with Echo."
+            : "You tied Echo."
+          : person > opponent
+            ? room
+              ? "Room beats Echo."
+              : "You beat Echo."
+            : "Echo wins.";
+  const Player = room ? Users : UserRound;
+  const label = overall
+    ? "Last two orders"
+    : combined
+      ? "This order"
+      : "Order " + ticket;
+  return (
+    <div className="score-copy">
+      <div className="docket">
+        <span>{label}</span>
+        <i />
+        <Check /> Shipped
+      </div>
+      <h1
+        className="call-headline"
+        tabIndex={-1}
+        data-call-title
+        aria-live="polite"
+      >
+        {verdict}
+      </h1>
+      <div className="final-pair" role="group" aria-label={label}>
+        <div>
+          <Player />
+          {room ? "Room" : "You"}{" "}
+          <b>
+            {person}
+            <small>/{max}</small>
+          </b>
+        </div>
+        <div>
+          <Bot />
+          Echo{" "}
+          <b>
+            {opponent}
+            <small>/{max}</small>
+          </b>
+        </div>
+      </div>
+      {pair ? (
+        <div className="combined-score">
+          <span>{overall ? "This order" : "Last two orders"}</span>
+          <b>
+            {pair.room ? "Room" : "You"}{" "}
+            {overall ? points + "/3" : pair.human.total + "/6"}
+          </b>
+          <b>Echo {overall ? echo + "/3" : pair.echo.total + "/6"}</b>
+          {!pair.complete && <small>Some stops had no final votes.</small>}
+        </div>
+      ) : combined === "error" ? (
+        <p>Couldn’t score the previous order.</p>
+      ) : combined ? (
+        <p>Checking the previous order…</p>
+      ) : (
+        <p>{children}</p>
+      )}
+    </div>
+  );
+}
+
+export type ScoreActions = (match?: Comparison) => ReactNode;
+
 export function Score({
   history,
   live = false,
@@ -221,61 +327,32 @@ export function Score({
 }: {
   history: Decision[];
   live?: boolean;
-  actions: ReactNode;
+  actions: ScoreActions;
   room?: ReactNode;
   comparison?: Rematch;
 }) {
   const [view, setView] = useState<Decision | null>(null);
+  const combined = useComparison(comparison);
   const { human, echo } = score(history);
   const partial = history.some((row) => row.final === null);
-  const verdict = partial
-    ? "Order shipped."
-    : human.final === echo.final
-      ? "You tied Echo."
-      : human.final > echo.final
-        ? "You beat Echo."
-        : "Echo wins.";
   return (
     <main aria-label={pairedLabel("Order")} className="call-score">
-      <div className="score-copy">
-        <div className="docket">
-          <span>Order {ticket}</span>
-          <i />
-          <Check />
-          Shipped
-        </div>
-        <h1 className="call-headline" tabIndex={-1} data-call-title>
-          {verdict}
-        </h1>
-        <div className="final-pair">
-          <div>
-            <UserRound />
-            You{" "}
-            <b>
-              {human.final}
-              <small>/3</small>
-            </b>
-          </div>
-          <div>
-            <Bot /> Echo{" "}
-            <b>
-              {echo.final}
-              <small>/3</small>
-            </b>
-          </div>
-        </div>
-        <p>
-          {partial
-            ? "Only your final votes counted."
-            : human.saved
-              ? "You fixed " +
-                (human.saved === 1 ? "one call" : human.saved + " calls") +
-                " after seeing the clues."
-              : human.final === 3
-                ? "Three good calls. You read every clue right."
-                : "The working fixes carried the order through."}
-        </p>
-      </div>
+      <ScoreHeader
+        points={human.final}
+        echo={echo.final}
+        complete={!partial}
+        combined={comparison ? combined : undefined}
+      >
+        {partial
+          ? "Only your final votes counted."
+          : human.saved
+            ? "You fixed " +
+              (human.saved === 1 ? "one call" : human.saved + " calls") +
+              " after seeing the clues."
+            : human.final === 3
+              ? "Three good calls. You read every clue right."
+              : "The working fixes carried the order through."}
+      </ScoreHeader>
       <section className="order-ledger" aria-label="Order history">
         {room}
         <div className="ledger-head">
@@ -316,13 +393,17 @@ export function Score({
         <div className="delivery-action">
           <WatchDelivery data={{ scope: "self", rows: history }} />
           {comparison ? (
-            <CompareOrders match={comparison} />
+            <CompareOrders data={combined} />
           ) : (
             <p>Open a stop to inspect both tests.</p>
           )}
         </div>
       </section>
-      <div className="score-actions">{actions}</div>
+      <div className="score-actions">
+        {actions(
+          typeof combined === "object" && !combined.room ? combined : undefined,
+        )}
+      </div>
       {view && (
         <InspectCall row={view} close={() => setView(null)} live={live} />
       )}

@@ -147,34 +147,41 @@ function Breakdown({ data }: { data: Comparison }) {
   );
 }
 
-function CompareDialog({
-  match,
-  close,
-}: {
-  match: Rematch;
-  close: () => void;
-}) {
-  const [data, set] = useState<Comparison>();
-  const [failed, fail] = useState(false);
+// One set of tests supplies the visible result and the detailed comparison.
+// The summary belongs to the room even on a voter's personal result screen.
+export type ComparisonResult = Comparison | "pending" | "error";
+export function useComparison(match?: Rematch): ComparisonResult {
+  const [last, set] = useState<{ source: Rematch; result: ComparisonResult }>();
+  const previous = match?.previous;
+  const rows = match?.rows;
   useEffect(() => {
+    if (!match) return;
     let current = true;
     compareOrders(match)
       .then((value) => {
-        if (current) set(value);
+        if (current) set({ source: match, result: value });
       })
       .catch(() => {
-        if (current) fail(true);
+        if (current) set({ source: match, result: "error" });
       });
     return () => {
       current = false;
     };
-  }, [match]);
+  }, [previous, rows]);
+  return last && last.source.previous === previous && last.source.rows === rows
+    ? last.result
+    : "pending";
+}
+
+function CompareDialog({
+  data,
+  close,
+}: {
+  data: ComparisonResult;
+  close: () => void;
+}) {
   const title =
-    !data ||
-    (data.room &&
-      data.stops.some((pair) =>
-        pair.some(({ final }) => !isChoice(final) && !final.total),
-      ))
+    typeof data === "string" || !data.complete
       ? "Two orders, six calls."
       : data.human.total === data.echo.total
         ? "A tie across both orders."
@@ -185,9 +192,9 @@ function CompareDialog({
           : "Echo wins overall.";
   return (
     <Modal title={title} kicker="Two orders · Final calls" onClose={close} wide>
-      {failed ? (
+      {data === "error" ? (
         <p role="alert">Couldn’t replay the first order. Your score is safe.</p>
-      ) : data ? (
+      ) : data !== "pending" ? (
         <Breakdown data={data} />
       ) : (
         <p role="status">
@@ -201,20 +208,20 @@ function CompareDialog({
   );
 }
 
-export function CompareOrders({ match }: { match: Rematch }) {
-  const [selected, select] = useState<Rematch>();
+export function CompareOrders({ data }: { data: ComparisonResult }) {
+  const [selected, select] = useState(false);
   return (
     <>
       <button
         className="compare-trigger"
         aria-haspopup="dialog"
-        onClick={() => select(match)}
+        onClick={() => select(true)}
       >
         <FlipHorizontal /> Compare orders
       </button>
       {selected &&
         createPortal(
-          <CompareDialog match={selected} close={() => select(undefined)} />,
+          <CompareDialog data={data} close={() => select(false)} />,
           document.body,
         )}
     </>

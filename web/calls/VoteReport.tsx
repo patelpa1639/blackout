@@ -1,13 +1,14 @@
 import { pairedLabel } from "./pairedView";
 import { useState, type ReactNode } from "react";
-import { ArrowRight, Bot, Check, ChevronRight, Users } from "lucide-react";
-import { calls, ticket, type Choice, type Pair } from "../../game/calls";
+import { ArrowRight, ChevronRight, Users } from "lucide-react";
+import { calls, type Choice, type Pair } from "../../game/calls";
 import { crowdScore, distribution, type Review } from "../../game/audience";
 import { score } from "../../game/recap";
 import type { Decision } from "../../game/recap";
 import { InspectCall } from "./Evidence";
 import { WatchDelivery } from "./Delivery";
-import { CompareOrders } from "./Comparison";
+import { CompareOrders, useComparison } from "./Comparison";
+import { ScoreHeader, type ScoreActions } from "./Results";
 import type { Rematch } from "../../game/comparison";
 
 function VoteBar({
@@ -110,10 +111,11 @@ export function GroupScore({
   comparison,
 }: {
   reviews: Review[];
-  actions: ReactNode;
+  actions: ScoreActions;
   comparison?: Rematch;
 }) {
   const [inspect, select] = useState<Review | null>(null);
+  const combined = useComparison(comparison);
   const group = crowdScore(reviews);
   const records: Decision[] = reviews.map(({ test }) => ({
     test,
@@ -121,47 +123,20 @@ export function GroupScore({
     final: null,
   }));
   const { echo } = score(records);
-  const label =
-    group.majority === echo.final
-      ? "A tie with Echo."
-      : group.majority > echo.final
-        ? "Room beats Echo."
-        : "Echo wins.";
   return (
     <main aria-label={pairedLabel("Order")} className="call-score group-score">
-      <div className="score-copy">
-        <div className="docket">
-          <span>Order {ticket}</span>
-          <i />
-          <Check />
-          Shipped
-        </div>
-        <h1 className="call-headline" tabIndex={-1} data-call-title>
-          {group.votes ? label : "Order shipped."}
-        </h1>
-        <div className="final-pair">
-          <div>
-            <Users />
-            Room{" "}
-            <b>
-              {group.majority}
-              <small>/3</small>
-            </b>
-          </div>
-          <div>
-            <Bot />
-            Echo{" "}
-            <b>
-              {echo.final}
-              <small>/3</small>
-            </b>
-          </div>
-        </div>
-        <p>
-          The room scores a stop when more than half the final votes pick the
-          working fix.
-        </p>
-      </div>
+      <ScoreHeader
+        room
+        points={group.majority}
+        echo={echo.final}
+        complete={reviews.every(
+          (row) => distribution(row.totals, row.test.success).finalCount > 0,
+        )}
+        combined={comparison ? combined : undefined}
+      >
+        The room scores a stop when more than half the final votes pick the
+        working fix.
+      </ScoreHeader>
       <section
         className="order-ledger group-log"
         aria-label="Group score by stop"
@@ -211,7 +186,7 @@ export function GroupScore({
         <div className="delivery-action">
           <WatchDelivery data={{ scope: "room", rows: reviews }} />
           {comparison ? (
-            <CompareOrders match={comparison} />
+            <CompareOrders data={combined} />
           ) : (
             <p>
               {group.improved} {group.improved === 1 ? "miss" : "misses"}{" "}
@@ -221,7 +196,9 @@ export function GroupScore({
           )}
         </div>
       </section>
-      <div className="score-actions">{actions}</div>
+      <div className="score-actions">
+        {actions(typeof combined === "object" ? combined : undefined)}
+      </div>
       {inspect && (
         <InspectCall
           live

@@ -426,6 +426,15 @@ test("Discuss keeps ballots sealed until the host opens the second vote", async 
   await phase(visitor, "complete");
   await host.reload();
   for (const p of [host, visitor, spectator]) {
+    const summary = p.locator(".combined-score");
+    if (p === host) {
+      await expect(p.locator(".final-pair")).toContainText("Echo 5/6");
+      await expect(summary).toContainText("This order");
+    } else {
+      await expect(summary).toContainText("Last two ordersRoom");
+      await expect(summary).toContainText("Echo 5/6");
+      await expect(p.locator(".final-pair")).toContainText("You");
+    }
     await button(p, "Compare orders").click();
     const pair = p.locator(".compare-order");
     await expect(pair.first()).toContainText(original[0]);
@@ -434,6 +443,17 @@ test("Discuss keeps ballots sealed until the host opens the second vote", async 
     await expect(p.locator(".comparison")).toContainText("Voters can differ");
     await expect(p.locator(".comparison")).not.toContainText("You");
     await button(p, "Back to results").click();
+    await button(p, p === host ? "Room results" : "Save results").click();
+    const picture = p.locator(".slip-art img");
+    if (p === host) {
+      await expect(picture).toHaveAttribute("alt", /Two orders.*Room \d of 6/);
+      await button(p, "This order").click();
+      await expect(picture).toHaveAttribute("alt", /Room \d of 3/);
+    } else {
+      await expect(button(p, "Both orders")).toHaveCount(0);
+      await expect(picture).toHaveAttribute("alt", /Player \d of 3/);
+    }
+    await button(p, "Close dialog").click();
   }
   await end(host);
 });

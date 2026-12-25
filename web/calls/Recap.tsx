@@ -8,12 +8,14 @@ import {
   Share2,
 } from "lucide-react";
 import { QRCodeCanvas } from "qrcode.react";
-import { calls, letter, turns } from "../../game/calls";
+import type { Comparison } from "../../game/comparison";
+import { calls, letter, mirror, turns } from "../../game/calls";
 import { distribution } from "../../game/audience";
 import {
   completedCase,
   debrief,
   lesson,
+  matchSlip,
   prompts,
   slip,
   slipAlt,
@@ -28,8 +30,10 @@ import { printSlip } from "./slip";
 import { Verify } from "./Verify";
 import "./recap.css";
 
-function ResultCard({ data }: { data: Recap }) {
-  const seed = completedCase(data.rows);
+type ExportData = { data: Recap; pair?: Comparison };
+function ResultCard({ data, pair }: ExportData) {
+  const currentOrder = completedCase(data.rows);
+  const seed = pair ? mirror(currentOrder) : currentOrder;
   const link = callLink(seed);
   const publicLink = portable ? null : orderTarget(location.origin, seed);
   const [include, setCode] = useState(false);
@@ -45,7 +49,7 @@ function ResultCard({ data }: { data: Recap }) {
     async function prepare() {
       if (include && !code.current) throw Error("QR unavailable");
       const blob = await printSlip(
-        slip(data),
+        pair ? matchSlip(pair) : slip(data),
         include ? code.current! : undefined,
       );
       if (!alive) return;
@@ -59,7 +63,7 @@ function ResultCard({ data }: { data: Recap }) {
       alive = false;
       if (url) URL.revokeObjectURL(url);
     };
-  }, [data, include]);
+  }, [data, include, pair]);
   const current = picture?.withCode === include ? picture : null;
   return (
     <div className="save-slip">
@@ -70,7 +74,12 @@ function ResultCard({ data }: { data: Recap }) {
             width={1080}
             height={1350}
             alt={
-              slipAlt(slip(data)) + (include ? " Scan to try the order." : "")
+              slipAlt(pair ? matchSlip(pair) : slip(data)) +
+              (include
+                ? pair
+                  ? " Scan to start the first order."
+                  : " Scan to try the order."
+                : "")
             }
           />
         ) : (
@@ -88,9 +97,21 @@ function ResultCard({ data }: { data: Recap }) {
       <section>
         <h3>{portable ? "Save your result" : "Challenge a friend"}</h3>
         <p>
-          {portable
-            ? "The picture keeps the answers off the scorecard."
-            : "Give someone the same three decisions. The link leaves out the votes, results and room code."}
+          {portable ? (
+            pair ? (
+              "Both scores fit on one card. The answers stay hidden."
+            ) : (
+              "The picture keeps the answers off the scorecard."
+            )
+          ) : pair ? (
+            <>
+              The link starts your first order. Choose{" "}
+              <strong>Play the flip side</strong> to try the second. No scores
+              or room code travel with the link.
+            </>
+          ) : (
+            "Give someone the same three decisions. The link leaves out the votes, results and room code."
+          )}
         </p>
         {publicLink && (
           <>
@@ -118,7 +139,9 @@ function ResultCard({ data }: { data: Recap }) {
         {current?.url && (
           <a
             className="primary full"
-            download={"blackout-b417-" + data.scope + ".png"}
+            download={
+              "blackout-b417-" + data.scope + (pair ? "-both" : "") + ".png"
+            }
             href={current.url}
           >
             <Download />
@@ -199,12 +222,23 @@ function Debrief({ data }: { data: Recap }) {
   );
 }
 
-function ResultDialog({ data, close }: { data: Recap; close: () => void }) {
+function ResultDialog({
+  data,
+  pair,
+  close,
+}: ExportData & { close: () => void }) {
+  const [both, selectBoth] = useState(!!pair);
   const [view, select] = useState<"score" | "debrief" | "verify">("score");
   return (
     <Modal
       title={data.scope === "room" ? "Room results" : "Your results"}
-      kicker="Test order B-417"
+      kicker={
+        pair
+          ? view === "score" && both
+            ? "Two orders · B-417"
+            : "This order · B-417"
+          : "Test order B-417"
+      }
       onClose={close}
       wide
     >
@@ -230,7 +264,27 @@ function ResultDialog({ data, close }: { data: Recap; close: () => void }) {
         </button>
       </div>
       {view === "score" ? (
-        <ResultCard data={data} />
+        <>
+          {pair && (
+            <div
+              className="slip-range"
+              role="group"
+              aria-label="Which scores to share"
+            >
+              <button aria-pressed={both} onClick={() => selectBoth(true)}>
+                Both orders
+              </button>
+              <button aria-pressed={!both} onClick={() => selectBoth(false)}>
+                This order
+              </button>
+            </div>
+          )}
+          <ResultCard
+            data={data}
+            pair={both ? pair : undefined}
+            key={String(both)}
+          />
+        </>
       ) : view === "debrief" ? (
         <Debrief data={data} />
       ) : (
@@ -243,19 +297,19 @@ function ResultDialog({ data, close }: { data: Recap; close: () => void }) {
 export function SaveResult({
   data,
   children,
-}: {
-  data: Recap;
+  pair,
+}: ExportData & {
   children: ReactNode;
 }) {
-  const [selected, open] = useState<Recap | null>(null);
+  const [selected, open] = useState<ExportData | null>(null);
   return (
     <>
-      <button aria-haspopup="dialog" onClick={() => open(data)}>
+      <button aria-haspopup="dialog" onClick={() => open({ data, pair })}>
         {children}
       </button>
       {selected &&
         createPortal(
-          <ResultDialog data={selected} close={() => open(null)} />,
+          <ResultDialog {...selected} close={() => open(null)} />,
           document.body,
         )}
     </>

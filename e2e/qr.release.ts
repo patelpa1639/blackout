@@ -157,6 +157,33 @@ test("an order card scans into a fresh copy, even in the tab that generated it",
   const secretFree = await scan();
   expect(secretFree).toBe(fake + "/#try/lantern");
   await control("Close dialog").click();
+  await control("Play the flip side").click();
+  for (const n of ["a", "b", "b"]) {
+    await expect(page.locator(".call-stage")).toHaveAttribute(
+      "data-phase",
+      "first",
+    );
+    await page.keyboard.press("b");
+    await expect(page.locator(".call-clue")).toBeVisible();
+    await page.keyboard.press(n);
+    await page.locator(".reveal-actions .primary").press("Enter");
+  }
+  await expect(page.locator(".final-pair")).toContainText("6/6");
+  await control("Share results").click();
+  await expect(image).toHaveAttribute(
+    "alt",
+    /Two orders.*I beat Echo.*Player 6 of 6/,
+  );
+  await qr.check();
+  await expect(image).toHaveAttribute("alt", /Scan to start the first order/);
+  expect(await scan()).toBe(secretFree);
+  await control("This order").click();
+  await expect(qr).not.toBeChecked();
+  await expect(image).toHaveAttribute("alt", /I tied Echo.*Player 3 of 3/);
+  await qr.check();
+  await expect(image).toHaveAttribute("alt", /Scan/);
+  expect(await scan()).toBe(fake + "/#try/beacon");
+  await control("Close dialog").click();
   await page.goto(secretFree!);
   await expect(page.locator(".call-stage")).toHaveAttribute(
     "data-phase",

@@ -1,3 +1,4 @@
+import type { Comparison } from "./comparison";
 import type { CallTest } from "../lab/calls";
 import {
   calls,
@@ -102,8 +103,24 @@ export function slip(data: Recap): Slip {
     answered: data.rows.filter((row) => row.final !== null).length,
   };
 }
-export function slipTitle(s: Slip) {
-  if (!s.answered || (!s.room && s.answered < 3)) return "Order shipped.";
+// Only totals leave the two-order comparison. The invite always starts a
+// fresh attempt, even when the recipient already played those clues.
+export function matchSlip(data: Comparison) {
+  return {
+    room: data.room,
+    points: data.human.total,
+    echo: data.echo.total,
+    both: data.human.both,
+    echoBoth: data.echo.both,
+    complete: data.complete,
+  };
+}
+export type MatchSlip = ReturnType<typeof matchSlip>;
+export function slipTitle(s: Slip | MatchSlip) {
+  if ("both" in s) {
+    if (!s.complete) return "Orders shipped.";
+  } else if (!s.answered || (!s.room && s.answered < 3))
+    return "Order shipped.";
   const subject = s.room ? "We" : "I";
   return s.points === s.echo
     ? subject + " tied Echo."
@@ -111,7 +128,28 @@ export function slipTitle(s: Slip) {
       ? subject + " beat Echo."
       : "Echo won.";
 }
-export function slipAlt(s: Slip) {
+export function slipAlt(s: Slip | MatchSlip) {
+  if ("both" in s) {
+    const name = s.room ? "Room" : "Player";
+    return (
+      "Blackout. Two orders. " +
+      slipTitle(s) +
+      " " +
+      name +
+      " " +
+      s.points +
+      " of 6. Recorded AI Echo " +
+      s.echo +
+      " of 6. Stops right on both orders. " +
+      name +
+      " " +
+      s.both +
+      " of 3. Echo " +
+      s.echoBoth +
+      " of 3." +
+      (s.complete ? "" : " Some stops had no final votes.")
+    );
+  }
   return (
     "Blackout. Order " +
     ticket +

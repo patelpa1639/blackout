@@ -1,4 +1,4 @@
-import { slipTitle, type Slip } from "../../game/recap";
+import { slipTitle, type MatchSlip, type Slip } from "../../game/recap";
 import { ticket } from "../../game/calls";
 import { artwork } from "../scorecard";
 
@@ -13,7 +13,8 @@ const display = "Anton, Impact, sans-serif",
 
 // One portrait for a post or a phone. Its inputs contain no votes,
 // test details, host information, or references to the current page.
-export async function printSlip(s: Slip, qr?: HTMLCanvasElement) {
+export async function printSlip(s: Slip | MatchSlip, qr?: HTMLCanvasElement) {
+  const pair = "both" in s;
   const canvas = document.createElement("canvas");
   canvas.width = 1080;
   canvas.height = 1350;
@@ -104,7 +105,7 @@ export async function printSlip(s: Slip, qr?: HTMLCanvasElement) {
   g.restore();
   label("PORT MERIDIAN", 1015, 78, "780 24px " + sans, paper, 4, 450, "right");
   label(
-    "TEST ORDER  /  " + ticket,
+    pair ? "TWO ORDERS  /  " + ticket : "TEST ORDER  /  " + ticket,
     1015,
     114,
     "400 23px " + mono,
@@ -145,7 +146,14 @@ export async function printSlip(s: Slip, qr?: HTMLCanvasElement) {
   g.fill();
   g.fillStyle = "#61e8bf";
   g.fillRect(68, 771, 944, 12);
-  label("FINAL CALLS", 110, 842, "400 29px " + mono, dark, 2.7);
+  label(
+    pair ? "SIX FINAL CALLS" : "FINAL CALLS",
+    110,
+    842,
+    "400 29px " + mono,
+    dark,
+    2.7,
+  );
   g.beginPath();
   g.arc(760, 833, 10, 0, 2 * Math.PI);
   g.fillStyle = green;
@@ -168,14 +176,21 @@ export async function printSlip(s: Slip, qr?: HTMLCanvasElement) {
       -1,
       123,
     );
-    label("/3", x + 83, 1093, "400 71px " + display, "#526069", -1);
+    label(
+      pair ? "/6" : "/3",
+      x + 83,
+      1093,
+      "400 71px " + display,
+      "#526069",
+      -1,
+    );
   });
   if (qr) {
     g.imageSmoothingEnabled = false;
     g.drawImage(qr, 738, 890, 222, 222);
     g.imageSmoothingEnabled = true;
     label(
-      "PLAY THIS ORDER",
+      pair ? "PLAY BOTH" : "PLAY THIS ORDER",
       850,
       1134,
       "500 19px " + mono,
@@ -195,23 +210,24 @@ export async function printSlip(s: Slip, qr?: HTMLCanvasElement) {
     label("B  4  1  7", 841, 1093, "400 24px " + mono, dark, 4, 249, "center");
   }
   rule(1154);
-  const total = s.room
-    ? s.answered + " final " + (s.answered === 1 ? "vote" : "votes")
-    : s.answered + " of 3 calls made";
-  label(
-    total +
+  const detail = pair
+    ? s.complete
+      ? "Right on both orders   /   " +
+        (s.room ? "Room " : "Me ") +
+        s.both +
+        "/3   /   Echo " +
+        s.echoBoth +
+        "/3"
+      : "Some stops had no final votes."
+    : (s.room
+        ? s.answered + " final " + (s.answered === 1 ? "vote" : "votes")
+        : s.answered + " of 3 calls made") +
       "   /   " +
       s.switches +
       " switched   /   " +
       s.corrected +
-      " corrected",
-    109,
-    1224,
-    "560 31px " + sans,
-    dark,
-    -0.5,
-    862,
-  );
+      " corrected";
+  label(detail, 109, 1224, "560 31px " + sans, dark, -0.5, 862);
   return new Promise<Blob>((resolve, reject) =>
     canvas.toBlob(
       (b) => (b ? resolve(b) : reject(Error("Image export failed."))),

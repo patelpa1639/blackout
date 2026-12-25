@@ -69,7 +69,9 @@ test("only a scored choice unlocks the matching room replay and your picks stay 
       expect(await saved()).toBe(before);
       await page.locator(".reveal-actions .primary").click();
     }
-    await expect(page.locator(".final-pair>div").first()).toContainText("3/3");
+    await expect(page.locator(".final-pair>div").first()).toContainText(
+      seed === 0 ? "3/3" : "6/6",
+    );
     if (seed === 0) await button(page, "Play the flip side").click();
   }
   expect(errors).toEqual([]);

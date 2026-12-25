@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { type Choice, type Clue, type Turn, turns } from "../../game/calls";
 import {
   advance,
@@ -99,6 +99,12 @@ export function useSoloCall(seed: number) {
   function vote(t: Turn) {
     return { first: picks[t * 2] ?? null, final: picks[t * 2 + 1] ?? null };
   }
+  // The rematch compares these receipts locally. Preserve them while the
+  // player changes settings, opens a dialog or resizes the screen.
+  const history = useMemo(
+    () => tests.map((test) => ({ test, ...vote(test.turn) })),
+    [tests, picks],
+  );
   return {
     ...state,
     pending,
@@ -111,6 +117,6 @@ export function useSoloCall(seed: number) {
       saved.picks.length > 0 &&
       !state.progress.picks.length,
     ballot: vote(turn),
-    history: tests.map((test) => ({ test, ...vote(test.turn) })),
+    history,
   };
 }

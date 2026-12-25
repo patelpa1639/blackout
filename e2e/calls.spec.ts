@@ -75,7 +75,9 @@ test("one fictional order, two working copies and a replay with opposite clues",
       );
       await forward(page, turn);
     }
-    await expect(page.locator(".final-pair>div").first()).toContainText("3/3");
+    await expect(page.locator(".final-pair>div").first()).toContainText(
+      code === seed ? "3/3" : "6/6",
+    );
     await expect(page.locator(".order-ledger .ledger-row")).toHaveCount(3);
     if (code === seed) {
       await expect(button(page, "Compare orders")).toHaveCount(0);
@@ -87,6 +89,9 @@ test("one fictional order, two working copies and a replay with opposite clues",
       await expect(button(page, "Compare orders")).toHaveCount(0);
     }
   }
+  await expect(page.locator(".call-headline")).toHaveText("You beat Echo.");
+  await expect(page.locator(".combined-score")).toContainText("You 3/3");
+  await expect(page.locator(".final-pair")).toContainText("Echo 5/6");
   await button(page, "Compare orders").click();
   const comparison = page.getByRole("dialog");
   await expect(comparison).toHaveAccessibleName("You beat Echo overall.");
@@ -109,10 +114,18 @@ test("one fictional order, two working copies and a replay with opposite clues",
   await expect(page.getByRole("dialog")).toBeVisible();
   await button(page, "Close dialog").click();
   await expect(page.locator(".ledger-row").first()).toBeFocused();
-  await button(page, "Share this order").click();
-  await expect(page.getByRole("dialog")).toBeVisible();
+  await button(page, "Share results").click();
+  await expect(page.locator(".slip-art img")).toHaveAttribute(
+    "alt",
+    /Two orders.*Player 6 of 6/,
+  );
+  await button(page, "This order").click();
+  await expect(page.locator(".slip-art img")).toHaveAttribute(
+    "alt",
+    /Player 3 of 3/,
+  );
   await button(page, "Close dialog").click();
-  await expect(button(page, "Share this order")).toBeFocused();
+  await expect(button(page, "Share results")).toBeFocused();
   await button(page, "Start a full incident").click();
   await expect(page.locator(".brief h1")).toContainText("Midnight rush");
   expect(errors).toEqual([]);

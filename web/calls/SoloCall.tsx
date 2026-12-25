@@ -8,13 +8,20 @@ import {
   RotateCcw,
   Radio,
 } from "lucide-react";
+import type { Comparison } from "../../game/comparison";
 import type { Progress } from "../../game/shipment";
 import { cue } from "../audio";
-import { flipOrder, openCall, openVote, sharedAvailable } from "../session";
+import {
+  dealNextPair,
+  flipOrder,
+  openCall,
+  openVote,
+  sharedAvailable,
+} from "../session";
 import { useOnline } from "../connectivity";
 import { portable } from "../assets";
 import { SaveResult } from "./Recap";
-import type { Decision } from "../../game/recap";
+import { score, type Decision } from "../../game/recap";
 import { Question, Stage, type Controls } from "./Stage";
 import { Reveal, Score } from "./Results";
 import { useSoloCall } from "./useSoloCall";
@@ -25,31 +32,58 @@ function Finish({
   progress,
   play,
   history,
+  pair,
 }: {
   progress: Progress;
   play: () => void;
   history: Decision[];
+  pair?: Comparison;
 }) {
+  const { human, echo } = score(history);
+  const done = !!progress.previous;
   return (
     <>
-      <button className="primary" onClick={() => flipOrder(progress)}>
-        <FlipHorizontal />
-        Play the flip side
-        <ArrowRight />
-      </button>
-      <small>Flip all three clues. Compare the last two scores.</small>
-      <div>
-        <button onClick={play}>
-          Start a full incident <ArrowUpRight />
+      {done ? (
+        <button className="primary" onClick={play}>
+          <ArrowUpRight /> Start a full incident <ArrowRight />
         </button>
-        <SaveResult data={{ scope: "self", rows: history }}>
+      ) : (
+        <button className="primary" onClick={() => flipOrder(progress)}>
+          <FlipHorizontal />
+          Play the flip side
+          <ArrowRight />
+        </button>
+      )}
+      <small>
+        {done
+          ? "Fix a broken store in five minutes."
+          : human.final === 3 && echo.final === 3
+            ? "Perfect tie. Can you get all three right again?"
+            : "Flip all three clues. Compare the two scores."}
+      </small>
+      <div>
+        {done ? (
+          <button onClick={() => dealNextPair(progress.seed)}>
+            <RotateCcw /> New order
+          </button>
+        ) : (
+          <button onClick={play}>
+            Start a full incident <ArrowUpRight />
+          </button>
+        )}
+        <SaveResult data={{ scope: "self", rows: history }} pair={pair}>
           <Share2 />
-          {portable ? "Save results" : "Share this order"}
+          {portable
+            ? "Save results"
+            : done
+              ? "Share results"
+              : "Share this order"}
         </SaveResult>
       </div>
     </>
   );
 }
+
 export function Solo({
   seed,
   controls,
@@ -127,9 +161,14 @@ export function Solo({
               rows: history,
             }
           }
-          actions={
-            <Finish progress={game.progress} play={play} history={history} />
-          }
+          actions={(pair) => (
+            <Finish
+              progress={game.progress}
+              play={play}
+              history={history}
+              pair={pair}
+            />
+          )}
         />
       ) : phase === "reveal" && row ? (
         <Reveal
