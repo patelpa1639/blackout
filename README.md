@@ -56,6 +56,10 @@ npm run reproduce -- replica cache database cache
 
 This starts a temporary local server. The first cache refresh copies the same zero. Switching the read source fixes the database view. Only the second refresh supplies the correct stock. The final order returns `201` and ticket `B-417`. Run `npm run reproduce` to exercise all 29 scenarios.
 
+**Try four races at once.** With `npm start` running on the default ports, open another terminal and run `npm run test:crews -- boards`. Each of four incidents gets eight crews, four players per crew and a spectator in each room. Two players try the same move at once. The [test](tools/test-crews.ts) checks that exactly one repair counts, every spectator sees the correct incident and each board ranks its own crews. It uses 164 simulated connections to local Convex.
+
+## Build Break integrations
+
 | Integration | What to inspect |
 | --- | --- |
 | [Convex](convex/shifts.ts) | Room state, seat checks, timers, subscriptions, [HTTP trials](convex/probes.ts), [leaderboards](convex/boards.ts) and [static hosting](convex/http.ts). |

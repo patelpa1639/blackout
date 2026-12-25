@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** Qwen4-35B-FP8
 - **Started:** 2026-12-25T01:11:41Z
-- **Last updated:** 2026-12-25T05:53:11Z
+- **Last updated:** 2026-12-25T06:08:29Z
 
 ## Partner evidence
 
@@ -47,3 +47,7 @@ Made Echo’s mistake playable from the menu and all 29 recordings available off
 ### 2026-12-25 - 7013dae
 
 Explained unsuccessful repairs using the service state before each attempt. Added retries directly from incident reports. Linked comparisons to the exact recorded decisions and checked the mapping from all 148 guide stops. Kept map labels clear of the controls on the first frame after a phone rotates. Verified an unattended group race with seven deliveries and one timeout on local Convex (`game/repairReview.ts`, `web/components/Report.tsx`, `tests/repair-review.test.ts`, `e2e/review.spec.ts`, `web/city/City.tsx`, `e2e/viewport.spec.ts`).
+
+### 2026-12-25 - 365f84e
+
+Fixed a one-pixel button movement that could block the comparison after a repair. Checked it 18 times across three browsers. Ran four races at once on local Convex. Each used the same eight team numbers for a different outage. All 164 simulated clients saw the correct room or board. The server tested 152 orders and counted one repair in each of 120 competing pairs (`web/style.css`, `e2e/lesson.spec.ts`, `tools/test-crews.ts`, `docs/run.md`).
