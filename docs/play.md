@@ -16,6 +16,8 @@ For help at each step, open **How to play** on the first screen. Select **Play w
 4. Continue to **Market** and **Docks**. The game uses the working fix to move the order on, even if you missed it. Your score keeps the mistake.
 5. Select **Watch delivery** for a replay. Select **Play the flip side** for the same problems with three new clues. Finish it to unlock **Compare orders**.
 
+6. Check your combined score against Echo across all six calls. Select **Share results** to send a challenge. The link starts the first order without your answers. Your friend can then select **Play the flip side**. Select **New order** for a fresh game.
+
 ### Try one example
 
 Open `/#start/beacon`. You have one symptom and two possible causes. In this example the player starts with **Charge again**.

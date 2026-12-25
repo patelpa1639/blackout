@@ -3,17 +3,17 @@
 - **Project:** Blackout
 - **Event:** Build Break
 - **What it does:** One player or up to 64 voters try to beat a recorded AI on a frozen $12.99 order. Pick a fix, read a clue and choose again. The store runs both fixes and prints both receipts.
-- **Live app:** not deployed
-- **Repo:** none
+- **Live app:** https://lovely-oriole-237.convex.site
+- **Repo:** https://github.com/patelpa1639/blackout
 - **Frontend:** Convex static hosting
-- **Convex deployment:** not deployed
+- **Convex deployment:** https://lovely-oriole-237.convex.cloud
 - **Components:** @convex-dev/rate-limiter, @convex-dev/static-hosting
 - **Partner stack:** convex, daytona, mastra, sentry
 - **Convex features:** schema, indexes, reactive queries, mutations, actions, HTTP actions, scheduled functions, components
 - **Auth:** none
 - **AI models:** Qwen4-35B-FP8
 - **Started:** 2026-12-25T01:11:41Z
-- **Last updated:** 2026-12-25T20:05:27Z
+- **Last updated:** 2026-12-25T20:48:02Z
 
 ## Partner evidence
 
@@ -111,3 +111,27 @@ Added a replay of vote changes. The host sees room totals. A solo player can dra
 ### 2026-12-25 - 243f4c6
 
 Recut the demo to show why a gain of 21 votes can hide 33 changes. Updated the host exercise and solo walkthrough with real screens from the scripted test (`public/film/blackout.mp4`, `docs/host.md`, `docs/play.md`).
+
+### 2026-12-25 - 18052f0
+
+Added a guided order that leaves saved games and live seats alone (`web/practice.ts`, `guide.html`).
+
+### 2026-12-25 - faaa7b2
+
+Sent up to seven more taps through two copies of a checkout. Let players inspect each response and both bills (`lab/taps.ts`).
+
+### 2026-12-25 - 045b63f
+
+Kept a fast second tap from locking in a vote. Allowed a different action between taps (`web/calls/taps.ts`).
+
+### 2026-12-25 - 8fd5e2a
+
+Ran a host, a viewer and 64 scripted voters in 66 isolated tabs. Saved the room for offline review (`tools/test-classroom.ts`, `tools/classroom.html`).
+
+### 2026-12-25 - de622bc
+
+Aligned the bills on phones and kept the return button in view (`web/calls/experiment.css`).
+
+### 2026-12-25 - 2b3c9b0
+
+Scored both orders together. The challenge link hides the answers. Replayed all six calls with 64 scripted voters. All 66 tabs saw the same 6 to 5 finish (`game/comparison.ts`, `web/calls/Comparison.tsx`).

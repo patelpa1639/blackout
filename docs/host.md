@@ -36,7 +36,7 @@ Use the timing as a guide. Discuss mode waits for you. A room lasts two hours. I
 | Market | “Which stock count can we trust and reach?” | A successful request can return zero from an old copy. The warehouse may also be unavailable. |
 | Docks | “What is holding all eight lanes?” | A restart releases idle connections. Active bulk jobs return after a restart. |
 
-If everyone agrees immediately, ask what evidence would make the other choice correct. Then try **Play the flip side**. Keep the same seats. Change all three clues. Use **Compare orders** to show why memorizing a letter fails.
+If everyone agrees immediately, ask what evidence would make the other choice correct. Then try **Play the flip side**. Keep the same seats. Change all three clues. Use **Compare orders** to show why memorizing a letter fails. Check the room’s score against Echo across all six calls. Each voter can see their own score on their device.
 
 ## Read the room
 

@@ -4,11 +4,13 @@
 
 Blackout is a game for one person or a room of 64. Pick a fix, read one new clue and make your final call. A test store tries **both** fixes on copies of the same order. Compare the receipts. Can you get one package out of Port Meridian with fewer mistakes than Echo, a recorded AI operator?
 
-[Watch the 81-second demo](public/film/blackout.mp4) · [Play guide](docs/play.md) · [Build Break log](hackathon.md) · [How it works](docs/architecture.md) · [Run the tests](docs/run.md)
+[Play Blackout](https://lovely-oriole-237.convex.site/) · [Try with hints](https://lovely-oriole-237.convex.site/guide.html) · [Host a vote](https://lovely-oriole-237.convex.site/#host) · [Watch the 81-second demo](https://lovely-oriole-237.convex.site/#film/demo)
+
+[Download the demo](public/film/blackout.mp4) · [Play guide](docs/play.md) · [Build Break log](hackathon.md) · [How it works](docs/architecture.md) · [Run the tests](docs/run.md)
 
 ![Blackout opens over a dark city. Choose Find the receipt or Charge again.](docs/images/checkout.jpg)
 
-## Play in a minute
+## Run locally
 
 Use Node.js 22.22 or later and npm in a macOS or Linux shell. The first run downloads a local Convex server. No account or API key is required.
 
@@ -19,13 +21,15 @@ npm start
 
 Open [Blackout](http://127.0.0.1:5173/). If port 5173 is busy, use the **Local** address Vite prints. Select **Intro** for the six-second setup or go straight to A or B. Only the final call counts. Press **Ctrl+C** in the terminal to stop both servers.
 
+## Try the live game
+
 | Try this | What happens |
 | --- | --- |
-| [Play with a guide](http://127.0.0.1:5173/guide.html) | Try a practice order. Get a hint when each clue appears. It keeps your saved order and live seats separate. |
-| [Two identical timeouts](http://127.0.0.1:5173/#start/beacon) | Pick **Charge again**. Read the ledger. You can still switch. Finish three decisions and select **Play the flip side**. The same three problems now need opposite fixes. |
-| [A room on one laptop](http://127.0.0.1:5173/#rehearse) | Select **Start rehearsal**. Control the host and cast one vote through a second live client. Try the wrong fix, reveal the clue, then change your vote. |
-| [A real audience](http://127.0.0.1:5173/#host) | Host a timed vote or choose **Discuss**. Counts for A and B stay hidden until both votes close. On a hosted site, phones can join with a QR code. On localhost, use a second tab. |
-| [A harder repair](http://127.0.0.1:5173/echo.html) | Watch Echo make a mistake. Take over the city at that exact step. Beat its repair count on your own or invite a crew. |
+| [Play with a guide](https://lovely-oriole-237.convex.site/guide.html) | Try a practice order. Get a hint when each clue appears. It keeps your saved order and live seats separate. |
+| [Two identical timeouts](https://lovely-oriole-237.convex.site/#start/beacon) | Pick **Charge again**. Read the ledger. You can still switch. Finish three decisions and select **Play the flip side**. New clues reverse all three answers. See who wins across six calls. |
+| [A room on one laptop](https://lovely-oriole-237.convex.site/#rehearse) | Select **Start rehearsal**. Control the host and cast one vote through a second live client. Try the wrong fix, reveal the clue, then change your vote. |
+| [A real audience](https://lovely-oriole-237.convex.site/#host) | Host a timed vote or choose **Discuss**. Counts for A and B stay hidden until both votes close. On a hosted site, phones can join with a QR code. On localhost, use a second tab. |
+| [A harder repair](https://lovely-oriole-237.convex.site/echo.html) | Watch Echo make a mistake. Take over the city at that exact step. Beat its repair count on your own or invite a crew. |
 
 **Offline.** Run `npm run portable` after installation. Open `release/Blackout-Guide.html` for a coached first order. The guide follows your decisions and suggests a line you can say out loud. For the game alone, open `release/Blackout.html`. It contains the city, checkout intro, AI recordings and solo cases. Live rooms and standings need the server.
 
