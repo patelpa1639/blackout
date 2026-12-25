@@ -300,6 +300,11 @@ test("Make the call and the opposite shipment work entirely in the offline file"
     await expect(
       page.getByRole("link", { name: "Save debrief" }),
     ).toBeVisible();
+    await press(page, "Verify");
+    await press(page, "Rerun 6 tests");
+    const result = page.locator(".rerun-result");
+    await expect(result).toContainText("All 6 outcomes match");
+    await expect(result).toContainText("Your browser");
     await press(page, "Close dialog");
     if (pass === 0) await press(page, "Play the flip side");
   }

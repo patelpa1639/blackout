@@ -17,26 +17,31 @@ const sailings = [
   "ferry",
   "lantern",
 ];
-export function callHash(seed: number) {
+export function sailingName(seed: number) {
   if (!isCase(seed)) throw Error("Unknown shipment");
-  return seed ? "#call/" + sailings[seed] : "#call";
+  return sailings[seed];
+}
+export function parseSailing(name: string) {
+  const seed = sailings.indexOf(name);
+  return isCase(seed) ? seed : null;
+}
+export function callHash(seed: number) {
+  const name = sailingName(seed);
+  return seed ? "#call/" + name : "#call";
 }
 // Invitations get a fresh attempt even in a tab that just played the
 // same case. After entry the normal #call address resumes on refresh.
 export function orderInvite(seed: number) {
-  if (!isCase(seed)) throw Error("Unknown shipment");
-  return "#try/" + sailings[seed];
+  return "#try/" + sailingName(seed);
 }
 export function parseOrderInvite(route: string) {
   if (!route.startsWith("try/")) return null;
-  const seed = sailings.indexOf(route.slice(4));
-  return isCase(seed) ? seed : null;
+  return parseSailing(route.slice(4));
 }
 export function parseShipment(route: string) {
   if (route === "call") return 0;
   if (!route.startsWith("call/")) return null;
-  const seed = sailings.indexOf(route.slice(5));
-  return isCase(seed) ? seed : null;
+  return parseSailing(route.slice(5));
 }
 
 export type Phase = "first" | "final" | "reveal" | "complete";

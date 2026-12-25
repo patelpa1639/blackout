@@ -4,7 +4,13 @@ import { components } from "./_generated/api";
 import { httpAction } from "./_generated/server";
 import { serveCode } from "../hosting/code";
 import { serveTrial } from "../lab/http";
+import { serveOrder } from "../lab/order";
 const http = httpRouter();
+http.route({
+  method: "GET",
+  pathPrefix: "/order/",
+  handler: httpAction(async (_, request) => serveOrder(request)),
+});
 http.route({
   method: "GET",
   pathPrefix: "/trial/",

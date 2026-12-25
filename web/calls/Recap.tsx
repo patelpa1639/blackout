@@ -1,6 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { Download, LoaderCircle, ReceiptText, Share2 } from "lucide-react";
+import {
+  Download,
+  FlaskConical,
+  LoaderCircle,
+  ReceiptText,
+  Share2,
+} from "lucide-react";
 import { QRCodeCanvas } from "qrcode.react";
 import { calls, letter, turns } from "../../game/calls";
 import { distribution } from "../../game/audience";
@@ -19,6 +25,7 @@ import { portable } from "../assets";
 import { onLoopback } from "../deployment";
 import { orderTarget } from "../cardTarget";
 import { printSlip } from "./slip";
+import { Verify } from "./Verify";
 import "./recap.css";
 
 function ResultCard({ data }: { data: Recap }) {
@@ -193,7 +200,7 @@ function Debrief({ data }: { data: Recap }) {
 }
 
 function ResultDialog({ data, close }: { data: Recap; close: () => void }) {
-  const [review, select] = useState(false);
+  const [view, select] = useState<"score" | "debrief" | "verify">("score");
   return (
     <Modal
       title={data.scope === "room" ? "Room results" : "Your results"}
@@ -201,15 +208,34 @@ function ResultDialog({ data, close }: { data: Recap; close: () => void }) {
       onClose={close}
       wide
     >
-      <div className="switches" role="group" aria-label="Order results">
-        <button aria-pressed={!review} onClick={() => select(false)}>
+      <div
+        className="switches recap-tabs"
+        role="group"
+        aria-label="Order results"
+      >
+        <button aria-pressed={view === "score"} onClick={() => select("score")}>
           <Share2 /> Scorecard
         </button>
-        <button aria-pressed={review} onClick={() => select(true)}>
+        <button
+          aria-pressed={view === "debrief"}
+          onClick={() => select("debrief")}
+        >
           <ReceiptText /> Debrief
         </button>
+        <button
+          aria-pressed={view === "verify"}
+          onClick={() => select("verify")}
+        >
+          <FlaskConical /> Verify
+        </button>
       </div>
-      {review ? <Debrief data={data} /> : <ResultCard data={data} />}
+      {view === "score" ? (
+        <ResultCard data={data} />
+      ) : view === "debrief" ? (
+        <Debrief data={data} />
+      ) : (
+        <Verify data={data} />
+      )}
     </Modal>
   );
 }

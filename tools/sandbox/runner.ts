@@ -12,11 +12,21 @@ import {
   type District,
   type Scenario,
 } from "../../game/catalog";
+import { parseSailing } from "../../game/shipment";
 
-export type Plan = { incident: Scenario | null; moves: District[] | null };
+export type Plan =
+  | { incident: Scenario | null; moves: District[] | null }
+  | { order: number | null };
 export function parsePlan(args: string[]): Plan {
   if (!args.length) return { incident: null, moves: null };
   const [incident, ...moves] = args;
+  if (incident === "order") {
+    if (!moves.length) return { order: null };
+    const seed = parseSailing(moves[0]);
+    if (moves.length !== 1 || seed === null)
+      throw Error("Pass one known sailing name, or omit it to test all eight.");
+    return { order: seed };
+  }
   if (isScenario(incident) && moves.length === 1 && moves[0] === "--initial")
     return { incident, moves: [] };
   if (

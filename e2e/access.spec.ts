@@ -382,6 +382,13 @@ test("host and voter can run the room without a pointer or announcement of other
   await audit(host, "Public scorecard");
   await press(host, "Debrief");
   await audit(host, "Facilitator debrief");
+  await press(host, "Verify");
+  await press(host, "Rerun 6 tests");
+  await expect(host.locator(".rerun-result")).toContainText(
+    "All 6 outcomes match",
+  );
+  await host.locator(".verify-order summary").click();
+  await audit(host, "Order verification");
   await host.keyboard.press("Escape");
   await expect(
     host.getByRole("button", { name: "Room results" }),

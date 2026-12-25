@@ -281,3 +281,50 @@ test("the printer responds to the sound switch and respects reduced motion", asy
     ),
   ).toEqual(["none", "none"]);
 });
+test("a cached, altered or unavailable reply cannot pass verification", async ({
+  page,
+}) => {
+  await page.goto("./?source=private#call");
+  for (const turn of turns) {
+    await phase(page, "first");
+    await pick(page, 0);
+    await phase(page, "final");
+    await pick(page, 1);
+    await phase(page, "reveal");
+    await forward(page, turn);
+  }
+  await button(page, "Share this order").click();
+  await button(page, "Verify").click();
+  const outcome = page.locator(".rerun-result");
+  const verify = button(page, "Rerun 6 tests");
+  const matching = "**/order/beacon";
+  await page.route(matching, (route) => route.abort());
+  await verify.click();
+  await expect(outcome).toContainText("could not finish");
+  await button(page, "Check in this browser").click();
+  await expect(outcome).toContainText("All 6 outcomes match");
+  await expect(outcome).toContainText("Your browser");
+  await page.unroute(matching);
+  await page.route(matching, async (route) => {
+    const json = await (await route.fetch()).json();
+    json.stops[0].test.results[1].value = "$12.99";
+    await route.fulfill({
+      json,
+      headers: { "access-control-allow-origin": "*" },
+    });
+  });
+  await verify.click();
+  await expect(outcome).toContainText("differs");
+  await page.unroute(matching);
+  await verify.click();
+  await expect(outcome).toContainText("All 6 outcomes match");
+  await expect(outcome).toContainText("Convex");
+  await expect(page.locator(".verify-order td.down")).toHaveCount(3);
+  await page.locator(".verify-order summary").click();
+  await expect(page.locator(".verify-order code")).toHaveText(
+    "npm run reproduce -- order beacon",
+  );
+  await expect(
+    page.locator("dialog").evaluate((el) => el.scrollWidth - el.clientWidth),
+  ).resolves.toBeLessThanOrEqual(1);
+});

@@ -12,7 +12,7 @@ import {
 } from "./calls";
 import { crowdScore, distribution, type Review } from "./audience";
 import { callRecording, echoCalls } from "./echoCalls";
-import { orderInvite } from "./shipment";
+import { orderInvite, sailingName } from "./shipment";
 
 export type Decision = {
   test: CallTest;
@@ -265,13 +265,18 @@ export function debrief(data: Recap) {
       "**Discuss** | " + prompts[n],
     );
   }
+  const seed = completedCase(data.rows);
   lines.push(
     "",
     "## Replay",
     "",
     "Open the game and add " +
-      orderInvite(completedCase(data.rows)) +
+      orderInvite(seed) +
       " to its base address. The same order starts with no votes.",
+    "",
+    "With project dependencies installed, run `npm run reproduce -- order " +
+      sailingName(seed) +
+      "` to check all six outcomes locally. The event IDs change on each run.",
     "",
     "Mastra recorded Echo with " +
       callRecording.model +

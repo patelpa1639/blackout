@@ -13,6 +13,8 @@ import {
 } from "../../game/catalog";
 import { blackouts, failures } from "../../game/blackouts";
 import { serveTrial } from "../../lab/http";
+import { serveOrder } from "../../lab/order";
+import { checkOrders } from "./order";
 import { trialPath } from "../../lab/path";
 import type { Report } from "../../lab/check";
 import type { Plan } from "./runner";
@@ -35,7 +37,8 @@ function recovery(id: Scenario): District[] {
 async function run() {
   const server = createServer(async (req, res) => {
     try {
-      const test = await serveTrial(
+      const serve = "order" in plan ? serveOrder : serveTrial;
+      const test = await serve(
         new Request("http://127.0.0.1" + req.url, { method: req.method }),
       );
       res.writeHead(test.status, Object.fromEntries(test.headers));
@@ -50,18 +53,19 @@ async function run() {
   const address = server.address();
   assert(address && typeof address === "object");
   const origin = "http://127.0.0.1:" + address.port;
-  const cases: Scenario[] = plan.incident
-    ? [plan.incident]
-    : [...incidentIds, ...blackouts];
-  let trials = 0,
-    delivered = 0;
   try {
+    if ("order" in plan) return await checkOrders(origin, plan.order);
+    const cases: Scenario[] = plan.incident
+      ? [plan.incident]
+      : [...incidentIds, ...blackouts];
+    let trials = 0,
+      delivered = 0;
     for (const id of cases) {
-      const route = plan.moves ?? recovery(id);
+      const route: District[] = plan.moves ?? recovery(id);
       const statuses: number[] = [];
       let last: Report | undefined;
       for (let n = 0; n <= route.length; n++) {
-        const response = await fetch(
+        const response: Response = await fetch(
           origin + trialPath(id, route.slice(0, n)),
           { redirect: "error", signal: AbortSignal.timeout(5000) },
         );

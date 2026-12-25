@@ -176,3 +176,140 @@
     margin-top: 6px;
   }
 }
+
+.verify-order h3 {
+  font-size: 19px;
+  letter-spacing: -0.03em;
+  font-weight: 670;
+  margin-top: 20px;
+}
+.verify-order p,
+.rerun-result {
+  color: #bfd2e7;
+  line-height: 1.5;
+  margin-top: 8px;
+}
+.verify-order table {
+  width: 100%;
+  text-align: left;
+  border-collapse: collapse;
+  margin: 12px 0 18px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.verify-order td,
+.verify-order th {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+.verify-order th {
+  font-weight: 560;
+}
+.verify-order thead th {
+  font: 12px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #b2c7e2;
+}
+.verify-order tbody span,
+.rerun-result strong {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.verify-order td svg,
+.rerun-result strong svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2.4;
+  flex: none;
+}
+.verify-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.verify-buttons > :is(button, a) {
+  flex: 1 1 auto;
+  margin: 0;
+  min-height: 44px;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.rerun-result {
+  font-size: 13px;
+  border-left: 2px solid #68839b;
+  padding-left: 12px;
+  margin-top: 16px;
+}
+.rerun-result.matched {
+  border-color: var(--aqua);
+}
+.rerun-result strong {
+  color: var(--aqua);
+  font-size: 15px;
+  margin-bottom: 3px;
+}
+.rerun-result.changed,
+.rerun-result.unavailable {
+  color: #ffc8b1;
+  border-color: #ff9573;
+}
+.verify-order details {
+  margin-top: 14px;
+  font-size: 13px;
+  color: #cee1f4;
+}
+.verify-order summary {
+  cursor: pointer;
+  width: fit-content;
+  padding: 8px 0;
+}
+.verify-order code {
+  display: block;
+  padding: 10px;
+  background: #060e1c;
+  color: var(--sun);
+  font: 13px/1.4 var(--mono);
+  margin-top: 8px;
+  border-radius: 6px;
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 510px) {
+  .recap-tabs button {
+    min-height: 41px;
+  }
+  .recap-tabs button svg {
+    display: none;
+  }
+  .verify-order table {
+    font-size: 13px;
+  }
+  .verify-order tbody span {
+    gap: 3px;
+  }
+  .verify-order thead th {
+    font-size: 11px;
+  }
+  .verify-buttons > :is(button, a) {
+    padding-inline: 10px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 347px) {
+  .verify-order td,
+  .verify-order th {
+    padding-inline-end: 6px;
+  }
+  .verify-order table {
+    font-size: 12px;
+  }
+  .verify-order td:last-child,
+  .verify-order th:last-child {
+    padding-inline-end: 0;
+  }
+  .verify-order td svg {
+    width: 13px;
+  }
+}

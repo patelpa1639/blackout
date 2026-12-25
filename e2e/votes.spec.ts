@@ -178,6 +178,29 @@ test("the projector withholds choices, reveals a shared test and gives each vote
     expect(text).toContain("#try/");
     expect(text).not.toContain(code);
     expect(text).not.toMatch(/#(?:host|vote)\//);
+    await button(person, "Verify").click();
+    const save = person.waitForEvent("download");
+    await person.getByRole("link", { name: "Save test data" }).click();
+    const raw = await readFile((await (await save).path())!, "utf8");
+    expect(raw).not.toContain(code);
+    expect(raw).not.toMatch(
+      /"(?:room|voter|keyToken|totals|ballots)"|#(?:host|vote)\//,
+    );
+    const proof = JSON.parse(raw);
+    expect(proof.stops).toHaveLength(3);
+    expect(text).toContain("npm run reproduce -- order " + proof.sailing);
+    const fetch = person.waitForRequest("**/order/" + proof.sailing);
+    await button(person, "Rerun 6 tests").click();
+    const req = await fetch;
+    expect(req.method()).toBe("GET");
+    expect(req.postData()).toBeNull();
+    const sent = await req.allHeaders();
+    for (const name of ["authorization", "cookie", "referer"])
+      expect(sent[name]).toBeUndefined();
+    await expect(person.locator(".rerun-result")).toContainText(
+      "All 6 outcomes match",
+    );
+    await expect(person.locator(".rerun-result")).toContainText("Convex");
     await button(person, "Close dialog").click();
   }
   await host.locator(".ledger-row").first().click();

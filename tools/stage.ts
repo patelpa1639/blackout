@@ -1,6 +1,8 @@
 // The production deploy script is separate. Refuse to upload even a test
 // build through this entrypoint unless Convex resolves both local addresses.
 import { checkLocal } from "./local";
+import { matchesOrder, orderPath, reproduceOrder } from "../lab/order";
+import { callCount } from "../game/calls";
 import { execFileSync } from "node:child_process";
 import { dirname, resolve } from "node:path";
 import { readFileSync, readdirSync } from "node:fs";
@@ -96,3 +98,14 @@ const sample = await fetch(site.origin + "/trial/checkout?fix=payments");
 if (sample.status !== 201 || (await sample.json()).receipt !== "B-417")
   throw Error("The test route is missing.");
 console.log("Static site and HTTP trial verified at " + site.origin);
+for (let seed = 0; seed < callCount; seed++) {
+  const reply = await fetch(site.origin + orderPath(seed));
+  if (
+    !reply.ok ||
+    !matchesOrder(await reproduceOrder(seed), await reply.json())
+  )
+    throw Error("Order replay differs at " + orderPath(seed));
+}
+console.log(
+  "All " + callCount * 6 + " order outcomes match independent local runs.",
+);
